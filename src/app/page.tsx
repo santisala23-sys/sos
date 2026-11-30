@@ -71,11 +71,11 @@ export default async function HomePage() {
 
         <UseCasesSection />
 
+        <StoreCatalogSection />
+
         <HowItWorksSection />
 
         <PetHealthBookletSection />
-
-        <StoreCatalogSection />
       </main>
 
       <MarketingFooter />
