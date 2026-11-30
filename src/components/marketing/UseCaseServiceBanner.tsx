@@ -32,7 +32,7 @@ export function UseCaseServiceBanner({
       className="group relative block min-h-[28rem] overflow-hidden rounded-[1.75rem] border border-white/20 shadow-lg shadow-violet-500/10 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/20 sm:min-h-[34rem] lg:min-h-[38rem]"
     >
       <div className="absolute inset-0">
-        <ServiceHeroMedia slides={slides} />
+        <ServiceHeroMedia slides={slides} coverScale={0.93} />
       </div>
       <div
         className={`absolute inset-0 bg-gradient-to-t ${accentFrom} ${accentTo} ${
