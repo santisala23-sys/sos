@@ -19,7 +19,7 @@ export async function StoreCatalogSection() {
   return (
     <section
       id="catalogo"
-      className="scroll-mt-32 px-4 pb-24 pt-6 sm:px-6 sm:pb-28 lg:px-8"
+      className="scroll-mt-32 px-4 pb-10 pt-6 sm:px-6 sm:pb-12 lg:px-8"
     >
       <div className="mx-auto w-full max-w-[88rem]">
         <div className="flex flex-col gap-4 border-b border-violet-200/70 pb-8 lg:flex-row lg:items-end lg:justify-between">

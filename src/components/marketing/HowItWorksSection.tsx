@@ -103,7 +103,7 @@ export function HowItWorksSection() {
   return (
     <section
       id="como-funciona"
-      className="scroll-mt-32 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
+      className="scroll-mt-32 px-4 pb-16 pt-8 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8 lg:pb-24 lg:pt-12"
     >
       <div className="mx-auto max-w-[88rem]">
         <div className="max-w-2xl">

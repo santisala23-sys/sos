@@ -29,7 +29,7 @@ export function UseCaseServiceBanner({
   return (
     <Link
       href={href}
-      className="group relative block min-h-[22rem] overflow-hidden rounded-[1.75rem] border border-white/20 shadow-lg shadow-violet-500/10 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/20 sm:min-h-[26rem]"
+      className="group relative block min-h-[28rem] overflow-hidden rounded-[1.75rem] border border-white/20 shadow-lg shadow-violet-500/10 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/20 sm:min-h-[34rem] lg:min-h-[38rem]"
     >
       <div className="absolute inset-0">
         <ServiceHeroMedia slides={slides} />
@@ -49,7 +49,7 @@ export function UseCaseServiceBanner({
         aria-hidden
       />
 
-      <div className="relative flex min-h-[22rem] flex-col justify-end p-6 sm:min-h-[26rem] sm:p-8">
+      <div className="relative flex min-h-[28rem] flex-col justify-end p-6 sm:min-h-[34rem] sm:p-8 lg:min-h-[38rem] lg:p-10">
         <p className="text-xs font-bold uppercase tracking-[0.2em] text-white/85 sm:text-sm">
           SOSme · {title}
         </p>
