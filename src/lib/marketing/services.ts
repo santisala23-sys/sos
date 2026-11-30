@@ -67,20 +67,20 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       "Armás el perfil de un niño, un adulto mayor, una persona con discapacidad o alguien que sale a la calle. Quien escanea ve a quién llamar y los datos importantes. Si comparte la ubicación exacta, te llega la notificación.",
     image: "/images/landing/viejita.jpeg",
     imageAlt:
-      "Adulta mayor sonriendo con credencial y código QR SOSme colgando del cuello",
+      "Adulta mayor sonriendo con credencial ESCANEAME y código QR SOSme en el cuello",
     heroImage: "/images/landing/viejita.jpeg",
     heroImageAlt:
-      "Adulta mayor sonriendo con credencial y código QR SOSme colgando del cuello",
+      "Adulta mayor sonriendo con credencial ESCANEAME y código QR SOSme en el cuello",
     heroSlides: [
       {
         src: "/images/landing/viejita.jpeg",
-        alt: "Adulta mayor sonriendo con credencial y código QR SOSme colgando del cuello",
-        objectPosition: "50% 22%",
+        alt: "Adulta mayor sonriendo con credencial ESCANEAME y código QR SOSme en el cuello",
+        objectPosition: "50% 40%",
       },
       {
         src: "/images/landing/personas-moto-qr.jpeg",
-        alt: "Persona en moto con código QR SOSme en el casco",
-        objectPosition: "50% 38%",
+        alt: "Motociclista con sticker QR violeta SOSme en el casco al atardecer",
+        objectPosition: "50% 40%",
       },
     ],
     accentFrom: "from-rose-600",
@@ -254,7 +254,7 @@ export const USE_CASE_CARDS = [
     imageAlt: SERVICES.personas.imageAlt,
     images: USE_CASE_PERSONAS_CARD_IMAGES,
     imageWidth: 1024,
-    imageHeight: 687,
+    imageHeight: 1024,
   },
   {
     slug: "mascotas" as const,
