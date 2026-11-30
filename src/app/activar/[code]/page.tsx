@@ -2,8 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Package, PawPrint, User } from "lucide-react";
-import { BrandLogo } from "@/components/shared/BrandLogo";
-import { LegalFooter } from "@/components/legal/LegalFooter";
+import { ActivarMarketingLayout } from "@/components/activation/ActivarMarketingLayout";
 import { ActivationClaimView } from "@/components/activation/ActivationClaimView";
 import { getSession } from "@/lib/auth/session";
 import {
@@ -51,55 +50,58 @@ export default async function ActivarPage({ params }: ActivarPageProps) {
         ? Package
         : User;
 
-  // Product QR already claimed: send scanners (and owners) to the public profile,
-  // not the activation chrome with Tienda / Activar navbar.
   if (activation.status === "claimed" && activation.publicSlug) {
     redirect(`/p/${activation.publicSlug}`);
   }
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-neutral-200/80 bg-white/90 px-4 py-4 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-4">
-          <Link href="/">
-            <BrandLogo size="sm" />
-          </Link>
-          <Link href="/#catalogo" className="text-sm font-medium text-violet-700 hover:underline">
-            Tienda
-          </Link>
-        </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-lg flex-1 px-4 py-10 sm:px-6">
-        <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
-            <HeaderIcon className="h-6 w-6" aria-hidden />
-          </div>
-          <h1 className="mt-4 text-2xl font-black text-neutral-900 sm:text-3xl">
-            {copy.title}
-          </h1>
-          {(activation.partnerName || activation.productLabel) && (
-            <p className="mt-2 text-neutral-600">
-              {activation.partnerName}
-              {activation.productLabel ? ` · ${activation.productLabel}` : ""}
+    <ActivarMarketingLayout>
+      <section className="mx-auto max-w-[88rem] px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
+        <div className="mx-auto max-w-xl">
+          <div className="text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/25">
+              <HeaderIcon className="h-7 w-7" aria-hidden />
+            </div>
+            <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-violet-600">
+              Activar código
             </p>
-          )}
-          <p className="mt-1 text-sm text-neutral-500">{copy.subtitle}</p>
-          <p className="mt-1 font-mono text-sm text-neutral-500">Código {code}</p>
-        </div>
+            <h1 className="mt-2 text-2xl font-black text-neutral-900 sm:text-3xl">
+              {copy.title}
+            </h1>
+            {(activation.partnerName || activation.productLabel) && (
+              <p className="mt-2 text-neutral-600">
+                {activation.partnerName}
+                {activation.productLabel ? ` · ${activation.productLabel}` : ""}
+              </p>
+            )}
+            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+              {copy.subtitle}
+            </p>
+            <p className="mt-2 inline-block rounded-full bg-neutral-100 px-3 py-1 font-mono text-xs text-neutral-600">
+              {code}
+            </p>
+          </div>
 
-        <div className="mt-8">
-          <ActivationClaimView
-            code={code}
-            activation={activation}
-            isLoggedIn={Boolean(session)}
-            redirectPath={redirectPath}
-            linkableProfiles={linkableProfiles}
-          />
-        </div>
-      </main>
+          <div className="mt-8 rounded-[2rem] border border-violet-100/90 bg-white/90 p-6 shadow-xl shadow-violet-500/10 ring-1 ring-black/[0.03] backdrop-blur-sm sm:p-8">
+            <ActivationClaimView
+              code={code}
+              activation={activation}
+              isLoggedIn={Boolean(session)}
+              redirectPath={redirectPath}
+              linkableProfiles={linkableProfiles}
+            />
+          </div>
 
-      <LegalFooter compact />
-    </div>
+          <p className="mt-8 text-center text-sm text-neutral-600">
+            <Link
+              href="/activar"
+              className="font-semibold text-violet-700 hover:text-violet-900 hover:underline"
+            >
+              ← Cómo escanear con la cámara
+            </Link>
+          </p>
+        </div>
+      </section>
+    </ActivarMarketingLayout>
   );
 }
