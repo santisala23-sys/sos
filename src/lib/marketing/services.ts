@@ -149,20 +149,20 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       "Quien escanea la chapita te contacta y, si comparte la ubicación exacta, te llega la notificación. La libreta no se abre con ese QR: vacunas y veterinario quedan en tu panel, con un acceso aparte para el veterinario de 24 horas.",
     image: "/images/landing/use-case-mascotas.jpg",
     imageAlt:
-      "Golden retriever con collar y chapita SOSme con código QR en un parque",
+      "Golden retriever con collar violeta y chapita rosa ESCANEAME SOSme en un parque",
     heroImage: "/images/landing/use-case-mascotas.jpg",
     heroImageAlt:
-      "Golden retriever con collar y chapita SOSme con código QR en un parque",
+      "Golden retriever con collar violeta y chapita rosa ESCANEAME SOSme en un parque",
     heroSlides: [
       {
         src: "/images/landing/use-case-mascotas.jpg",
-        alt: "Golden retriever con collar y chapita SOSme con código QR en un parque",
-        objectPosition: "50% 28%",
+        alt: "Golden retriever con collar violeta y chapita rosa ESCANEAME SOSme en un parque",
+        objectPosition: "50% 40%",
       },
       {
         src: "/images/landing/perro2.jpeg",
-        alt: "Perro con collar y chapita celeste SOSme en un parque",
-        objectPosition: "50% 18%",
+        alt: "Perro atigrado con collar verde y chapita celeste ESCANEAME SOSme en un parque",
+        objectPosition: "50% 40%",
       },
     ],
     accentFrom: "from-teal-600",
@@ -271,7 +271,7 @@ export const USE_CASE_CARDS = [
     image: SERVICES.mascotas.image,
     imageAlt: SERVICES.mascotas.imageAlt,
     images: USE_CASE_MASCOTAS_CARD_IMAGES,
-    imageWidth: 686,
+    imageWidth: 1024,
     imageHeight: 1024,
   },
 ] as const;
