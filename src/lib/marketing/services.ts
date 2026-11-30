@@ -12,6 +12,8 @@ export type ServiceSlug = "personas" | "mascotas";
 export type ServiceHeroSlide = {
   src: string;
   alt: string;
+  /** Encuadre con object-cover (p. ej. "50% 25%"). */
+  objectPosition?: string;
 };
 
 export type ServiceStep = {
@@ -73,10 +75,12 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       {
         src: "/images/landing/viejita.jpeg",
         alt: "Adulta mayor sonriendo con credencial y código QR SOSme colgando del cuello",
+        objectPosition: "50% 22%",
       },
       {
         src: "/images/landing/personas-moto-qr.jpeg",
         alt: "Persona en moto con código QR SOSme en el casco",
+        objectPosition: "50% 38%",
       },
     ],
     accentFrom: "from-rose-600",
@@ -153,10 +157,12 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       {
         src: "/images/landing/use-case-mascotas.jpg",
         alt: "Golden retriever con collar y chapita SOSme con código QR en un parque",
+        objectPosition: "50% 28%",
       },
       {
         src: "/images/landing/perro2.jpeg",
         alt: "Perro con collar y chapita celeste SOSme en un parque",
+        objectPosition: "50% 18%",
       },
     ],
     accentFrom: "from-teal-600",

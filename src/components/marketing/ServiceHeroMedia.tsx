@@ -41,6 +41,9 @@ export function ServiceHeroMedia({ slides }: ServiceHeroMediaProps) {
               "object-cover transition-opacity duration-700 ease-in-out motion-reduce:transition-none",
               active ? "opacity-100" : "opacity-0",
             )}
+            style={{
+              objectPosition: slide.objectPosition ?? "50% 30%",
+            }}
             sizes="100vw"
           />
         );
