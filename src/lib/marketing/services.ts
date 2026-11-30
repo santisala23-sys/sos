@@ -230,7 +230,7 @@ export const USE_CASE_MASCOTAS_CARD_IMAGES = [
   "/images/landing/perro2.jpeg",
 ] as const;
 
-/** Cards del home (casos de uso). */
+/** Cards del home (casos de uso) — banners estilo hero de servicio. */
 export const USE_CASE_CARDS = [
   {
     slug: "personas" as const,
@@ -239,7 +239,11 @@ export const USE_CASE_CARDS = [
     description: "La llevan puesta. Si pasa algo, te enterás vos.",
     detail:
       "Niños, adultos mayores, personas con discapacidad o el QR en el casco.",
-    accent: "from-rose-500/20 to-orange-500/10",
+    accentFrom: SERVICES.personas.accentFrom,
+    accentTo: SERVICES.personas.accentTo,
+    bannerSlides: SERVICES.personas.heroSlides ?? [
+      { src: SERVICES.personas.heroImage, alt: SERVICES.personas.heroImageAlt },
+    ],
     image: SERVICES.personas.image,
     imageAlt: SERVICES.personas.imageAlt,
     images: USE_CASE_PERSONAS_CARD_IMAGES,
@@ -251,8 +255,13 @@ export const USE_CASE_CARDS = [
     href: SERVICES.mascotas.href,
     title: "Mascotas",
     description: "Si se pierde, te enterás vos.",
-    detail: "Si comparten la ubicación, te llega el aviso. La libreta y el veterinario quedan aparte.",
-    accent: "from-amber-500/20 to-yellow-500/10",
+    detail:
+      "Si comparten la ubicación, te llega el aviso. La libreta y el veterinario quedan aparte.",
+    accentFrom: SERVICES.mascotas.accentFrom,
+    accentTo: SERVICES.mascotas.accentTo,
+    bannerSlides: SERVICES.mascotas.heroSlides ?? [
+      { src: SERVICES.mascotas.heroImage, alt: SERVICES.mascotas.heroImageAlt },
+    ],
     image: SERVICES.mascotas.image,
     imageAlt: SERVICES.mascotas.imageAlt,
     images: USE_CASE_MASCOTAS_CARD_IMAGES,

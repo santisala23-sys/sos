@@ -24,17 +24,13 @@ export async function StoreCatalogSection() {
       <div className="mx-auto w-full max-w-[88rem]">
         <div className="flex flex-col gap-4 border-b border-violet-200/70 pb-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl lg:text-left">
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-violet-600/90">
-              Tienda
-            </p>
-            <h2 className="mt-2 text-2xl font-black tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl">
-              Collares con{" "}
+            <h2 className="text-2xl font-black tracking-tight text-neutral-900 sm:text-3xl lg:text-4xl">
               <span className="bg-gradient-to-r from-violet-600 via-indigo-600 to-violet-700 bg-clip-text text-transparent">
-                QR
+                Tienda
               </span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
-              Hueso o patita — agregá al carrito y pedí por WhatsApp.
+              Agregá al carrito y pedí por WhatsApp.
             </p>
           </div>
           <Link
