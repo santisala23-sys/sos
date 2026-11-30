@@ -11,8 +11,6 @@ type UseCaseServiceBannerProps = {
   headline: string;
   support: string;
   slides: readonly ServiceHeroSlide[];
-  accentFrom: string;
-  accentTo: string;
 };
 
 export function UseCaseServiceBanner({
@@ -21,31 +19,18 @@ export function UseCaseServiceBanner({
   headline,
   support,
   slides,
-  accentFrom,
-  accentTo,
 }: UseCaseServiceBannerProps) {
-  const multi = slides.length > 1;
-
   return (
     <Link
       href={href}
       className="group relative block min-h-[28rem] overflow-hidden rounded-[1.75rem] border border-white/20 shadow-lg shadow-violet-500/10 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-violet-500/20 sm:min-h-[34rem] lg:min-h-[38rem]"
     >
       <div className="absolute inset-0">
-        <ServiceHeroMedia slides={slides} coverScale={0.93} />
+        <ServiceHeroMedia slides={slides} />
       </div>
+      {/* Solo sombra abajo: la foto conserva color natural arriba */}
       <div
-        className={`absolute inset-0 bg-gradient-to-t ${accentFrom} ${accentTo} ${
-          multi ? "opacity-45" : "opacity-70"
-        }`}
-        aria-hidden
-      />
-      <div
-        className={`absolute inset-0 bg-gradient-to-t ${
-          multi
-            ? "from-neutral-950/85 via-neutral-950/35 to-transparent"
-            : "from-neutral-950/75 via-neutral-950/30 to-neutral-950/10"
-        }`}
+        className="absolute inset-0 bg-gradient-to-t from-neutral-950/88 via-neutral-950/25 to-transparent"
         aria-hidden
       />
 

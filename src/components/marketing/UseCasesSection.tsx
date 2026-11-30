@@ -32,8 +32,6 @@ export function UseCasesSection() {
               headline={card.description}
               support={card.detail ?? ""}
               slides={card.bannerSlides}
-              accentFrom={card.accentFrom}
-              accentTo={card.accentTo}
             />
           ))}
         </div>

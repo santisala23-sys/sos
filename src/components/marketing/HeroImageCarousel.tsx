@@ -17,7 +17,7 @@ export function HeroImageCarousel() {
         height={HERO_IMAGE.height}
         priority
         unoptimized
-        className="h-full w-full origin-center scale-[0.96] object-cover object-center"
+        className="h-full w-full object-cover object-center"
         sizes="(max-width: 768px) 85vw, (max-width: 1024px) 45vw, 560px"
       />
     </div>

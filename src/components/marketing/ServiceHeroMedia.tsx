@@ -7,14 +7,9 @@ import { cn } from "@/lib/utils/cn";
 
 type ServiceHeroMediaProps = {
   slides: readonly ServiceHeroSlide[];
-  /** Menor que 1 = se ve más foto (menos “zoom” del object-cover). */
-  coverScale?: number;
 };
 
-export function ServiceHeroMedia({
-  slides,
-  coverScale = 1,
-}: ServiceHeroMediaProps) {
+export function ServiceHeroMedia({ slides }: ServiceHeroMediaProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -48,12 +43,6 @@ export function ServiceHeroMedia({
             )}
             style={{
               objectPosition: slide.objectPosition ?? "50% 30%",
-              ...(coverScale < 1
-                ? {
-                    transform: `scale(${coverScale})`,
-                    transformOrigin: slide.objectPosition ?? "50% 30%",
-                  }
-                : {}),
             }}
             sizes="100vw"
           />
