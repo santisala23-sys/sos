@@ -220,11 +220,6 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
         text: "Podés seguir la conversación con quien la encontró, sin perder el hilo.",
       },
     ],
-    share: {
-      eyebrow: "Plan Pro",
-      title: "Compartí el perfil con quien también tiene que enterarse",
-      text: "Con Plan Pro invitás a otra persona de la familia. Si comparten la ubicación exacta, la alerta les llega a los dos.",
-    },
     scenariosTitle: "Pensado para cuando no estás",
     scenarios: [
       "Si se escapa en un paseo o en la calle",

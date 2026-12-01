@@ -6,13 +6,30 @@ import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { ServiceHeroMedia } from "@/components/marketing/ServiceHeroMedia";
 import { Button } from "@/components/ui/Button";
-import type { ServiceContent } from "@/lib/marketing/services";
+import type { ServiceContent, ServiceSlug } from "@/lib/marketing/services";
+import { cn } from "@/lib/utils/cn";
 
 type ServicePageProps = {
   service: ServiceContent;
   bookletSlot?: ReactNode;
   /** Productos de tienda, arriba de otros casos de uso. Si está, no se muestra el cierre. */
   productSlot?: ReactNode;
+};
+
+const STEP_ACCENT: Record<
+  ServiceSlug,
+  { badge: string; line: string; glow: string }
+> = {
+  personas: {
+    badge: "bg-gradient-to-br from-rose-500 to-orange-600 shadow-rose-500/30",
+    line: "from-rose-200 via-orange-100 to-transparent",
+    glow: "from-rose-100/80",
+  },
+  mascotas: {
+    badge: "bg-gradient-to-br from-teal-500 to-emerald-600 shadow-teal-500/30",
+    line: "from-teal-200 via-emerald-100 to-transparent",
+    glow: "from-emerald-100/70",
+  },
 };
 
 export function ServicePage({
@@ -26,6 +43,8 @@ export function ServicePage({
       : service.heroSlides && service.heroSlides.length > 0
         ? service.heroSlides
         : [{ src: service.heroImage, alt: service.heroImageAlt }];
+
+  const accent = STEP_ACCENT[service.slug];
 
   return (
     <>
@@ -74,69 +93,92 @@ export function ServicePage({
         </section>
 
         {service.steps && service.steps.length > 0 ? (
-          <section className="mx-auto max-w-[88rem] px-4 py-24 sm:px-6 lg:px-8">
-            <SectionHeading eyebrow="Cómo funciona" title="Del perfil al aviso" />
-            <ol className="mt-14 grid gap-6 md:grid-cols-3">
-              {service.steps.map((step, index) => (
-                <li
-                  key={step.title}
-                  className="rounded-3xl border border-violet-100 bg-white/90 p-7 shadow-lg shadow-violet-500/5"
-                >
-                  <span className="text-sm font-black tracking-[0.18em] text-violet-600">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h2 className="mt-4 text-xl font-bold text-neutral-900">
-                    {step.title}
-                  </h2>
-                  <p className="mt-2 leading-relaxed text-neutral-600">
-                    {step.text}
-                  </p>
-                </li>
-              ))}
-            </ol>
+          <section className="relative overflow-hidden px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+            <div
+              className={cn(
+                "pointer-events-none absolute inset-0 bg-gradient-to-b via-white to-white",
+                accent.glow,
+              )}
+              aria-hidden
+            />
+            <div className="relative mx-auto max-w-[88rem]">
+              <SectionHeading eyebrow="Cómo funciona" title="Del perfil al aviso" />
+              <ol className="mt-14 grid gap-6 lg:grid-cols-3 lg:gap-8">
+                {service.steps.map((step, index) => (
+                  <li key={step.title}>
+                    <article className="flex h-full gap-5 rounded-[1.75rem] border border-white/80 bg-white/95 p-6 shadow-lg shadow-violet-500/8 ring-1 ring-violet-100/80 backdrop-blur-sm sm:p-8 lg:flex-col lg:gap-0">
+                      <div
+                        className={cn(
+                          "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-black text-white shadow-lg",
+                          accent.badge,
+                        )}
+                      >
+                        {String(index + 1).padStart(2, "0")}
+                      </div>
+                      <div className="lg:mt-6">
+                        <h2 className="text-xl font-bold tracking-tight text-neutral-900 sm:text-[1.35rem]">
+                          {step.title}
+                        </h2>
+                        <p className="mt-3 text-base leading-relaxed text-neutral-600">
+                          {step.text}
+                        </p>
+                      </div>
+                    </article>
+                  </li>
+                ))}
+              </ol>
+            </div>
           </section>
         ) : null}
 
         {/* Features */}
-        <section className="mx-auto max-w-[88rem] px-4 py-24 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Qué incluye"
-            title={service.featuresTitle}
-          />
-          <div className="mt-14 grid gap-6 sm:grid-cols-2">
-            {service.features.map(({ icon: Icon, title, text }) => (
-              <article
-                key={title}
-                className="rounded-3xl border border-violet-100 bg-white/90 p-7 shadow-lg shadow-violet-500/5"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/25">
-                  <Icon className="h-6 w-6" aria-hidden />
-                </div>
-                <h2 className="mt-5 text-xl font-bold text-neutral-900">
-                  {title}
-                </h2>
-                <p className="mt-2 leading-relaxed text-neutral-600">{text}</p>
-              </article>
-            ))}
-          </div>
-
-          {service.share ? (
-            <div className="mt-10 rounded-[2rem] border border-violet-100 bg-gradient-to-br from-violet-50 to-white px-6 py-10 shadow-lg shadow-violet-500/5 sm:px-12">
-              <p className="text-sm font-bold uppercase tracking-[0.2em] text-violet-600">
-                {service.share.eyebrow}
-              </p>
-              <h2 className="mt-3 max-w-3xl text-2xl font-black tracking-tight text-neutral-900 sm:text-3xl">
-                {service.share.title}
-              </h2>
-              <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-600">
-                {service.share.text}
-              </p>
+        <section className="bg-neutral-50/90 px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
+          <div className="mx-auto max-w-[88rem]">
+            <SectionHeading
+              eyebrow="Qué incluye"
+              title={service.featuresTitle}
+            />
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:gap-6">
+              {service.features.map(({ icon: Icon, title, text }) => (
+                <article
+                  key={title}
+                  className="group relative overflow-hidden rounded-[1.75rem] border border-neutral-200/80 bg-white p-7 shadow-sm transition duration-300 hover:-translate-y-0.5 hover:border-violet-200 hover:shadow-xl hover:shadow-violet-500/10 sm:p-8"
+                >
+                  <div
+                    className="absolute -right-8 -top-8 h-32 w-32 rounded-full bg-gradient-to-br from-violet-100/80 to-transparent opacity-0 transition group-hover:opacity-100"
+                    aria-hidden
+                  />
+                  <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-md shadow-violet-500/25">
+                    <Icon className="h-6 w-6" aria-hidden />
+                  </div>
+                  <h2 className="relative mt-5 text-xl font-bold text-neutral-900">
+                    {title}
+                  </h2>
+                  <p className="relative mt-2 leading-relaxed text-neutral-600">
+                    {text}
+                  </p>
+                </article>
+              ))}
             </div>
-          ) : null}
+
+            {service.share ? (
+              <div className="mt-12 rounded-[2rem] border border-violet-100 bg-gradient-to-br from-violet-50 to-white px-6 py-10 shadow-lg shadow-violet-500/5 sm:px-12">
+                <p className="text-sm font-bold uppercase tracking-[0.2em] text-violet-600">
+                  {service.share.eyebrow}
+                </p>
+                <h2 className="mt-3 max-w-3xl text-2xl font-black tracking-tight text-neutral-900 sm:text-3xl">
+                  {service.share.title}
+                </h2>
+                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-neutral-600">
+                  {service.share.text}
+                </p>
+              </div>
+            ) : null}
+          </div>
         </section>
 
         {/* Scenarios */}
-        <section className="px-4 py-24 sm:px-6 lg:px-8">
+        <section className="px-4 py-20 sm:px-6 sm:py-28 lg:px-8">
           <div className="mx-auto max-w-[88rem]">
             <SectionHeading
               eyebrow="Para qué sirve"
@@ -146,12 +188,19 @@ export function ServicePage({
               {service.scenarios.map((item) => (
                 <li
                   key={item}
-                  className="flex items-start gap-3 rounded-2xl border border-white bg-white/90 px-5 py-4 shadow-sm"
+                  className="flex items-start gap-4 rounded-2xl border border-violet-100/80 bg-gradient-to-br from-white to-violet-50/40 px-5 py-5 shadow-sm transition hover:border-violet-200 hover:shadow-md sm:px-6"
                 >
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-violet-100 text-violet-700">
-                    <Check className="h-3.5 w-3.5" aria-hidden />
+                  <span
+                    className={cn(
+                      "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-white shadow-md",
+                      accent.badge,
+                    )}
+                  >
+                    <Check className="h-4 w-4" aria-hidden />
                   </span>
-                  <span className="font-medium text-neutral-800">{item}</span>
+                  <span className="text-base font-medium leading-snug text-neutral-800">
+                    {item}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -174,21 +223,22 @@ export function ServicePage({
                 {service.ctaText}
               </p>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
-                <Link href="/#catalogo">
+                <Link href="/register">
                   <Button
                     size="lg"
-                    className="bg-white px-8 text-neutral-900 hover:bg-white/95"
+                    className="gap-2 bg-white px-8 text-neutral-900 hover:bg-white/95"
                   >
-                    Ver productos
+                    Empezar
+                    <ArrowRight className="h-4 w-4" aria-hidden />
                   </Button>
                 </Link>
-                <Link href="/#casos">
+                <Link href="/#catalogo">
                   <Button
                     size="lg"
                     variant="secondary"
                     className="border-white/30 bg-white/10 px-8 text-white hover:bg-white/20"
                   >
-                    Ver todos los casos
+                    Ver productos
                   </Button>
                 </Link>
               </div>
