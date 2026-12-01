@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
@@ -7,7 +6,7 @@ import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { ServiceHeroMedia } from "@/components/marketing/ServiceHeroMedia";
 import { Button } from "@/components/ui/Button";
-import { SERVICE_LIST, type ServiceContent } from "@/lib/marketing/services";
+import type { ServiceContent } from "@/lib/marketing/services";
 
 type ServicePageProps = {
   service: ServiceContent;
@@ -21,7 +20,6 @@ export function ServicePage({
   bookletSlot,
   productSlot,
 }: ServicePageProps) {
-  const others = SERVICE_LIST.filter((s) => s.slug !== service.slug);
   const heroSlides =
     service.serviceHeroSlides && service.serviceHeroSlides.length > 0
       ? service.serviceHeroSlides
@@ -163,40 +161,6 @@ export function ServicePage({
         {bookletSlot}
 
         {productSlot}
-
-        {/* Other services */}
-        <section className="mx-auto max-w-[88rem] px-4 py-20 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="También podés usar SOSme para"
-            title="Otros casos de uso"
-          />
-          <div className="mt-12 grid gap-6 sm:grid-cols-2">
-            {others.map((other) => (
-              <Link
-                key={other.slug}
-                href={other.href}
-                className="group overflow-hidden rounded-[1.75rem] border border-white/90 bg-white shadow-lg shadow-violet-500/8 transition-all hover:-translate-y-1 hover:shadow-xl hover:shadow-violet-500/15"
-              >
-                <div className="relative aspect-[16/10]">
-                  <Image
-                    src={other.image}
-                    alt={other.imageAlt}
-                    fill
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    sizes="(max-width: 640px) 100vw, 50vw"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-neutral-950/70 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-6 text-white">
-                    <p className="text-xl font-black">{other.eyebrow}</p>
-                    <p className="mt-1 text-sm text-white/85">
-                      Ver servicio →
-                    </p>
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
 
         {productSlot ? null : (
           <section className="mx-auto max-w-[88rem] px-4 pb-28 sm:px-6 lg:px-8">
