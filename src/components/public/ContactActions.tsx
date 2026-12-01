@@ -86,12 +86,12 @@ function ContactRow({
             No se pudieron cargar los contactos. Reintentar
           </button>
         ) : (
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
+          <div className="mt-4 flex min-w-0 flex-col gap-2.5 sm:grid sm:grid-cols-2">
             <a
               href={disabled ? undefined : contact.telUrl}
               aria-disabled={disabled}
               className={cn(
-                "flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-green-600 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-green-900/30 transition-transform",
+                "flex min-h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-green-600 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-green-900/30 transition-transform",
                 disabled
                   ? "pointer-events-none opacity-50"
                   : "active:scale-[0.98]",
@@ -106,14 +106,16 @@ function ContactRow({
               rel="noopener noreferrer"
               aria-disabled={disabled}
               className={cn(
-                "flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 py-3 text-sm font-bold text-white shadow-lg shadow-green-900/20 transition-transform",
+                "flex min-h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 py-3 text-sm font-bold text-white shadow-lg shadow-green-900/20 transition-transform",
                 disabled
                   ? "pointer-events-none opacity-50"
                   : "active:scale-[0.98]",
               )}
             >
               <WhatsAppIcon className="h-5 w-5 shrink-0" />
-              {loading ? "Cargando…" : "WhatsApp"}
+              <span className="truncate">
+                {loading ? "Cargando…" : "WhatsApp"}
+              </span>
             </a>
           </div>
         )}
@@ -297,7 +299,9 @@ export function ContactActions({
       : null;
 
   return (
-    <div className={`flex flex-col ${isEmergency ? "gap-3" : "gap-6"}`}>
+    <div
+      className={`flex min-w-0 max-w-full flex-col ${isEmergency ? "gap-3" : "gap-6"}`}
+    >
       <ContactRow
         contact={links?.primary ?? primaryPlaceholder}
         label="Contacto principal"

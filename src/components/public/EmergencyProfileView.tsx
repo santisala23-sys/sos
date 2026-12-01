@@ -345,7 +345,7 @@ export function EmergencyProfileView({
   }
 
   return (
-    <div className={t.page}>
+    <div className={`${t.page} overflow-x-hidden`}>
       <div
         className={`pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b ${
           isLight
@@ -533,7 +533,7 @@ export function EmergencyProfileView({
                 )}
               </div>
               )}
-              <div className="p-4">
+              <div className="min-w-0 p-4">
                 <ContactActions
                   profile={profile}
                   alertType="scan"
@@ -563,7 +563,7 @@ export function EmergencyProfileView({
                     </div>
                   </div>
                 </div>
-                <div className="p-4">
+                <div className="min-w-0 max-w-full overflow-hidden p-4">
                   <ScannerPushPrompt
                     scanToken={scanToken}
                     scanLogId={scanLogId}

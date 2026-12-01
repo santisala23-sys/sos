@@ -500,7 +500,7 @@ export function ScanMessageThread({
 
   return (
     <section
-      className={`flex flex-col rounded-xl border ${containerClass} overflow-hidden`}
+      className={`flex max-w-full min-w-0 flex-col rounded-xl border ${containerClass} overflow-hidden`}
       aria-label="Conversación del evento"
     >
       <div className="border-b border-inherit px-4 py-3">
@@ -637,12 +637,12 @@ export function ScanMessageThread({
 
       {recording ? (
         <div
-          className={`flex items-center gap-3 border-t border-inherit p-3 ${
+          className={`flex min-w-0 flex-col gap-2 border-t border-inherit p-3 sm:flex-row sm:items-center ${
             dark ? "bg-neutral-900" : "bg-white"
           }`}
         >
           <div
-            className={`flex flex-1 items-center gap-3 rounded-lg border border-red-500/50 px-3 py-2.5 ${
+            className={`flex min-w-0 flex-1 items-center gap-3 rounded-lg border border-red-500/50 px-3 py-2.5 ${
               dark ? "bg-red-950/40" : "bg-red-50"
             }`}
           >
@@ -670,10 +670,11 @@ export function ScanMessageThread({
           <button
             type="button"
             onClick={() => void toggleRecording()}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-red-500 bg-red-600 text-white transition-colors hover:bg-red-700"
+            className="flex h-11 w-full shrink-0 items-center justify-center gap-2 rounded-lg border border-red-500 bg-red-600 px-4 text-sm font-semibold text-white transition-colors hover:bg-red-700 sm:w-11 sm:px-0"
             aria-label="Detener grabación"
           >
             <Square className="h-4 w-4" aria-hidden />
+            <span className="sm:hidden">Detener</span>
           </button>
         </div>
       ) : (
