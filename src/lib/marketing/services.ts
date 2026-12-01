@@ -87,7 +87,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     ],
     serviceHeroSlides: [
       {
-        src: "/images/landing/personas-service-hero.jpg",
+        src: "/images/viejoconnene.jpeg",
         alt: "Adulto mayor con credencial ESCANEAME SOSme en el parque junto a un niño y un perro",
         objectPosition: "50% 42%",
       },
@@ -176,7 +176,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     ],
     serviceHeroSlides: [
       {
-        src: "/images/landing/mascotas-service-hero.jpg",
+        src: "/images/perrofeliz.jpeg",
         alt: "Border collie corriendo en el parque con chapita rosa ESCANEAME SOSme en el collar",
         objectPosition: "42% 45%",
       },

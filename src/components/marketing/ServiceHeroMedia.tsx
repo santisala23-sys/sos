@@ -7,9 +7,11 @@ import { cn } from "@/lib/utils/cn";
 
 type ServiceHeroMediaProps = {
   slides: readonly ServiceHeroSlide[];
+  /** Next/Image JPEG quality (default 75). */
+  quality?: number;
 };
 
-export function ServiceHeroMedia({ slides }: ServiceHeroMediaProps) {
+export function ServiceHeroMedia({ slides, quality = 75 }: ServiceHeroMediaProps) {
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
@@ -45,6 +47,7 @@ export function ServiceHeroMedia({ slides }: ServiceHeroMediaProps) {
               objectPosition: slide.objectPosition ?? "50% 30%",
             }}
             sizes="100vw"
+            quality={quality}
           />
         );
       })}
