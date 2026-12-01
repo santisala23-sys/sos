@@ -26,6 +26,9 @@ const NAV_LINKS = [
 type MarketingNavbarProps = {
   variant?: "home" | "subpage";
   activeService?: ServiceSlug;
+  /** Flujo activar: sin menú hamburguesa ni nav de marketing. */
+  activationFlow?: boolean;
+  sessionEmail?: string | null;
 };
 
 function resolveHref(href: string, variant: "home" | "subpage") {
@@ -185,6 +188,8 @@ function UseCaseNavMenu({
 export function MarketingNavbar({
   variant = "home",
   activeService,
+  activationFlow = false,
+  sessionEmail = null,
 }: MarketingNavbarProps) {
   const pathname = usePathname();
   const detectedService = pathname.match(/^\/servicios\/(personas|mascotas)/)?.[1] as
@@ -253,7 +258,10 @@ export function MarketingNavbar({
         </div>
 
         <nav
-          className="hidden items-center gap-1 xl:flex"
+          className={cn(
+            "hidden items-center gap-1 xl:flex",
+            activationFlow && "xl:hidden",
+          )}
           aria-label="Navegación principal"
         >
           {NAV_LINKS.map(({ href, label }) => {
@@ -288,35 +296,82 @@ export function MarketingNavbar({
           })}
         </nav>
 
-        <div className="hidden items-center gap-2.5 xl:flex">
-          <Link href={authRedirect}>
-            <Button
-              variant="secondary"
-              size="md"
-              className="rounded-xl border-neutral-200/90 bg-white/90 px-5 text-base font-semibold shadow-sm backdrop-blur-sm hover:bg-neutral-50"
-            >
-              Ingresar
-            </Button>
-          </Link>
-          <Link href={registerRedirect}>
-            <Button
-              variant="accent"
-              size="md"
-              className="rounded-xl px-6 text-base font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-teal-900/25 active:translate-y-0"
-            >
-              Empezar
-            </Button>
-          </Link>
+        <div
+          className={cn(
+            "hidden items-center gap-2.5 xl:flex",
+            activationFlow && "flex",
+          )}
+        >
+          {activationFlow && sessionEmail ? (
+            <Link href="/dashboard">
+              <Button
+                variant="accent"
+                size="md"
+                className="rounded-xl px-5 text-sm font-semibold sm:text-base"
+              >
+                Ir al panel
+              </Button>
+            </Link>
+          ) : activationFlow ? (
+            <>
+              <Link
+                href={`/login?redirect=${encodeURIComponent("/activar")}`}
+              >
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="rounded-xl border-neutral-200/90 bg-white/90 px-4 text-sm font-semibold shadow-sm sm:px-5 sm:text-base"
+                >
+                  Ingresar
+                </Button>
+              </Link>
+              <Link
+                href={`/register?redirect=${encodeURIComponent("/activar")}`}
+              >
+                <Button
+                  variant="accent"
+                  size="md"
+                  className="rounded-xl px-4 text-sm font-semibold sm:px-6 sm:text-base"
+                >
+                  Empezar
+                </Button>
+              </Link>
+            </>
+          ) : (
+            <>
+              <Link href={authRedirect}>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  className="rounded-xl border-neutral-200/90 bg-white/90 px-5 text-base font-semibold shadow-sm backdrop-blur-sm hover:bg-neutral-50"
+                >
+                  Ingresar
+                </Button>
+              </Link>
+              <Link href={registerRedirect}>
+                <Button
+                  variant="accent"
+                  size="md"
+                  className="rounded-xl px-6 text-base font-semibold transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:shadow-teal-900/25 active:translate-y-0"
+                >
+                  Empezar
+                </Button>
+              </Link>
+            </>
+          )}
         </div>
 
-        <HamburgerButton
-          open={open}
-          controls="mobile-nav"
-          className="xl:hidden"
-          onClick={() => setOpen((value) => !value)}
-        />
+        {!activationFlow ? (
+          <HamburgerButton
+            open={open}
+            controls="mobile-nav"
+            className="xl:hidden"
+            onClick={() => setOpen((value) => !value)}
+          />
+        ) : null}
       </div>
 
+      {!activationFlow ? (
       <MobileNavDrawer
         open={open}
         onClose={() => setOpen(false)}
@@ -386,6 +441,7 @@ export function MarketingNavbar({
           </Link>
         </div>
       </MobileNavDrawer>
+      ) : null}
     </header>
   );
 }
