@@ -37,6 +37,14 @@ export default async function ActivarIndexPage() {
         </div>
 
         <div className="mx-auto mt-10 max-w-xl">
+          {session ? (
+            <div className="mb-5 rounded-2xl border border-violet-200/90 bg-violet-50/80 px-4 py-3 text-center text-sm text-violet-950 sm:text-base">
+              Sesión iniciada como{" "}
+              <strong className="font-bold text-violet-900">
+                {session.email}
+              </strong>
+            </div>
+          ) : null}
           <div className="rounded-[2rem] border border-violet-100/90 bg-white/90 p-6 shadow-xl shadow-violet-500/10 ring-1 ring-black/[0.03] backdrop-blur-sm sm:p-8">
             <ActivateWithCameraHint variant={session ? "loggedIn" : "public"} />
           </div>

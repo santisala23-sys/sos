@@ -119,7 +119,6 @@ export default function DashboardPage() {
     }
   }, []);
 
-  const latestUnread = logs.find((l) => !l.read_at);
   const legalBlocked = legalStatus?.needsAcceptance ?? false;
   const activeProfilesCount = loading
     ? null
@@ -161,7 +160,7 @@ export default function DashboardPage() {
       {!legalBlocked && <PushNotificationPanel push={push} />}
 
       {!loading && unreadCount > 0 && !legalBlocked && (
-        <AlertBanner unreadCount={unreadCount} latestLogId={latestUnread?.id} />
+        <AlertBanner unreadCount={unreadCount} />
       )}
 
       <section className="relative overflow-hidden rounded-[1.75rem] border border-white/90 bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-800 p-6 text-white shadow-2xl shadow-violet-600/30 sm:p-8">
@@ -194,12 +193,11 @@ export default function DashboardPage() {
               <p className="mt-2 text-2xl font-black">
                 {loading
                   ? "—"
-                  : (planStatus?.activeCount ?? activeProfilesCount ?? 0)}
-                {planStatus && (
-                  <span className="text-lg font-semibold text-violet-200">
-                    /{planStatus.currentCount}
-                  </span>
-                )}
+                  : (() => {
+                      const n =
+                        planStatus?.activeCount ?? activeProfilesCount ?? 0;
+                      return n === 1 ? "1 QR activo" : `${n} QRs activos`;
+                    })()}
               </p>
             </div>
             <div

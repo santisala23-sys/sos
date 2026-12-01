@@ -190,7 +190,7 @@ export function ActivationClaimView({
         </div>
       )}
 
-      <div className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
+      <div className="min-w-0 max-w-full overflow-x-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
         <h2 className="text-lg font-bold text-neutral-900">
           {linkableProfiles.length > 0
             ? "O crear un perfil nuevo"

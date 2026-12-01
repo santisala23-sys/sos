@@ -28,8 +28,6 @@ export default function ActividadPage() {
     return () => clearInterval(interval);
   }, [loadLogs]);
 
-  const latestUnread = logs.find((log) => !log.read_at);
-
   return (
     <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Link
@@ -42,10 +40,7 @@ export default function ActividadPage() {
       </Link>
 
       {!loading && unreadCount > 0 && (
-        <AlertBanner
-          unreadCount={unreadCount}
-          latestLogId={latestUnread?.id}
-        />
+        <AlertBanner unreadCount={unreadCount} />
       )}
 
       <section className="rounded-[1.75rem] border border-white/90 bg-white/95 p-6 shadow-xl shadow-violet-500/8 backdrop-blur-sm sm:p-8">
@@ -55,7 +50,7 @@ export default function ActividadPage() {
           </span>
           <div>
             <h1 className="text-xl font-black tracking-tight text-neutral-900 sm:text-2xl">
-              Actividad
+              Actividades
             </h1>
             <p className="mt-1 text-sm leading-relaxed text-neutral-600 sm:text-base">
               Tocá un evento para chatear en vivo y ver ubicación. Cuando

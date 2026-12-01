@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProPlanPricingNote } from "@/components/marketing/ProPlanPricingNote";
 import { StoreCheckout } from "@/components/store/StoreCheckout";
 import { getSession } from "@/lib/auth/session";
 import { getActivateCodeHref } from "@/lib/marketing/activate-link";
@@ -40,6 +41,8 @@ export async function StoreCatalogSection() {
             ¿Ya compraste? Activá tu producto →
           </Link>
         </div>
+
+        <ProPlanPricingNote className="mt-8" compact />
 
         <div className="mt-8 w-full sm:mt-10">
           <StoreCheckout products={products} />

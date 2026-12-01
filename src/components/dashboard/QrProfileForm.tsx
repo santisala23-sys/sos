@@ -232,9 +232,9 @@ export function QrProfileForm({
   const AvatarIcon = { person: User, pet: PawPrint, object: Package }[profileType];
 
   const inputClass =
-    "w-full rounded-lg border border-neutral-300 px-4 py-3 text-base transition-colors focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-200";
+    "box-border min-w-0 max-w-full w-full rounded-lg border border-neutral-300 px-4 py-3 text-base transition-colors focus:border-violet-600 focus:outline-none focus:ring-2 focus:ring-violet-200";
   const sectionClass =
-    "rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 sm:p-5";
+    "min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4 sm:p-5";
   const legendClass =
     "flex items-center gap-2 px-1 text-sm font-bold text-neutral-800";
 
@@ -245,7 +245,10 @@ export function QrProfileForm({
   } as const;
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+    <form
+      onSubmit={handleSubmit}
+      className="flex min-w-0 w-full max-w-full flex-col gap-5 overflow-x-hidden"
+    >
       {cropFile && (
         <AvatarCropper
           file={cropFile}

@@ -226,7 +226,7 @@ export function ScanLogsList({
                       <MessageCircle className="h-3.5 w-3.5 shrink-0" aria-hidden />
                       {variant === "closed"
                         ? "Ver historial del evento"
-                        : "Ver chat en vivo y ubicación"}
+                        : "Abrir chat en vivo y ubicación"}
                     </p>
                   </div>
                   <ChevronRight

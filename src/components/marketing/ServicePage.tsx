@@ -3,6 +3,7 @@ import { ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { MarketingFooter } from "@/components/marketing/MarketingFooter";
 import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
+import { ProPlanPricingNote } from "@/components/marketing/ProPlanPricingNote";
 import { SectionHeading } from "@/components/marketing/SectionHeading";
 import { ServiceHeroMedia } from "@/components/marketing/ServiceHeroMedia";
 import { Button } from "@/components/ui/Button";
@@ -205,6 +206,10 @@ export function ServicePage({
               ))}
             </ul>
           </div>
+        </section>
+
+        <section className="mx-auto max-w-[88rem] px-4 pb-4 sm:px-6 lg:px-8">
+          <ProPlanPricingNote compact />
         </section>
 
         {bookletSlot}

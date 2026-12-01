@@ -13,7 +13,7 @@ const PRESETS: Record<
   RateLimitPreset,
   { limit: number; windowMs: number }
 > = {
-  auth: { limit: 10, windowMs: 15 * 60 * 1000 },
+  auth: { limit: 40, windowMs: 15 * 60 * 1000 },
   alerts: { limit: 20, windowMs: 60 * 60 * 1000 },
   /** Solo envíos de mensajes (POST). El polling del chat usa preset `api`. */
   messages: { limit: 40, windowMs: 60 * 60 * 1000 },

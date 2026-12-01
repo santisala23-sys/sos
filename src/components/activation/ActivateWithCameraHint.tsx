@@ -21,35 +21,35 @@ export function ActivateWithCameraHint({ variant }: ActivateWithCameraHintProps)
   const steps = STEPS[variant];
 
   return (
-    <div>
-      <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/30">
-        <Camera className="h-8 w-8" aria-hidden />
+    <div className="text-center sm:text-left">
+      <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/30 sm:mx-0">
+        <Camera className="h-7 w-7" aria-hidden />
       </div>
-      <h2 className="mt-5 text-center text-xl font-black text-neutral-900 sm:text-2xl">
+      <h2 className="mt-5 text-xl font-black tracking-tight text-neutral-900 sm:text-2xl">
         Escaneá el QR con la cámara del celular
       </h2>
-      <p className="mx-auto mt-2 max-w-md text-center text-sm leading-relaxed text-neutral-600 sm:text-base">
-        El QR del producto abre SOSme solo. No uses otra cámara dentro de la
-        web: la de tu teléfono ya lo lee.
+      <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-neutral-600 sm:mx-0 sm:text-base">
+        El QR del producto abre SOSme solo. Usá la cámara nativa del teléfono, no
+        una app aparte.
       </p>
 
-      <ol className="mt-8 space-y-3">
+      <ol className="mt-8 space-y-3 text-left">
         {steps.map((step, index) => (
           <li
             key={step}
-            className="flex gap-3 rounded-2xl border border-violet-100/80 bg-violet-50/40 px-4 py-3.5"
+            className="flex gap-3 rounded-2xl border border-violet-100/90 bg-white px-4 py-3.5 shadow-sm"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-black text-violet-700 shadow-sm ring-1 ring-violet-100">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-violet-600 text-sm font-black text-white shadow-md">
               {index + 1}
             </span>
-            <span className="pt-1 text-sm leading-relaxed text-neutral-800 sm:text-base">
+            <span className="min-w-0 flex-1 pt-0.5 text-sm leading-relaxed text-neutral-800 sm:text-base">
               {step}
             </span>
           </li>
         ))}
       </ol>
 
-      <div className="mt-6 flex items-start gap-3 rounded-2xl border border-teal-200/80 bg-gradient-to-br from-teal-50/90 to-white px-4 py-3.5">
+      <div className="mt-5 flex items-start gap-3 rounded-2xl border border-teal-200/70 bg-teal-50/50 px-4 py-3.5 text-left">
         <Smartphone
           className="mt-0.5 h-5 w-5 shrink-0 text-teal-700"
           aria-hidden
@@ -59,7 +59,7 @@ export function ActivateWithCameraHint({ variant }: ActivateWithCameraHintProps)
         </p>
       </div>
 
-      <p className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-neutral-500">
+      <p className="mt-5 flex items-center justify-center gap-2 text-xs font-medium text-neutral-500 sm:justify-start">
         <QrCode className="h-3.5 w-3.5" aria-hidden />
         Un QR = un producto. No se crea un código paralelo.
       </p>

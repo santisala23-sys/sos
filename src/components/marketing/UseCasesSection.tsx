@@ -1,3 +1,4 @@
+import { ProPlanPricingNote } from "@/components/marketing/ProPlanPricingNote";
 import { UseCaseServiceBanner } from "@/components/marketing/UseCaseServiceBanner";
 import { USE_CASE_CARDS } from "@/lib/marketing/services";
 
@@ -35,6 +36,7 @@ export function UseCasesSection() {
             />
           ))}
         </div>
+        <ProPlanPricingNote className="mt-10 sm:mt-12" compact />
       </div>
     </section>
   );
