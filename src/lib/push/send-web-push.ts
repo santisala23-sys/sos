@@ -23,6 +23,8 @@ export type PushPayload = {
   title: string;
   body: string;
   url?: string;
+  alertType?: string;
+  scanLogId?: string;
 };
 
 export type PushSendResult =

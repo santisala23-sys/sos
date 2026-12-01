@@ -71,6 +71,8 @@ export async function notifyTutor(params: NotifyTutorParams): Promise<void> {
             title: push.title,
             body: push.body,
             url: dashboardUrl,
+            alertType: params.type,
+            scanLogId: params.scanLogId,
           },
           (endpoint) => deletePushSubscription(userId, endpoint),
         );

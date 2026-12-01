@@ -1,4 +1,6 @@
 export const SCAN_SESSION_TTL_MS = 48 * 60 * 60 * 1000;
+/** Si pasó más tiempo sin actividad en este dispositivo, se registra un escaneo nuevo (y aviso al tutor). */
+export const SCAN_SESSION_RESUME_IDLE_MS = 30 * 60 * 1000;
 
 export type StoredGeoPhase = "pending" | "granted" | "skipped";
 

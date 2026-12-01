@@ -589,32 +589,34 @@ export function ScanMessageThread({
             dark ? "bg-neutral-950" : "bg-neutral-50"
           }`}
         >
-          <div className="flex min-w-0 flex-1 items-center gap-3">
-            {pendingMedia.type === "image" ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={pendingMedia.dataUrl}
-                alt="Vista previa"
-                className="h-14 w-14 shrink-0 rounded-lg object-cover"
-              />
-            ) : (
-              <audio
-                controls
-                src={pendingMedia.dataUrl}
-                className="min-w-0 max-w-full flex-1"
-              />
-            )}
-            <button
-              type="button"
-              onClick={() => setPendingMedia(null)}
-              className={`shrink-0 text-xs font-medium ${
-                dark
-                  ? "text-neutral-400 hover:text-white"
-                  : "text-neutral-500 hover:text-neutral-800"
-              }`}
-            >
-              Quitar
-            </button>
+          <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              {pendingMedia.type === "image" ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={pendingMedia.dataUrl}
+                  alt="Vista previa"
+                  className="h-14 w-14 shrink-0 rounded-lg object-cover"
+                />
+              ) : (
+                <audio
+                  controls
+                  src={pendingMedia.dataUrl}
+                  className="h-9 w-full min-w-0 max-w-full"
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => setPendingMedia(null)}
+                className={`shrink-0 text-xs font-medium ${
+                  dark
+                    ? "text-neutral-400 hover:text-white"
+                    : "text-neutral-500 hover:text-neutral-800"
+                }`}
+              >
+                Quitar
+              </button>
+            </div>
           </div>
           <Button
             type="button"
@@ -681,34 +683,36 @@ export function ScanMessageThread({
         <div
           className={`flex min-w-0 flex-col gap-2 border-t border-inherit p-3 sm:flex-row sm:items-end ${dark ? "bg-neutral-900" : "bg-white"}`}
         >
-          <div className="flex min-w-0 flex-1 items-end gap-1.5">
-            <button
-              type="button"
-              disabled={sending}
-              onClick={() => photoInputRef.current?.click()}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${iconBtnClass} disabled:opacity-50`}
-              aria-label="Adjuntar foto"
-            >
-              <ImagePlus className="h-4 w-4" aria-hidden />
-            </button>
-            <button
-              type="button"
-              disabled={sending}
-              onClick={() => void openCamera()}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${iconBtnClass} disabled:opacity-50`}
-              aria-label="Sacar foto con la cámara"
-            >
-              <Camera className="h-4 w-4" aria-hidden />
-            </button>
-            <button
-              type="button"
-              disabled={sending}
-              onClick={() => void toggleRecording()}
-              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${iconBtnClass} disabled:opacity-50`}
-              aria-label="Grabar audio"
-            >
-              <Mic className="h-4 w-4" aria-hidden />
-            </button>
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => photoInputRef.current?.click()}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${iconBtnClass} disabled:opacity-50`}
+                aria-label="Adjuntar foto"
+              >
+                <ImagePlus className="h-4 w-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => void openCamera()}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${iconBtnClass} disabled:opacity-50`}
+                aria-label="Sacar foto con la cámara"
+              >
+                <Camera className="h-4 w-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => void toggleRecording()}
+                className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border ${iconBtnClass} disabled:opacity-50`}
+                aria-label="Grabar audio"
+              >
+                <Mic className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
             <input
               type="text"
               value={draft}
@@ -720,7 +724,7 @@ export function ScanMessageThread({
                 }
               }}
               placeholder="Escribí un mensaje..."
-              className={`min-w-0 flex-1 rounded-lg border px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-violet-500 ${
+              className={`w-full min-w-0 rounded-lg border px-3 py-2.5 text-base focus:outline-none focus:ring-2 focus:ring-violet-500 ${
                 dark
                   ? "border-neutral-600 bg-neutral-950 text-white placeholder:text-neutral-500"
                   : "border-neutral-300 bg-white text-neutral-900"
@@ -735,7 +739,7 @@ export function ScanMessageThread({
             aria-label="Enviar mensaje"
           >
             <Send className="h-4 w-4" aria-hidden />
-            <span className="sm:hidden">Enviar</span>
+            Enviar
           </Button>
         </div>
       )}

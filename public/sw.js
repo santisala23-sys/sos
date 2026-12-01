@@ -13,12 +13,19 @@ self.addEventListener("push", (event) => {
     /* use defaults */
   }
 
+  const tag =
+    data.scanLogId && data.alertType
+      ? `sos-${data.alertType}-${data.scanLogId}`
+      : data.alertType
+        ? `sos-${data.alertType}`
+        : `sos-alert-${Date.now()}`;
+
   const options = {
     body: data.body,
     icon: "/icon.png",
     badge: "/icon.png",
     data: { url: data.url ?? "/dashboard/actividad" },
-    tag: "sos-alert",
+    tag,
     renotify: true,
     vibrate: [120, 60, 120],
   };

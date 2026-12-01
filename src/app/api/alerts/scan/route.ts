@@ -9,7 +9,7 @@ import {
 import { createScanToken } from "@/lib/security/scan-token";
 
 export const POST = withApi(
-  { rateLimit: "alerts" },
+  { rateLimit: "api", rateLimitSuffix: "scan-open" },
   async (request) => {
     const body = await request.json();
     const { slug, userAgent } = body as {

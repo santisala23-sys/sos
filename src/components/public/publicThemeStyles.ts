@@ -81,7 +81,7 @@ export function publicThemeStyles(isLight: boolean) {
     placeholderTitle: isLight ? "mt-2 text-sm font-medium text-neutral-700" : "mt-2 text-sm font-medium text-neutral-400",
     placeholderText: isLight ? "mt-1 text-xs leading-relaxed text-neutral-500" : "mt-1 text-xs leading-relaxed text-neutral-500",
     footer: cn(
-      "fixed bottom-0 left-1/2 z-20 w-full max-w-lg -translate-x-1/2 border-t px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md",
+      "fixed inset-x-0 bottom-0 z-20 mx-auto w-full max-w-lg border-t px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur-md",
       isLight
         ? "border-red-200/60 bg-white/95 shadow-[0_-8px_30px_rgba(124,58,237,0.08)]"
         : "border-red-900/60 bg-neutral-950/95",

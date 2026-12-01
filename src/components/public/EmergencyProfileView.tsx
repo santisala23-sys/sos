@@ -23,6 +23,7 @@ import { getProfileTypeConfig } from "@/lib/profile-types";
 import {
   clearStoredScanSession,
   getStoredScanSession,
+  SCAN_SESSION_RESUME_IDLE_MS,
   scannerAuthHeaders,
   storeScanSession,
   touchScanSession,
@@ -117,7 +118,15 @@ export function EmergencyProfileView({
       }
 
       const stored = getStoredScanSession(profile.slug);
-      if (stored?.scanToken) {
+      const resumeFresh =
+        stored?.scanToken &&
+        Date.now() - stored.updatedAt < SCAN_SESSION_RESUME_IDLE_MS;
+
+      if (stored?.scanToken && !resumeFresh) {
+        clearStoredScanSession(profile.slug);
+      }
+
+      if (resumeFresh && stored?.scanToken) {
         let resumeHandled = false;
         try {
           const res = await fetch(
@@ -167,6 +176,26 @@ export function EmergencyProfileView({
 
     initSession();
   }, [profile.slug, triggerScanAlert, previewMode]);
+
+  useEffect(() => {
+    if (previewMode || !sessionReady || scanLogId) return;
+
+    const retry = () => {
+      if (!scanLogIdRef.current) void triggerScanAlert();
+    };
+
+    const onVisible = () => {
+      if (document.visibilityState === "visible") retry();
+    };
+
+    const timeoutId = window.setTimeout(retry, 2500);
+    document.addEventListener("visibilitychange", onVisible);
+
+    return () => {
+      window.clearTimeout(timeoutId);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [previewMode, sessionReady, scanLogId, triggerScanAlert]);
 
   useEffect(() => {
     if (previewMode || !scanLogId || !scanToken) return;
