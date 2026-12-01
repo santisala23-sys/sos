@@ -85,6 +85,13 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
         objectPosition: "50% 40%",
       },
     ],
+    serviceHeroSlides: [
+      {
+        src: "/images/landing/personas-service-hero.jpg",
+        alt: "Adulto mayor con credencial ESCANEAME SOSme en el parque junto a un niño y un perro",
+        objectPosition: "50% 42%",
+      },
+    ],
     accentFrom: "from-rose-600",
     accentTo: "to-orange-700",
     steps: [
