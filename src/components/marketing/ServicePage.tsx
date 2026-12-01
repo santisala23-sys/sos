@@ -36,7 +36,17 @@ export function ServicePage({
         <section className="relative min-h-[78vh] overflow-hidden">
           <ServiceHeroMedia slides={heroSlides} />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-neutral-950/88 via-neutral-950/25 to-transparent"
+            className={`absolute inset-0 bg-gradient-to-t ${service.accentFrom} ${service.accentTo} ${
+              heroSlides.length > 1 ? "opacity-45" : "opacity-80"
+            }`}
+            aria-hidden
+          />
+          <div
+            className={`absolute inset-0 bg-gradient-to-t ${
+              heroSlides.length > 1
+                ? "from-neutral-950/85 via-neutral-950/35 to-transparent"
+                : "from-neutral-950/70 via-neutral-950/25 to-neutral-950/10"
+            }`}
             aria-hidden
           />
 
