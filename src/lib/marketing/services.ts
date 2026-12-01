@@ -41,6 +41,8 @@ export type ServiceContent = {
   heroImageAlt: string;
   /** Si hay más de una, el hero rota entre ellas. */
   heroSlides?: readonly ServiceHeroSlide[];
+  /** Hero solo en /servicios/{slug}; si no está, se usa heroSlides. */
+  serviceHeroSlides?: readonly ServiceHeroSlide[];
   accentFrom: string;
   accentTo: string;
   /** Pasos del circuito, antes de los beneficios. */
@@ -163,6 +165,13 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
         src: "/images/landing/perro2.jpeg",
         alt: "Perro atigrado con collar verde y chapita celeste ESCANEAME SOSme en un parque",
         objectPosition: "50% 40%",
+      },
+    ],
+    serviceHeroSlides: [
+      {
+        src: "/images/landing/mascotas-service-hero.jpg",
+        alt: "Border collie corriendo en el parque con chapita rosa ESCANEAME SOSme en el collar",
+        objectPosition: "42% 45%",
       },
     ],
     accentFrom: "from-teal-600",

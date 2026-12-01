@@ -23,9 +23,11 @@ export function ServicePage({
 }: ServicePageProps) {
   const others = SERVICE_LIST.filter((s) => s.slug !== service.slug);
   const heroSlides =
-    service.heroSlides && service.heroSlides.length > 0
-      ? service.heroSlides
-      : [{ src: service.heroImage, alt: service.heroImageAlt }];
+    service.serviceHeroSlides && service.serviceHeroSlides.length > 0
+      ? service.serviceHeroSlides
+      : service.heroSlides && service.heroSlides.length > 0
+        ? service.heroSlides
+        : [{ src: service.heroImage, alt: service.heroImageAlt }];
 
   return (
     <>
