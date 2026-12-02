@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
-export async function mobileNavSuite(ctx) {
+export default async function mobileNavSuite(ctx) {
   await ctx.check("Menú móvil: dialog nativo y sin overflow en body", async () => {
     const drawer = readFileSync(
       path.join(root, "src/components/shared/MobileNavDrawer.tsx"),
@@ -45,7 +45,7 @@ export async function mobileNavSuite(ctx) {
   }, { severity: "medium" });
 
   await ctx.check("Home incluye controles del menú móvil", async () => {
-    const res = await ctx.anon.get("/");
+    const res = await ctx.client().get("/");
     ctx.expectStatus(res, 200, "home");
     ctx.expect(
       res.text.includes('id="mobile-nav"') && res.text.includes("data-skip-nav-loading"),

@@ -1,4 +1,4 @@
-import { personProfile, scan, tutor } from "../fixtures.mjs";
+import { personProfile, tutor } from "../fixtures.mjs";
 
 export default async function security(ctx) {
   const t = await tutor(ctx);
@@ -30,6 +30,15 @@ export default async function security(ctx) {
     for (const path of paths) {
       const res = await t.client.get(path);
       if (res.status >= 500) bad.push(`${path} → ${res.status}`);
+    }
+    const own = await personProfile(ctx);
+    const writes = [
+      ["marcar leído", await t.client.patch("/api/scan-logs/no-es-uuid", {})],
+      ["quitar co-tutor", await t.client.del(`/api/qr-profiles/${own.id}/shares/no-es-uuid`)],
+      ["nota del escaneador", await ctx.client().patch("/api/alerts/note", { scanLogId: "no-es-uuid", slug: own.slug, note: "x" })],
+    ];
+    for (const [label, res] of writes) {
+      if (res.status >= 500) bad.push(`${label} → ${res.status}`);
     }
     if (bad.length) {
       ctx.finding({

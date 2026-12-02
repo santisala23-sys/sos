@@ -142,6 +142,15 @@ export default async function scanSuite(ctx) {
     return { note: `«${payload.title}» — «${payload.body}»` };
   }, { severity: "critical" });
 
+  await ctx.check("SOS con ubicación inválida avisa igual, sin mapa", async () => {
+    const before = await ctx.pushCount(push);
+    const res = await ctx.client().post("/api/alerts/sos", { slug: p.slug, userAgent: "QA", latitude: 999, longitude: "abc" });
+    ctx.expectStatus(res, 200);
+    await ctx.waitPush(push, (x) => x.title.includes("SOS"), { after: before });
+    const { log } = await findLog(ctx, t.client, res.json.scanLogId);
+    ctx.expect(log?.alert_type === "sos" && log.latitude == null && log.longitude == null, JSON.stringify(log));
+  }, { severity: "critical" });
+
   await ctx.check("Nota del escaneador (alerts/note) llega al tutor como mensaje", async () => {
     const before = await ctx.pushCount(push);
     const res = await ctx.client().patch("/api/alerts/note", { scanLogId: first.scanLogId, slug: p.slug, note: "Lo encontré en la plaza" });

@@ -11,6 +11,7 @@ import {
   denyScanner,
 } from "@/lib/security/scanner-auth";
 import { getScanTokenFromRequest } from "@/lib/security/scan-token";
+import { parseCoordinates } from "@/lib/utils/coordinates";
 
 export const PATCH = withApi(
   { rateLimit: "alerts" },
@@ -26,17 +27,14 @@ export const PATCH = withApi(
     }
 
     const body = await request.json();
-    const { latitude, longitude } = body as {
-      latitude?: number;
-      longitude?: number;
-    };
-
-    if (latitude == null || longitude == null) {
+    const coords = parseCoordinates(body?.latitude, body?.longitude);
+    if (!coords) {
       return NextResponse.json(
-        { error: "latitude y longitude son requeridos" },
+        { error: "latitude y longitude válidos son requeridos" },
         { status: 400 },
       );
     }
+    const { latitude, longitude } = coords;
 
     const result = await updateScanLogLocation(
       access.scanLogId,
