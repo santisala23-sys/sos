@@ -30,21 +30,20 @@ def compose(mark: Image.Image, bg_rgb: tuple[int, int, int], size: int, glyph_sc
 
 
 def write_favicons(icon_512: Image.Image) -> None:
-    rgb = icon_512.convert("RGB")
+    rgba = icon_512.convert("RGBA")
     sizes = [(16, 16), (32, 32), (48, 48)]
-    icons = [rgb.resize(s, Image.Resampling.LANCZOS) for s in sizes]
+    icons = [rgba.resize(s, Image.Resampling.LANCZOS) for s in sizes]
 
     favicon_48 = ROOT / "public/favicon-48.png"
     icons[-1].save(favicon_48, optimize=True)
 
-    for path in (ROOT / "public/favicon.ico", ROOT / "src/app/favicon.ico"):
-        path.parent.mkdir(parents=True, exist_ok=True)
-        icons[0].save(
-            path,
-            format="ICO",
-            sizes=[(s.width, s.height) for s in icons],
-            append_images=icons[1:],
-        )
+    ico_path = ROOT / "public/favicon.ico"
+    icons[0].save(
+        ico_path,
+        format="ICO",
+        sizes=[(s.width, s.height) for s in icons],
+        append_images=icons[1:],
+    )
 
 
 def main() -> None:
@@ -63,7 +62,7 @@ def main() -> None:
     if icon_512 is None:
         icon_512 = compose(mark, bg_rgb, 512, 0.82)
     write_favicons(icon_512)
-    print("wrote public/favicon.ico, src/app/favicon.ico, public/favicon-48.png")
+    print("wrote public/favicon.ico, public/favicon-48.png")
 
 
 if __name__ == "__main__":
