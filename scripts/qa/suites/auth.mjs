@@ -158,19 +158,19 @@ export default async function auth(ctx) {
     return { note: `estados: ${statuses.join(",")}; código correcto luego: ${afterGood.status}` };
   }, { severity: "high" });
 
-  await ctx.check("Límite de intentos de login por IP (10 cada 15 min)", async () => {
+  await ctx.check("Límite de intentos de login por IP (40 cada 15 min)", async () => {
     const c = ctx.client();
     const statuses = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 42; i++) {
       statuses.push((await c.post("/api/auth/login", { email: VALID.email, password: "Mala0000" })).status);
     }
-    ctx.expect(statuses.includes(429), `sin 429 tras 12 intentos: ${statuses.join(",")}`);
+    ctx.expect(statuses.indexOf(429) === 40, `esperaba el primer 429 en el intento 41: ${statuses.join(",")}`);
     return { note: `primer 429 en el intento ${statuses.indexOf(429) + 1}` };
   }, { severity: "high" });
 
   await ctx.check("El límite por IP se esquiva cambiando X-Forwarded-For (depende del proxy)", async () => {
     const statuses = [];
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 42; i++) {
       const c = ctx.client();
       statuses.push((await c.post("/api/auth/login", { email: VALID.email, password: "Mala0000" })).status);
     }
@@ -181,7 +181,7 @@ export default async function auth(ctx) {
         detail:
           "getClientIp toma el primer valor de X-Forwarded-For. En Vercel ese header lo reescribe la plataforma, así que en producción no se puede falsear; detrás de otro proxy sí. Conviene preferir x-real-ip / x-vercel-forwarded-for.",
       });
-      return { warn: "12 intentos con IPs distintas en X-Forwarded-For: ninguno bloqueado (en Vercel no aplica)" };
+      return { warn: "42 intentos con IPs distintas en X-Forwarded-For: ninguno bloqueado (en Vercel no aplica)" };
     }
   }, { severity: "low" });
 
