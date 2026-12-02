@@ -3,6 +3,7 @@ import { Bell, QrCode, Shield, Sparkles } from "lucide-react";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthNavbar } from "@/components/auth/AuthNavbar";
 import { LegalFooter } from "@/components/legal/LegalFooter";
+import { withRedirect } from "@/lib/utils/safe-redirect";
 type AuthPageShellProps = {
   mode: "login" | "register";
   error?: string | null;
@@ -20,7 +21,7 @@ export function AuthPageShell({ mode, error, redirectTo }: AuthPageShellProps) {
 
   return (
     <>
-      <AuthNavbar mode={mode} />
+      <AuthNavbar mode={mode} redirectTo={redirectTo} />
 
       <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 sm:py-12">
         <div className="w-full max-w-md">
@@ -82,7 +83,7 @@ export function AuthPageShell({ mode, error, redirectTo }: AuthPageShellProps) {
             <p className="mt-5 text-center text-sm text-neutral-600">
               ¿Ya tenés cuenta?{" "}
               <Link
-                href="/login"
+                href={withRedirect("/login", redirectTo)}
                 className="font-semibold text-violet-700 underline-offset-2 hover:underline"
               >
                 Iniciá sesión

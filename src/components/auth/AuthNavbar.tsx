@@ -8,6 +8,7 @@ import { HamburgerButton } from "@/components/shared/HamburgerButton";
 import { MobileNavDrawer } from "@/components/shared/MobileNavDrawer";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
+import { withRedirect } from "@/lib/utils/safe-redirect";
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
@@ -16,9 +17,13 @@ const NAV_LINKS = [
 
 type AuthNavbarProps = {
   mode: "login" | "register";
+  /** Se conserva al pasar de iniciar sesión a registrarse y viceversa. */
+  redirectTo?: string | null;
 };
 
-export function AuthNavbar({ mode }: AuthNavbarProps) {
+export function AuthNavbar({ mode, redirectTo }: AuthNavbarProps) {
+  const loginHref = withRedirect("/login", redirectTo);
+  const registerHref = withRedirect("/register", redirectTo);
   const isRegister = mode === "register";
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
@@ -53,13 +58,13 @@ export function AuthNavbar({ mode }: AuthNavbarProps) {
             </Link>
           ))}
           {isRegister ? (
-            <Link href="/login">
+            <Link href={loginHref}>
               <Button variant="ghost" size="md" className="px-5 text-base">
                 Iniciar sesión
               </Button>
             </Link>
           ) : (
-            <Link href="/register">
+            <Link href={registerHref}>
               <Button
                 size="md"
                 className="bg-gradient-to-r from-violet-600 to-indigo-600 px-6 text-base shadow-lg shadow-violet-500/25 hover:from-violet-700 hover:to-indigo-700"
@@ -100,13 +105,13 @@ export function AuthNavbar({ mode }: AuthNavbarProps) {
 
         <div className="mt-6 border-t border-neutral-100 pt-6">
           {isRegister ? (
-            <Link href="/login" onClick={closeMenu}>
+            <Link href={loginHref} onClick={closeMenu}>
               <Button variant="secondary" size="lg" className="w-full">
                 Iniciar sesión
               </Button>
             </Link>
           ) : (
-            <Link href="/register" onClick={closeMenu}>
+            <Link href={registerHref} onClick={closeMenu}>
               <Button
                 size="lg"
                 className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"

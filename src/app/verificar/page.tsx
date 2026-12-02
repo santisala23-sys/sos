@@ -10,7 +10,13 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
-export default function VerifyEmailPage() {
+type VerifyEmailPageProps = {
+  searchParams: Promise<{ redirect?: string }>;
+};
+
+export default async function VerifyEmailPage({ searchParams }: VerifyEmailPageProps) {
+  const { redirect } = await searchParams;
+
   return (
     <>
       <AuthNavbar mode="login" />
@@ -35,7 +41,7 @@ export default function VerifyEmailPage() {
           </div>
 
           <div className="rounded-[1.75rem] border border-white/90 bg-white/95 p-6 shadow-2xl shadow-violet-500/15 backdrop-blur-sm sm:p-8">
-            <VerifyEmailView />
+            <VerifyEmailView redirectTo={redirect ?? null} />
           </div>
         </div>
       </main>

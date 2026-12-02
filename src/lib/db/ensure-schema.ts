@@ -174,4 +174,14 @@ async function applyDeferredMigrations(): Promise<void> {
     CREATE INDEX IF NOT EXISTS profile_share_invites_token_idx
       ON profile_share_invites (token)
   `;
+
+  await sql`
+    ALTER TABLE profile_share_invites
+      ADD COLUMN IF NOT EXISTS invitee_name TEXT,
+      ADD COLUMN IF NOT EXISTS invitee_email TEXT,
+      ADD COLUMN IF NOT EXISTS invitee_phone TEXT,
+      ADD COLUMN IF NOT EXISTS is_secondary_contact BOOLEAN NOT NULL DEFAULT FALSE,
+      ADD COLUMN IF NOT EXISTS last_sent_at TIMESTAMPTZ,
+      ADD COLUMN IF NOT EXISTS send_count INT NOT NULL DEFAULT 0
+  `;
 }

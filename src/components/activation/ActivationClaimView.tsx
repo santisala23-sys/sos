@@ -11,6 +11,8 @@ import type {
 import type { QrProfile } from "@/types/database";
 import { Button } from "@/components/ui/Button";
 import { QrProfileForm } from "@/components/dashboard/QrProfileForm";
+import type { ProfileFormResult } from "@/components/dashboard/profile-form/PersonPetProfileForm";
+import { TutorInviteSuccess } from "@/components/invites/TutorInviteSuccess";
 import { getActivationTypeCopy } from "@/lib/profile-types";
 import { dashboardHashForProfileType } from "@/lib/dashboard/profile-section-order";
 
@@ -33,6 +35,9 @@ export function ActivationClaimView({
   const copy = getActivationTypeCopy(activation.profileType);
   const [linkingId, setLinkingId] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  const [created, setCreated] = useState<
+    ({ profile?: QrProfile } & ProfileFormResult) | null
+  >(null);
 
   const loginHref = `/login?redirect=${encodeURIComponent(redirectPath)}`;
   const registerHref = `/register?redirect=${encodeURIComponent(redirectPath)}`;
@@ -72,6 +77,27 @@ export function ActivationClaimView({
     } finally {
       setLinkingId(null);
     }
+  }
+
+  function handleCreated(profile?: QrProfile, result?: ProfileFormResult) {
+    // Con tutor 2 hay un último paso: enviarle la invitación.
+    if (result && (result.invite || result.inviteError)) {
+      setCreated({ profile, ...result });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    goToDashboard(profile);
+  }
+
+  if (created) {
+    return (
+      <TutorInviteSuccess
+        profile={created.profile}
+        invite={created.invite}
+        inviteError={created.inviteError}
+        onContinue={() => goToDashboard(created.profile)}
+      />
+    );
   }
 
   if (activation.status === "disabled") {
@@ -190,7 +216,7 @@ export function ActivationClaimView({
         </div>
       )}
 
-      <div className="min-w-0 max-w-full overflow-x-hidden rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
+      <div className="min-w-0 max-w-full overflow-x-clip rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:p-8">
         <h2 className="text-lg font-bold text-neutral-900">
           {linkableProfiles.length > 0
             ? "O crear un perfil nuevo"
@@ -207,7 +233,7 @@ export function ActivationClaimView({
             createEndpoint={`/api/activar/${encodeURIComponent(code)}`}
             defaultProfileType={activation.profileType}
             lockProfileType
-            onSuccess={goToDashboard}
+            onSuccess={handleCreated}
           />
         </div>
       </div>

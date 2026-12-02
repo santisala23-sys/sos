@@ -4,6 +4,8 @@ import {
   clearGoogleOAuthStateCookieOptions,
   exchangeGoogleCode,
   fetchGoogleUserInfo,
+  GOOGLE_OAUTH_REDIRECT_COOKIE,
+  googleOAuthRedirectCookieOptions,
   readGoogleOAuthState,
 } from "@/lib/auth/google";
 import {
@@ -28,9 +30,13 @@ import {
   TERMS_PENDING_COOKIE,
 } from "@/lib/legal/constants";
 import { getAppUrl } from "@/lib/utils/app-url";
+import { safeRedirectPath, withRedirect } from "@/lib/utils/safe-redirect";
 
 export async function GET(request: Request) {
   const appUrl = getAppUrl();
+  const redirect = safeRedirectPath(
+    (await cookies()).get(GOOGLE_OAUTH_REDIRECT_COOKIE)?.value,
+  );
   const loginUrl = `${appUrl}/login`;
   const registerUrl = `${appUrl}/register`;
 
@@ -78,9 +84,12 @@ export async function GET(request: Request) {
       cookieStore.set(clearTermsPendingCookieOptions());
       cookieStore.set(clearEligiblePendingCookieOptions());
       return NextResponse.redirect(
-        `${registerUrl}?error=${encodeURIComponent(
-          "Para crear tu cuenta usá Registrate y confirmá que sos mayor de edad o tutor/responsable legal.",
-        )}`,
+        withRedirect(
+          `${registerUrl}?error=${encodeURIComponent(
+            "Para crear tu cuenta usá Registrate y confirmá que sos mayor de edad o tutor/responsable legal.",
+          )}`,
+          redirect,
+        ),
       );
     }
 
@@ -131,7 +140,8 @@ export async function GET(request: Request) {
     });
     cookieStore.set(sessionCookieOptions(token));
 
-    return NextResponse.redirect(`${appUrl}/dashboard`);
+    cookieStore.set(googleOAuthRedirectCookieOptions(null));
+    return NextResponse.redirect(`${appUrl}${redirect ?? "/dashboard"}`);
   } catch (err) {
     console.error("[auth/google/callback]", err);
     const message =

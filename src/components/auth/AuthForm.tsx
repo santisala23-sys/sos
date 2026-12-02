@@ -1,5 +1,6 @@
 "use client";
 
+import { safeRedirectPath, withRedirect } from "@/lib/utils/safe-redirect";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -77,14 +78,12 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
       }
 
       if (data.needsVerification) {
-        router.push("/verificar");
+        router.push(withRedirect("/verificar", redirectTo));
         router.refresh();
         return;
       }
 
-      const destination =
-        redirectTo && redirectTo.startsWith("/") ? redirectTo : "/dashboard";
-      router.push(destination);
+      router.push(safeRedirectPath(redirectTo) ?? "/dashboard");
       router.refresh();
     } catch {
       setError("Error de conexión. Probá de nuevo.");
@@ -96,7 +95,7 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
   async function proceedWithGoogle() {
     setGoogleLoading(true);
     try {
-      await startGoogleRegister();
+      await startGoogleRegister(redirectTo);
     } catch {
       setGoogleLoading(false);
       setError("No se pudo iniciar sesión con Google. Probá de nuevo.");
@@ -131,7 +130,9 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
   if (!isRegister) {
     return (
       <div className="flex flex-col gap-3">
-        {googleEnabled && <GoogleSignInButton mode="login" disabled={loading} />}
+        {googleEnabled && (
+          <GoogleSignInButton mode="login" disabled={loading} redirectTo={redirectTo} />
+        )}
 
         {googleEnabled && (
           <div className="flex items-center gap-3">

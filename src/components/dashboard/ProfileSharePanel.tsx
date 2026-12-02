@@ -8,6 +8,7 @@ import type {
   ProfileType,
 } from "@/types/database";
 import { Button } from "@/components/ui/Button";
+import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
 import {
   ShareExpiryField,
   expiryFromMode,
@@ -117,8 +118,12 @@ export function ProfileSharePanel({
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [generatingLink, setGeneratingLink] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [pendingCount, setPendingCount] = useState(0);
 
   const inviteLinkTtlDays = Math.round(PROFILE_SHARE_INVITE_TTL_MS / (24 * 60 * 60 * 1000));
+
+  // Las invitaciones vigentes también ocupan lugar.
+  const isFull = shares.length + pendingCount >= MAX_PROFILE_SHARES;
 
   const permissionOptions = PERMISSION_LABELS.filter(
     ({ profileTypes }) => !profileTypes || profileTypes.includes(profileType),
@@ -353,10 +358,10 @@ export function ProfileSharePanel({
             onDateChange={setInviteExpiresAt}
           />
 
-          {shares.length >= MAX_PROFILE_SHARES && (
+          {isFull && (
             <p className="text-sm text-amber-800">
-              Llegaste al máximo de {MAX_PROFILE_SHARES} cuentas. Editá o revocá un
-              acceso existente para invitar a alguien nuevo.
+              Llegaste al máximo de {MAX_PROFILE_SHARES} tutores, contando invitaciones
+              pendientes. Quitá un acceso o cancelá una invitación para invitar a alguien nuevo.
             </p>
           )}
 
@@ -384,7 +389,7 @@ export function ProfileSharePanel({
               </label>
               <Button
                 type="submit"
-                disabled={saving || shares.length >= MAX_PROFILE_SHARES}
+                disabled={saving || isFull}
                 className="w-full gap-2"
                 variant="secondary"
               >
@@ -403,7 +408,7 @@ export function ProfileSharePanel({
               </div>
               <Button
                 type="button"
-                disabled={generatingLink || shares.length >= MAX_PROFILE_SHARES}
+                disabled={generatingLink || isFull}
                 onClick={() => void handleGenerateInviteLink()}
                 className="w-full gap-2 bg-[#25D366] hover:bg-[#1ebe57] focus-visible:ring-[#25D366]"
               >
@@ -452,7 +457,12 @@ export function ProfileSharePanel({
           </div>
         </section>
 
-        <aside className="w-full shrink-0 lg:sticky lg:top-6 lg:w-80 xl:w-[22rem]">
+        <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-6 lg:w-80 xl:w-[22rem]">
+          <PendingTutorInvites
+            profileId={profileId}
+            refreshKey={inviteLinkUrl}
+            onActiveCount={setPendingCount}
+          />
           <section className="rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">

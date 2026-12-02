@@ -18,6 +18,8 @@ import {
   validateSensitiveDataConsent,
 } from "@/lib/legal/validate-sensitive";
 import { resolveProfileType } from "@/lib/profile-types";
+import { inviteSecondaryTutor } from "@/lib/invites/invite-secondary-tutor";
+import { parseTutorInvite } from "@/lib/invites/tutor-invite";
 
 export const GET = withApi(
   { rateLimit: "api" },
@@ -63,6 +65,8 @@ export const POST = withApi(
       avatar?: { mime?: string; data?: string } | null;
       pet_breed?: string | null;
       pet_birth_date?: string | null;
+      health_insurance?: string | null;
+      tutor_invite?: unknown;
     };
 
     try {
@@ -86,6 +90,7 @@ export const POST = withApi(
       avatar,
       pet_breed,
       pet_birth_date,
+      health_insurance,
     } = body;
 
     if (link_profile_id?.trim()) {
@@ -141,12 +146,32 @@ export const POST = withApi(
 
     const resolvedBloodType =
       resolvedProfileType === "person" ? normalizeBloodType(blood_type) : null;
+    const resolvedHealthInsurance =
+      resolvedProfileType === "person"
+        ? health_insurance?.trim().slice(0, 200) || null
+        : null;
+
+    const tutorInvite = parseTutorInvite(
+      resolvedProfileType === "object" ? null : body.tutor_invite,
+    );
+    if (tutorInvite.error) {
+      return NextResponse.json({ error: tutorInvite.error }, { status: 400 });
+    }
+    const tutor = tutorInvite.value;
+    // El tutor 2 aparece como contacto público solo si ya tenemos su teléfono.
+    const secondaryName = tutor
+      ? tutor.phone
+        ? tutor.name
+        : null
+      : secondary_contact_name?.trim() || null;
+    const secondaryPhone = tutor ? tutor.phone : secondary_contact_phone?.trim() || null;
 
     const consentError = validateSensitiveDataConsent({
       profileType: resolvedProfileType,
       allergies: isPet ? "" : allergies,
       medicalNotes: isPet ? "" : medical_notes,
       bloodType: resolvedBloodType,
+      healthInsurance: resolvedHealthInsurance,
       sensitiveDataConsent,
     });
     if (consentError) {
@@ -186,12 +211,13 @@ export const POST = withApi(
         beneficiary_name: beneficiary_name.trim(),
         emergency_contact_name: emergency_contact_name.trim(),
         emergency_contact_phone: emergency_contact_phone.trim(),
-        secondary_contact_name: secondary_contact_name?.trim() || null,
-        secondary_contact_phone: secondary_contact_phone?.trim() || null,
+        secondary_contact_name: secondaryName,
+        secondary_contact_phone: secondaryPhone,
         instructions: instructions?.trim() || "",
         medical_notes: isPet ? "" : medical_notes ?? "",
         allergies: isPet ? "" : allergies ?? "",
         blood_type: resolvedBloodType,
+        health_insurance: resolvedHealthInsurance,
         profile_type: resolvedProfileType,
         ...sensitiveConsentFields(Boolean(sensitiveDataConsent)),
         pet_breed: resolvedPetBreed,
@@ -212,9 +238,24 @@ export const POST = withApi(
         }
       }
 
+      let invite = null;
+      let inviteError: string | null = null;
+      if (tutor) {
+        try {
+          invite = await inviteSecondaryTutor(result.profile, meta.userId, tutor);
+        } catch (error) {
+          // El perfil ya quedó creado: la invitación se puede rehacer desde el panel.
+          console.error("[activar POST] invitación", error);
+          inviteError =
+            "El perfil se creó, pero no pudimos generar la invitación. Podés hacerlo desde el panel, en Compartir.";
+        }
+      }
+
       return NextResponse.json({
         profile: result.profile,
         activation: toActivationPublicView(result.activation, meta.userId),
+        invite,
+        inviteError,
       });
     } catch (error) {
       if (error instanceof ActivationError) {

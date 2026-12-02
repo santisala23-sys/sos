@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/Button";
+import { withRedirect } from "@/lib/utils/safe-redirect";
 
 function GoogleIcon() {
   return (
@@ -30,12 +31,15 @@ type GoogleSignInButtonProps = {
   mode: "login" | "register";
   disabled?: boolean;
   onRegisterClick?: () => void | Promise<void>;
+  /** Ruta interna a la que volver después de entrar. */
+  redirectTo?: string | null;
 };
 
 export function GoogleSignInButton({
   mode,
   disabled,
   onRegisterClick,
+  redirectTo,
 }: GoogleSignInButtonProps) {
   const [loading, setLoading] = useState(false);
   const isRegister = mode === "register";
@@ -50,7 +54,7 @@ export function GoogleSignInButton({
 
     setLoading(true);
     try {
-      window.location.href = "/api/auth/google";
+      window.location.href = withRedirect("/api/auth/google", redirectTo);
     } catch {
       setLoading(false);
     }
@@ -71,13 +75,13 @@ export function GoogleSignInButton({
   );
 }
 
-async function startGoogleRegister() {
+async function startGoogleRegister(redirectTo?: string | null) {
   await fetch("/api/auth/terms-pending", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ declaredEligible: true }),
   });
-  window.location.href = "/api/auth/google";
+  window.location.href = withRedirect("/api/auth/google", redirectTo);
 }
 
 export { startGoogleRegister };

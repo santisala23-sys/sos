@@ -20,6 +20,10 @@ import {
   PROFILE_TYPES,
 } from "@/lib/profile-types";
 import { BLOOD_TYPES } from "@/lib/blood-types";
+import {
+  PersonPetProfileForm,
+  type ProfileFormResult,
+} from "@/components/dashboard/profile-form/PersonPetProfileForm";
 import { profileHasSensitiveData } from "@/lib/legal/sensitive-data";
 
 type QrProfileFormProps = {
@@ -27,7 +31,7 @@ type QrProfileFormProps = {
   defaultProfileType?: ProfileType;
   /** Si es true, no se puede cambiar el tipo (p. ej. lote de chapitas de mascota). En edición siempre queda bloqueado. */
   lockProfileType?: boolean;
-  onSuccess: (profile?: QrProfile) => void;
+  onSuccess: (profile?: QrProfile, result?: ProfileFormResult) => void;
   onCancel?: () => void;
   /** Endpoint usado al crear (no editar). Permite reutilizar el form en la
    *  activación de productos apuntando a /api/activar/[code]. */
@@ -45,7 +49,25 @@ function dataUrlToAvatarPayload(dataUrl: string): { mime: string; data: string }
   return { mime, data };
 }
 
-export function QrProfileForm({
+/** Persona y mascota usan el formulario por secciones; objeto, el simple. */
+export function QrProfileForm(props: QrProfileFormProps) {
+  const type = props.profile?.profile_type ?? props.defaultProfileType;
+  const locked = Boolean(props.profile) || Boolean(props.lockProfileType);
+  if (locked && (type === "person" || type === "pet")) {
+    return (
+      <PersonPetProfileForm
+        profileType={type}
+        profile={props.profile}
+        createEndpoint={props.createEndpoint ?? "/api/qr-profiles"}
+        onSuccess={props.onSuccess}
+        onCancel={props.onCancel}
+      />
+    );
+  }
+  return <BasicProfileForm {...props} />;
+}
+
+function BasicProfileForm({
   profile,
   defaultProfileType,
   lockProfileType = false,

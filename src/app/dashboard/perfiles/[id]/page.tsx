@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ExternalLink, Pencil } from "lucide-react";
 import type { ObjectSavedLocation, QrProfile } from "@/types/database";
 import { PublicQrButton } from "@/components/dashboard/PublicQrButton";
+import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
 import { ObjectSavedLocationsHistory } from "@/components/dashboard/ObjectSavedLocationsHistory";
 import { SavedLocationPanel } from "@/components/dashboard/SavedLocationPanel";
 import { dashboardHashForProfileType } from "@/lib/dashboard/profile-section-order";
@@ -126,6 +127,15 @@ export default function ProfileDetailPage() {
             </p>
             <p className="text-neutral-600">{profile.emergency_contact_phone}</p>
           </div>
+
+          <PendingTutorInvites
+            profileId={profile.id}
+            onChanged={() => {
+              void fetch(`/api/qr-profiles/${profile.id}`)
+                .then((res) => (res.ok ? res.json() : null))
+                .then((data) => data?.profile && setProfile(data.profile));
+            }}
+          />
 
           {profile.secondary_contact_name && profile.secondary_contact_phone && (
             <div>

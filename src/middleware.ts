@@ -9,6 +9,7 @@ import {
   edgeRateLimitResponse,
   getEdgeClientIp,
 } from "@/lib/security/edge-rate-limit";
+import { safeRedirectPath, withRedirect } from "@/lib/utils/safe-redirect";
 
 function getPublicRateLimitPreset(pathname: string): "public" | "contact" | null {
   if (pathname === "/api/contact") return "contact";
@@ -43,6 +44,7 @@ export async function middleware(request: NextRequest) {
   const isVerifyPage = pathname === "/verificar";
 
   const needsVerification = !!session && session.emailVerified === false;
+  const redirectParam = safeRedirectPath(request.nextUrl.searchParams.get("redirect"));
 
   if (isVerifyPage) {
     if (!session) {
@@ -51,7 +53,7 @@ export async function middleware(request: NextRequest) {
       return NextResponse.redirect(url);
     }
     if (!needsVerification) {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(new URL(redirectParam ?? "/dashboard", request.url));
     }
     return NextResponse.next();
   }
@@ -67,7 +69,9 @@ export async function middleware(request: NextRequest) {
     needsVerification &&
     (isDashboard || isAdmin || (isAuthPage && !isPasswordRecoveryPage))
   ) {
-    return NextResponse.redirect(new URL("/verificar", request.url));
+    return NextResponse.redirect(
+      new URL(withRedirect("/verificar", redirectParam), request.url),
+    );
   }
 
   if (isAdmin && session) {
@@ -78,12 +82,7 @@ export async function middleware(request: NextRequest) {
   }
 
   if (isAuthPage && session && !isPasswordRecoveryPage) {
-    const url = request.nextUrl.clone();
-    const redirect = request.nextUrl.searchParams.get("redirect");
-    url.pathname =
-      redirect && redirect.startsWith("/") ? redirect : "/dashboard";
-    url.search = "";
-    return NextResponse.redirect(url);
+    return NextResponse.redirect(new URL(redirectParam ?? "/dashboard", request.url));
   }
 
   return NextResponse.next();

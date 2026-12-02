@@ -4,9 +4,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MailCheck, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/Button";
+import { safeRedirectPath, withRedirect } from "@/lib/utils/safe-redirect";
 
-export function VerifyEmailView() {
+export function VerifyEmailView({ redirectTo = null }: { redirectTo?: string | null }) {
   const router = useRouter();
+  const destination = safeRedirectPath(redirectTo) ?? "/dashboard";
   const [email, setEmail] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
@@ -23,7 +25,7 @@ export function VerifyEmailView() {
       .then((data) => {
         if (!active || !data) return;
         if (data.emailVerified) {
-          router.replace("/dashboard");
+          router.replace(destination);
           return;
         }
         setEmail(data.email ?? null);
@@ -32,7 +34,7 @@ export function VerifyEmailView() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [router, destination]);
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -63,7 +65,7 @@ export function VerifyEmailView() {
           inputRef.current?.focus();
           return;
         }
-        router.push("/dashboard");
+        router.push(destination);
         router.refresh();
       } catch {
         setError("Error de conexión. Probá de nuevo.");
@@ -71,7 +73,7 @@ export function VerifyEmailView() {
         setLoading(false);
       }
     },
-    [loading, router],
+    [loading, router, destination],
   );
 
   function onCodeChange(raw: string) {
@@ -105,7 +107,7 @@ export function VerifyEmailView() {
 
   async function handleUseAnotherAccount() {
     await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
-    router.push("/register");
+    router.push(withRedirect("/register", redirectTo));
     router.refresh();
   }
 

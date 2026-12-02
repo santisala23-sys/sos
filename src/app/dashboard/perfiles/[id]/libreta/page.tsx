@@ -6,6 +6,7 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import type { QrProfile } from "@/types/database";
 import { PetMedicalHistory } from "@/components/dashboard/PetMedicalHistory";
+import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
 
 export default function PetHealthBookPage() {
   const params = useParams<{ id: string }>();
@@ -68,6 +69,8 @@ export default function PetHealthBookPage() {
           </Link>
         )}
       </div>
+
+      <PendingTutorInvites profileId={profile.id} />
 
       <div className="overflow-hidden rounded-3xl border border-teal-100 bg-white shadow-xl shadow-teal-500/10">
         <div className="border-b border-teal-100 bg-gradient-to-br from-teal-600 to-emerald-800 px-6 py-8 text-white sm:px-8">

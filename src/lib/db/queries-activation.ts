@@ -135,6 +135,7 @@ export async function claimActivationForUser(
     medical_notes?: string;
     allergies?: string;
     blood_type?: string | null;
+    health_insurance?: string | null;
     sensitive_data_consent_at?: string | null;
     sensitive_data_consent_version?: string | null;
     pet_breed?: string | null;
@@ -196,6 +197,7 @@ export async function claimActivationForUser(
     medical_notes: profileData.medical_notes ?? "",
     allergies: profileData.allergies ?? "",
     blood_type: profileData.blood_type ?? null,
+    health_insurance: profileData.health_insurance ?? null,
     sensitive_data_consent_at: profileData.sensitive_data_consent_at ?? null,
     sensitive_data_consent_version:
       profileData.sensitive_data_consent_version ?? null,

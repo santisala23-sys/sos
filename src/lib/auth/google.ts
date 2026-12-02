@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { getAppUrl } from "@/lib/utils/app-url";
 
 export const GOOGLE_OAUTH_STATE_COOKIE = "google_oauth_state";
+export const GOOGLE_OAUTH_REDIRECT_COOKIE = "google_oauth_redirect";
 
 export type GoogleUserInfo = {
   id: string;
@@ -119,6 +120,14 @@ export function clearGoogleOAuthStateCookieOptions() {
     sameSite: "lax" as const,
     path: "/",
     maxAge: 0,
+  };
+}
+
+export function googleOAuthRedirectCookieOptions(path: string | null) {
+  return {
+    ...googleOAuthStateCookieOptions(path ?? ""),
+    name: GOOGLE_OAUTH_REDIRECT_COOKIE,
+    ...(path ? {} : { maxAge: 0 }),
   };
 }
 
