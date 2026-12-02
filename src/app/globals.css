@@ -72,3 +72,41 @@ body {
       0 8px 14px -6px rgb(99 102 241 / 0.35);
   }
 }
+
+/* Menú móvil: <dialog> en top layer (fluido en iOS, sin capas fantasma). */
+.mobile-nav-dialog {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: auto;
+  margin: 0;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: min(100vw, 19.5rem);
+  max-width: none;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.mobile-nav-dialog::backdrop {
+  background: rgb(10 10 10 / 0.42);
+}
+
+.mobile-nav-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 1024px) {
+  .mobile-nav-dialog--lg {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .mobile-nav-dialog--xl {
+    display: none !important;
+  }
+}

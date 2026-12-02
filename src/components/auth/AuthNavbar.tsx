@@ -34,7 +34,6 @@ export function AuthNavbar({ mode }: AuthNavbarProps) {
     <header
       className={cn(
         "sticky top-0 z-50 px-4 py-4 sm:px-6 md:px-10 lg:px-12",
-        open && "z-[70]",
       )}
     >
       <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-6 rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-lg shadow-violet-500/10 sm:px-6 sm:py-3.5">

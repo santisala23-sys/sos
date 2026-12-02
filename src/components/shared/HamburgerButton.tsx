@@ -20,7 +20,6 @@ export const HamburgerButton = memo(function HamburgerButton({
 }: HamburgerButtonProps) {
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      event.preventDefault();
       event.stopPropagation();
       onClick();
     },

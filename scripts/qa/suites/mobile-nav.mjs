@@ -5,19 +5,19 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
 export async function mobileNavSuite(ctx) {
-  await ctx.check("Menú móvil: drawer en portal y sin overflow en body", async () => {
+  await ctx.check("Menú móvil: dialog nativo y sin overflow en body", async () => {
     const drawer = readFileSync(
       path.join(root, "src/components/shared/MobileNavDrawer.tsx"),
       "utf8",
     );
-    ctx.expect(drawer.includes("createPortal"), "MobileNavDrawer sin portal");
+    ctx.expect(drawer.includes("showModal"), "MobileNavDrawer debe usar dialog");
     ctx.expect(
-      drawer.includes('document.documentElement'),
-      "scroll lock debe aplicar en html, no body",
+      drawer.includes("<dialog"),
+      "MobileNavDrawer debe renderizar <dialog>",
     );
     ctx.expect(
-      !drawer.includes("document.body.style.overflow"),
-      "evitar bloqueo de scroll en body (jank en iOS)",
+      !drawer.includes("createPortal"),
+      "evitar portal con capas fantasma cuando el menú está cerrado",
     );
 
     for (const file of [

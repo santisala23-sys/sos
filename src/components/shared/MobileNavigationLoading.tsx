@@ -12,20 +12,6 @@ function isMobileViewport() {
   return window.matchMedia(MOBILE_MQ).matches;
 }
 
-function urlPathChanged(url: string | URL | null | undefined) {
-  if (url == null || url === "") return false;
-
-  try {
-    const next = new URL(String(url), window.location.href);
-    const current = new URL(window.location.href);
-    return (
-      next.pathname !== current.pathname || next.search !== current.search
-    );
-  } catch {
-    return true;
-  }
-}
-
 function isInternalNavigation(href: string, pathname: string) {
   if (
     !href ||
@@ -91,7 +77,7 @@ function MobileNavigationLoadingOverlay() {
     function handleClick(event: MouseEvent) {
       if (!isMobileViewport() || event.defaultPrevented) return;
       const target = event.target as Element | null;
-      if (target?.closest("[data-skip-nav-loading], header, [role='dialog']")) return;
+      if (target?.closest("[data-skip-nav-loading], header, dialog")) return;
 
       const anchor = (event.target as Element | null)?.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
@@ -101,36 +87,14 @@ function MobileNavigationLoadingOverlay() {
       startPending();
     }
 
-    function handlePopState() {
-      if (!isMobileViewport()) return;
-      startPending();
-    }
-
-    const originalPushState = history.pushState.bind(history);
-    const originalReplaceState = history.replaceState.bind(history);
-
-    history.pushState = (state, unused, url) => {
-      if (isMobileViewport() && urlPathChanged(url)) startPending();
-      return originalPushState(state, unused, url);
-    };
-
-    history.replaceState = (state, unused, url) => {
-      if (isMobileViewport() && urlPathChanged(url)) startPending();
-      return originalReplaceState(state, unused, url);
-    };
-
     const handleHashChange = () => stopPending();
 
     document.addEventListener("click", handleClick, true);
-    window.addEventListener("popstate", handlePopState);
     window.addEventListener("hashchange", handleHashChange);
 
     return () => {
       document.removeEventListener("click", handleClick, true);
-      window.removeEventListener("popstate", handlePopState);
       window.removeEventListener("hashchange", handleHashChange);
-      history.pushState = originalPushState;
-      history.replaceState = originalReplaceState;
       clearTimers();
     };
   }, [pathname]);
