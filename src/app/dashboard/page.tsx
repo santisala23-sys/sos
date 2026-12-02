@@ -273,10 +273,15 @@ export default function DashboardPage() {
             <p className="mt-1 text-sm leading-relaxed text-green-800">
               El perfil <strong>{activatedProfile.beneficiary_name}</strong> está
               listo.
-              {activatedProfile.profile_type === "pet"
-                ? " Abrilo desde tus perfiles para ver la libreta sanitaria."
-                : ' Descargá el PNG con "Ver QR".'}
+              {activatedProfile.profile_type === "pet" &&
+                " Su libreta sanitaria está en la tarjeta, acá abajo."}
             </p>
+            <Link
+              href={`/dashboard/perfiles/${activatedProfile.id}/editar?from=${encodeURIComponent("/dashboard")}`}
+              className="mt-2 inline-flex min-h-11 items-center text-sm font-bold text-green-900 underline underline-offset-2"
+            >
+              Ver y descargar su QR
+            </Link>
           </div>
         </div>
       )}
@@ -306,8 +311,8 @@ export default function DashboardPage() {
             )}
           </div>
           <p className="mt-2 max-w-2xl text-sm leading-relaxed text-neutral-600 sm:text-base">
-            Personas, mascotas y objetos en una sola vista. Cada tarjeta muestra
-            el tipo de perfil con su color.
+            Entrá a editar un perfil para ver su QR, compartirlo o cambiar sus
+            datos.
           </p>
         </div>
 
@@ -343,9 +348,7 @@ export default function DashboardPage() {
               <ProfileCard
                 key={profile.id}
                 profile={profile}
-                shares={profile.shares ?? []}
                 onRefresh={loadData}
-                defaultShowQr={profile.slug === highlightedSlug}
               />
             ))}
           </div>

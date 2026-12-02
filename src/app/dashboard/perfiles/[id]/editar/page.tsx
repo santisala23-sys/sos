@@ -3,9 +3,10 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, PawPrint, Package, Pencil, User } from "lucide-react";
+import { ArrowLeft, PawPrint, Package, User } from "lucide-react";
 import type { ProfileType, QrProfile } from "@/types/database";
 import { QrProfileForm } from "@/components/dashboard/QrProfileForm";
+import { DeleteProfile, ProfileTools } from "@/components/dashboard/ProfileTools";
 import { PROFILE_TYPES } from "@/lib/profile-types";
 
 const TYPE_ICON: Record<ProfileType, typeof User> = {
@@ -20,14 +21,16 @@ function EditProfileContent() {
   const searchParams = useSearchParams();
   const [profile, setProfile] = useState<QrProfile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
 
   const fromParam = searchParams.get("from");
   const backHref =
     fromParam && fromParam.startsWith("/")
       ? fromParam
-      : `/dashboard/perfiles/${params.id}`;
-  const backLabel =
-    fromParam && fromParam.startsWith("/dashboard/perfiles/")
+      : "/dashboard";
+  const backLabel = backHref.endsWith("/libreta")
+    ? "Volver a la libreta"
+    : backHref.startsWith("/dashboard/perfiles/")
       ? "Volver al perfil"
       : "Volver a mis perfiles";
 
@@ -45,6 +48,7 @@ function EditProfileContent() {
         router.push("/dashboard");
         return;
       }
+      setIsOwner(data.access === "owner");
       setProfile(data.profile ?? null);
       setLoading(false);
     }
@@ -70,7 +74,7 @@ function EditProfileContent() {
   const TypeIcon = TYPE_ICON[profile.profile_type as ProfileType] ?? User;
 
   return (
-    <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto w-full max-w-2xl space-y-4 px-4 py-4 sm:px-6 sm:py-10">
       <Link
         href={backHref}
         className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white px-3.5 py-2 text-sm font-semibold text-violet-700 shadow-sm transition-colors hover:bg-violet-50"
@@ -79,25 +83,30 @@ function EditProfileContent() {
         {backLabel}
       </Link>
 
-      <section className="overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-xl shadow-violet-500/10">
-        <div className="relative flex items-center gap-4 bg-gradient-to-br from-violet-600 to-indigo-800 px-6 py-7 text-white sm:px-8">
-          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
-            <TypeIcon className="h-7 w-7" aria-hidden />
-          </div>
-          <div className="min-w-0">
-            <p className="flex items-center gap-1.5 text-sm font-semibold text-violet-200">
-              <Pencil className="h-3.5 w-3.5" aria-hidden />
-              Editando {typeLabel.toLowerCase()}
-            </p>
-            <h1 className="mt-0.5 truncate text-2xl font-black tracking-tight sm:text-3xl">
-              {profile.beneficiary_name}
-            </h1>
-            <p className="mt-1 font-mono text-xs text-violet-100/90">
-              /p/{profile.slug}
-            </p>
-          </div>
+      <header className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-800 p-4 text-white shadow-lg">
+        {profile.avatar_b64 ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={`data:${profile.avatar_mime ?? "image/jpeg"};base64,${profile.avatar_b64}`} alt="" className="h-16 w-16 shrink-0 rounded-2xl object-cover" />
+        ) : (
+          <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-white/15">
+            <TypeIcon className="h-8 w-8" aria-hidden />
+          </span>
+        )}
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-wide text-violet-200">
+            Perfil de emergencia · {typeLabel}
+          </p>
+          <h1 className="break-words text-2xl font-black leading-tight">
+            {profile.beneficiary_name}
+          </h1>
+          {!profile.is_active && <p className="text-sm font-semibold text-amber-200">Inactivo</p>}
         </div>
+      </header>
 
+      <ProfileTools profile={profile} isOwner={isOwner} canHealthBook />
+
+      <section className="overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-xl shadow-violet-500/10">
+        <h2 className="px-5 pt-5 text-lg font-black text-neutral-900 sm:px-8">Datos del perfil</h2>
         <div className="px-5 py-6 sm:px-8 sm:py-8">
           <QrProfileForm
             profile={profile}
@@ -106,6 +115,8 @@ function EditProfileContent() {
           />
         </div>
       </section>
+
+      {isOwner && <DeleteProfile profile={profile} onDeleted={() => router.push("/dashboard")} />}
     </main>
   );
 }

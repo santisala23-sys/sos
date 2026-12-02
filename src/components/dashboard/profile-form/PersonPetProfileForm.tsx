@@ -563,7 +563,7 @@ export function PersonPetProfileForm({
         </p>
       )}
 
-      <div className="flex gap-2 border-t border-neutral-200 pt-4">
+      <div className="flex flex-wrap gap-2 border-t border-neutral-200 pt-4">
         {wizard && stepIndex > 0 && (
           <Button
             key="back"
@@ -597,7 +597,7 @@ export function PersonPetProfileForm({
           )}
         </Button>
         {onCancel && (
-          <Button type="button" variant="ghost" size="lg" onClick={onCancel} className="px-3 text-base">
+          <Button type="button" variant="ghost" size="lg" onClick={onCancel} className="grow px-3 text-base sm:grow-0">
             Cancelar
           </Button>
         )}

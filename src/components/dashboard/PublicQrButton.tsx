@@ -46,7 +46,7 @@ export function PublicQrButton({
         className={`gap-2 ${className ?? ""}`}
       >
         <QrCode className="h-4 w-4" aria-hidden />
-        Ver QR público
+        Ver y descargar QR
       </Button>
 
       {open && mounted

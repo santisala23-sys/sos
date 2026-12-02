@@ -65,7 +65,7 @@ export const HELP_FAQ: HelpFaqItem[] = [
     id: "faq-obra-social",
     question: "¿Dónde cargo la obra social o prepaga?",
     answer:
-      "En un perfil de Persona: Panel → Personas → Editar perfil → sección Datos de salud → campo «Obra social / prepaga y N° de socio». Quien escanee el QR lo verá en la página de emergencia.",
+      "En un perfil de Persona: Panel → tarjeta del perfil → Editar perfil de emergencia → sección Datos de salud → campo «Obra social / prepaga y N° de socio». Quien escanee el QR lo verá en la página de emergencia.",
   },
   {
     id: "faq-google-contrasena",
@@ -83,7 +83,7 @@ export const HELP_FAQ: HelpFaqItem[] = [
     id: "faq-qr-descargar",
     question: "¿Cómo descargo o imprimo mi QR?",
     answer:
-      "En la tarjeta del perfil, tocá Ver QR. Ahí podés descargar PNG o PDF. Ese QR apunta siempre al perfil público de emergencia.",
+      "Panel → tarjeta del perfil → Editar perfil de emergencia → Ver y descargar QR. Ahí podés descargar PNG o PDF. Ese QR apunta siempre al perfil público de emergencia.",
   },
   {
     id: "faq-perfil-inactivo",
@@ -119,7 +119,7 @@ export const HELP_FAQ: HelpFaqItem[] = [
     id: "faq-co-tutoria-invitar",
     question: "¿Cómo invito a un co-tutor?",
     answer:
-      "Panel → tarjeta del perfil → Compartir perfil. Elegí permisos y duración del acceso. Podés invitar por email (si ya tiene cuenta SOSme) o generar un link para mandar por WhatsApp: la persona abre el link, crea cuenta o inicia sesión y acepta. Los links de WhatsApp vencen a los 7 días si no los usan.",
+      "Panel → tarjeta del perfil → Editar perfil de emergencia → Compartir y gestionar accesos. Elegí permisos y duración del acceso. Podés invitar por email (si ya tiene cuenta SOSme) o generar un link para mandar por WhatsApp: la persona abre el link, crea cuenta o inicia sesión y acepta. Los links de WhatsApp vencen a los 7 días si no los usan.",
   },
   {
     id: "faq-plan-pro",
@@ -277,7 +277,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
           "Escaneá el QR del producto con la cámara de tu celular (Cámara en iPhone, cámara o Google Lens en Android).",
           "Si ya tenés un perfil del mismo tipo sin producto, vas a poder vincularlo. Si no, completá el formulario con foto, contactos e instrucciones.",
           "En Personas sumá datos de salud en texto; en Mascotas el historial clínico se carga después en la libreta sanitaria.",
-          "Al guardar, el QR físico queda activo. En la tarjeta del perfil podés ver el código y descargar una copia digital si la necesitás.",
+          "Al guardar, el QR físico queda activo. Entrando a Editar perfil de emergencia podés ver el código y descargar una copia digital si la necesitás.",
         ],
       },
       {
@@ -300,7 +300,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "qr-preview",
         title: "Vista previa vs perfil público real",
         paragraphs: [
-          "Ver perfil público (desde la tarjeta) abre la misma vista que vería un escaneo, pero en modo vista previa: no registra escaneo ni dispara alerta.",
+          "Ver perfil público (dentro de Editar perfil de emergencia) abre la misma vista que vería un escaneo, pero en modo vista previa: no registra escaneo ni dispara alerta.",
           "Sirve para revisar cómo quedó antes de imprimir el QR.",
         ],
       },
@@ -308,7 +308,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "qr-editar-nombre-tipo",
         title: "Editar un perfil: qué sí y qué no",
         paragraphs: [
-          "Desde Editar perfil podés actualizar contactos, instrucciones, foto, datos de salud (en Personas) y activar o desactivar el perfil.",
+          "Desde Editar perfil de emergencia podés actualizar contactos, instrucciones, foto, datos de salud (en Personas) y activar o desactivar el perfil.",
           "El nombre del beneficiario y el tipo de QR (Persona o Mascota) quedan fijos después de crearlo. No se pueden cambiar desde el panel.",
           "Si te equivocaste al cargar el nombre o el tipo, escribinos por los canales de contacto con el requerimiento: indicá la razón del cambio y a qué valor querés pasarlo (nombre nuevo y/o tipo correcto).",
         ],
@@ -324,14 +324,10 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "personas-tarjeta",
         title: "Tarjeta en el panel",
         paragraphs: [
-          "Cada persona aparece como una tarjeta con su nombre, tipo Persona, contactos y botones de acción:",
+          "Cada persona aparece como una tarjeta con su foto, su nombre y un botón:",
         ],
         bullets: [
-          "Ver perfil: detalle completo del perfil en el panel.",
-          "Editar perfil: modificar contactos, datos médicos e instrucciones (no el nombre ni el tipo).",
-          "Ver perfil público: vista previa de lo que ve quien escanea.",
-          "Ver QR / Ocultar QR: muestra el código para descargar o imprimir.",
-          "Eliminar perfil: borra el perfil y su QR (acción irreversible).",
+          "Editar perfil de emergencia: datos, foto y contactos (no el nombre ni el tipo). Ahí mismo están Ver y descargar QR, Ver perfil público, Compartir y gestionar accesos, y Eliminar.",
         ],
       },
       {
@@ -377,13 +373,11 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "mascotas-tarjeta",
         title: "Tarjeta en el panel",
         paragraphs: [
-          "La tarjeta de mascota tiene botones específicos:",
+          "La tarjeta de mascota muestra su foto, su nombre y dos botones:",
         ],
         bullets: [
+          "Editar perfil de emergencia: datos, foto y contactos (no el nombre ni el tipo). Ahí mismo están Ver y descargar QR, Ver perfil público, Compartir y gestionar accesos, y Eliminar.",
           "Abrir libreta sanitaria: entra al historial clínico completo.",
-          "Ver perfil público: vista previa del QR de emergencia (contacto del dueño).",
-          "Editar datos: foto, contactos e instrucciones del perfil QR (no el nombre ni el tipo).",
-          "Ver QR: descarga del QR de emergencia para la chapita.",
         ],
       },
       {
@@ -598,7 +592,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "co-tutoria-como-invitar",
         title: "Cómo invitar a alguien",
         paragraphs: [
-          "Desde la tarjeta del perfil, tocá Compartir perfil. Ahí configurás permisos, duración del acceso e invitás de dos formas:",
+          "Entrá a Editar perfil de emergencia y tocá Compartir y gestionar accesos. Ahí configurás permisos, duración del acceso e invitás de dos formas:",
         ],
         bullets: [
           "Por email: si la persona ya tiene cuenta SOSme con ese correo, recibe un aviso y el perfil aparece en Compartidos conmigo.",
