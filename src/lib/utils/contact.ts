@@ -1,4 +1,4 @@
-const DEFAULT_WHATSAPP = "5491132939080";
+const DEFAULT_WHATSAPP = "5493517335354";
 
 export function getContactWhatsAppNumber(): string {
   const raw =
