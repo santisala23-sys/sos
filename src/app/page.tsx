@@ -6,6 +6,7 @@ import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
 import { PetHealthBookletSection } from "@/components/marketing/PetHealthBookletSection";
 import { UseCasesSection } from "@/components/marketing/UseCasesSection";
 import { WhatIsSosmeSection } from "@/components/marketing/WhatIsSosmeSection";
+import { ScrollToHashOnLoad } from "@/components/shared/ScrollToHashOnLoad";
 import { StoreCatalogSection } from "@/components/store/StoreCatalogSection";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/Button";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/Button";
 export default async function HomePage() {
   return (
     <>
+      <ScrollToHashOnLoad />
       <MarketingNavbar />
 
       <main>

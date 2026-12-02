@@ -18,15 +18,19 @@ export function HamburgerButton({
   return (
     <button
       type="button"
+      data-skip-nav-loading
       className={cn(
-        "relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-violet-200/80 bg-white text-violet-700 shadow-sm transition-[background-color,box-shadow] duration-150 hover:bg-violet-50 active:scale-[0.97]",
+        "relative inline-flex h-11 w-11 shrink-0 touch-manipulation select-none items-center justify-center rounded-xl border border-violet-200/80 bg-white text-violet-700 shadow-sm transition-[background-color,box-shadow] duration-150 hover:bg-violet-50 active:scale-[0.97]",
         open && "border-violet-300 bg-violet-50 shadow-md shadow-violet-500/10",
         className,
       )}
       aria-expanded={open}
       aria-controls={controls}
       aria-label={ariaLabel}
-      onClick={onClick}
+      onClick={(event) => {
+        event.stopPropagation();
+        onClick();
+      }}
     >
       <span className="relative h-4 w-5" aria-hidden>
         <span

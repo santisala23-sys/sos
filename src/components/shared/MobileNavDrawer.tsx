@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { useEffect } from "react";
 import { cn } from "@/lib/utils/cn";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
 
@@ -28,14 +29,26 @@ export function MobileNavDrawer({
 }: MobileNavDrawerProps) {
   const hide = hiddenClass[hiddenFrom];
 
+  useEffect(() => {
+    if (!open) return;
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   return (
     <>
       <button
         type="button"
         aria-hidden={!open}
         tabIndex={open ? 0 : -1}
+        data-skip-nav-loading
         className={cn(
-          "fixed inset-0 z-40 bg-neutral-950/45 transition-opacity duration-150",
+          "fixed inset-0 z-[55] bg-neutral-950/45 transition-opacity duration-200 ease-out",
           hide,
           open ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
@@ -44,10 +57,11 @@ export function MobileNavDrawer({
 
       <aside
         id={id}
+        role="dialog"
+        aria-modal={open}
         aria-hidden={!open}
-        inert={open ? undefined : true}
         className={cn(
-          "fixed right-0 top-0 z-50 flex h-[100dvh] w-[min(100vw,19.5rem)] flex-col bg-white shadow-[-12px_0_40px_rgba(91,33,182,0.12)] transition-transform duration-150 ease-out will-change-transform",
+          "fixed right-0 top-0 z-[56] flex h-[100dvh] w-[min(100vw,19.5rem)] flex-col bg-white shadow-[-12px_0_40px_rgba(91,33,182,0.12)] transition-transform duration-200 ease-out will-change-transform",
           hide,
           open ? "translate-x-0" : "pointer-events-none translate-x-full",
         )}

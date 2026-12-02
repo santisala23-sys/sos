@@ -270,6 +270,7 @@ export function DashboardNavbar() {
     <header
       className={cn(
         "sticky top-0 z-50 px-4 transition-[padding] duration-200 sm:px-6 md:px-10 lg:px-12",
+        open && "z-[60]",
         scrolled ? "py-2" : "py-4",
       )}
     >

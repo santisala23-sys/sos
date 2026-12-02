@@ -1,15 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
 import { MobileNavDrawer } from "@/components/shared/MobileNavDrawer";
 import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
   { href: "/", label: "Inicio" },
-  { href: "/#catalogo", label: "Tienda" },
+  { href: "/tienda", label: "Tienda" },
 ] as const;
 
 type AuthNavbarProps = {
@@ -18,10 +20,27 @@ type AuthNavbarProps = {
 
 export function AuthNavbar({ mode }: AuthNavbarProps) {
   const isRegister = mode === "register";
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    document.body.style.overflow = open ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-50 px-4 py-4 sm:px-6 md:px-10 lg:px-12">
+    <header
+      className={cn(
+        "sticky top-0 z-50 px-4 py-4 sm:px-6 md:px-10 lg:px-12",
+        open && "z-[60]",
+      )}
+    >
       <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-6 rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-lg shadow-violet-500/10 sm:px-6 sm:py-3.5">
         <BrandLogo size="nav" />
 

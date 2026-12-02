@@ -5,7 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
 
 const MOBILE_MQ = "(max-width: 1023px)";
-const SHOW_DELAY_MS = 160;
+const SHOW_DELAY_MS = 280;
 const SAFETY_TIMEOUT_MS = 15000;
 
 function isMobileViewport() {
@@ -90,6 +90,7 @@ function MobileNavigationLoadingOverlay() {
   useEffect(() => {
     function handleClick(event: MouseEvent) {
       if (!isMobileViewport() || event.defaultPrevented) return;
+      if ((event.target as Element | null)?.closest("[data-skip-nav-loading]")) return;
 
       const anchor = (event.target as Element | null)?.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
@@ -117,12 +118,16 @@ function MobileNavigationLoadingOverlay() {
       return originalReplaceState(state, unused, url);
     };
 
+    const handleHashChange = () => stopPending();
+
     document.addEventListener("click", handleClick, true);
     window.addEventListener("popstate", handlePopState);
+    window.addEventListener("hashchange", handleHashChange);
 
     return () => {
       document.removeEventListener("click", handleClick, true);
       window.removeEventListener("popstate", handlePopState);
+      window.removeEventListener("hashchange", handleHashChange);
       history.pushState = originalPushState;
       history.replaceState = originalReplaceState;
       clearTimers();

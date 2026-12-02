@@ -19,7 +19,7 @@ const NAV_LINKS = [
   { href: "#que-es", label: "Qué es" },
   { href: "#como-funciona", label: "Cómo funciona" },
   { href: "#casos", label: "Casos de uso" },
-  { href: "/#catalogo", label: "Tienda" },
+  { href: "/tienda", label: "Tienda" },
   { href: "/ayuda", label: "Ayuda" },
 ] as const;
 
@@ -219,6 +219,9 @@ export function MarketingNavbar({
 
   const isActive = (href: string) => {
     if (href.startsWith("#")) return false;
+    if (href === "/tienda") {
+      return pathname === "/tienda" || pathname === "/productos";
+    }
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
@@ -235,6 +238,7 @@ export function MarketingNavbar({
     <header
       className={cn(
         "sticky top-0 z-50 px-4 transition-[padding] duration-200 sm:px-6 md:px-10 lg:px-12",
+        open && "z-[60]",
         scrolled ? "py-2" : "py-4",
       )}
     >

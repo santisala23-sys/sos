@@ -28,12 +28,14 @@ export default async function publicPages(ctx) {
     }, { severity: "high" });
   }
 
-  await ctx.check("/tienda y /productos redirigen al catálogo de la home", async () => {
-    for (const path of ["/tienda", "/productos"]) {
-      const res = await anon.get(path);
-      ctx.expectStatus(res, [307, 308], path);
-      ctx.expect(res.location?.includes("#catalogo") || res.location?.endsWith("/"), `${path} → ${res.location}`);
-    }
+  await ctx.check("/tienda muestra catálogo y /productos redirige a /tienda", async () => {
+    const tienda = await anon.get("/tienda");
+    ctx.expectStatus(tienda, 200, "/tienda");
+    ctx.expect(tienda.text.includes('id="catalogo"'), "/tienda sin sección catálogo");
+
+    const productos = await anon.get("/productos");
+    ctx.expectStatus(productos, [307, 308], "/productos");
+    ctx.expect(productos.location?.endsWith("/tienda"), `productos → ${productos.location}`);
   }, { severity: "low" });
 
   await ctx.check("Sin sesión, /dashboard redirige a /login con redirect", async () => {
