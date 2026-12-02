@@ -43,7 +43,10 @@ export default function ActividadPage() {
         <AlertBanner unreadCount={unreadCount} />
       )}
 
-      <section className="rounded-[1.75rem] border border-white/90 bg-white/95 p-6 shadow-xl shadow-violet-500/8 backdrop-blur-sm sm:p-8">
+      <section
+        id="actividad-lista"
+        className="rounded-[1.75rem] border border-white/90 bg-white/95 p-6 shadow-xl shadow-violet-500/8 backdrop-blur-sm sm:p-8"
+      >
         <div className="mb-6 flex items-start gap-4">
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/25">
             <Activity className="h-5 w-5" aria-hidden />
