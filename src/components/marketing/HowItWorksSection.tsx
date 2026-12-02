@@ -3,17 +3,17 @@ const MEDIA_BASE = "/images/landing/como-funciona";
 const VIDEOS = [
   {
     step: "01",
-    title: "Escanean el collar",
-    text: "Quien encuentra a tu mascota abre el perfil al instante: contactos, ubicación y chat. Sin apps para quien ayuda.",
-    src: `${MEDIA_BASE}/escanear-qr.mp4`,
-    poster: `${MEDIA_BASE}/escanear-qr-poster.jpg`,
-  },
-  {
-    step: "02",
     title: "Activás el producto y cargás el perfil",
     text: "Con la cámara del celular escaneás el QR del collar, creás tu cuenta y completás el perfil de tu perro.",
     src: `${MEDIA_BASE}/crear-cuenta-perro.mp4`,
     poster: `${MEDIA_BASE}/crear-cuenta-perro-poster.jpg`,
+  },
+  {
+    step: "02",
+    title: "Escanean el collar",
+    text: "Quien encuentra a tu mascota abre el perfil al instante: contactos, ubicación y chat. Sin apps para quien ayuda.",
+    src: `${MEDIA_BASE}/escanear-qr.mp4`,
+    poster: `${MEDIA_BASE}/escanear-qr-poster.jpg`,
   },
   {
     step: "03",
