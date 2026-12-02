@@ -7,6 +7,7 @@ import type {
 } from "@/types/database";
 import { getSql } from "@/lib/db/index";
 import { ensureDeferredMigrations } from "@/lib/db/ensure-schema";
+import { isUuid } from "@/lib/pet-medical";
 import type { ProfileSharePermissionsInput } from "@/lib/profile-access";
 
 const PROFILE_SHARE_SELECT = `
@@ -51,6 +52,7 @@ export async function getProfileAccessForUser(
   | { kind: "shared"; profile: QrProfile; share: ProfileShare }
   | null
 > {
+  if (!isUuid(profileId)) return null;
   await ensureDeferredMigrations();
   const sql = getSql();
 
@@ -412,6 +414,7 @@ export async function markScanLogReadForUser(
   scanLogId: string,
   userId: string,
 ): Promise<boolean> {
+  if (!isUuid(scanLogId)) return false;
   await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
@@ -440,6 +443,7 @@ export async function findScanLogForUser(
   scanLogId: string,
   userId: string,
 ): Promise<ScanLogWithProfile | null> {
+  if (!isUuid(scanLogId)) return null;
   await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
@@ -467,6 +471,7 @@ export async function revokeProfileShare(
   shareId: string,
   ownerUserId: string,
 ): Promise<boolean> {
+  if (!isUuid(shareId)) return false;
   await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`

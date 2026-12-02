@@ -3,17 +3,20 @@ import { withApi } from "@/lib/api/with-api";
 import { notifyTutor } from "@/lib/alerts/notify-tutor";
 import { createScanLog, findQrProfileBySlug } from "@/lib/db/queries";
 import { createScanToken } from "@/lib/security/scan-token";
+import { parseCoordinates } from "@/lib/utils/coordinates";
 
 export const POST = withApi(
   { rateLimit: "alerts" },
   async (request) => {
     const body = await request.json();
-    const { slug, userAgent, latitude, longitude } = body as {
+    const { slug, userAgent } = body as {
       slug?: string;
       userAgent?: string;
-      latitude?: number | null;
-      longitude?: number | null;
     };
+    // Una ubicación inválida no frena el SOS: la alerta sale sin mapa.
+    const coords = parseCoordinates(body?.latitude, body?.longitude);
+    const latitude = coords?.latitude ?? null;
+    const longitude = coords?.longitude ?? null;
 
     if (!slug?.trim()) {
       return NextResponse.json({ error: "slug es requerido" }, { status: 400 });
@@ -31,8 +34,8 @@ export const POST = withApi(
       profile_id: profile.id,
       user_agent: userAgent ?? null,
       alert_type: "sos",
-      latitude: latitude ?? null,
-      longitude: longitude ?? null,
+      latitude,
+      longitude,
     });
 
     const scanToken = await createScanToken({

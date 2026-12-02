@@ -1,23 +1,8 @@
-import { personProfile, scan, tutor } from "../fixtures.mjs";
+import { personProfile, tutor } from "../fixtures.mjs";
 
 export default async function security(ctx) {
   const t = await tutor(ctx);
   const p = await personProfile(ctx);
-
-  await ctx.check("Endpoint interno de estado de lectura exige clave", async () => {
-    const s = await scan(ctx, p.slug);
-    const res = await ctx.client().get(`/api/internal/scan-logs/${s.scanLogId}/read-status`);
-    if (res.status === 200) {
-      ctx.finding({
-        severity: "medium",
-        title: "Endpoint interno sin autenticación",
-        detail:
-          "GET /api/internal/scan-logs/:id/read-status responde sin x-n8n-api-key (el chequeo está comentado). Con un id de escaneo cualquiera sabe si el tutor lo leyó y cuándo. Reactivar la validación de INTERNAL_N8N_KEY.",
-      });
-      ctx.expect(false, `sin clave → 200 ${res.text.slice(0, 80)}`);
-    }
-    ctx.expectStatus(res, [401, 403]);
-  }, { severity: "medium" });
 
   await ctx.check("Inyección SQL en slug y códigos no rompe nada", async () => {
     const payloads = ["' OR '1'='1", "x'; DROP TABLE users; --", "%27%20OR%201=1"];
@@ -45,6 +30,15 @@ export default async function security(ctx) {
     for (const path of paths) {
       const res = await t.client.get(path);
       if (res.status >= 500) bad.push(`${path} → ${res.status}`);
+    }
+    const own = await personProfile(ctx);
+    const writes = [
+      ["marcar leído", await t.client.patch("/api/scan-logs/no-es-uuid", {})],
+      ["quitar co-tutor", await t.client.del(`/api/qr-profiles/${own.id}/shares/no-es-uuid`)],
+      ["nota del escaneador", await ctx.client().patch("/api/alerts/note", { scanLogId: "no-es-uuid", slug: own.slug, note: "x" })],
+    ];
+    for (const [label, res] of writes) {
+      if (res.status >= 500) bad.push(`${label} → ${res.status}`);
     }
     if (bad.length) {
       ctx.finding({

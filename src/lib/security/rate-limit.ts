@@ -7,7 +7,8 @@ export type RateLimitPreset =
   | "api"
   | "admin"
   | "public"
-  | "contact";
+  | "contact"
+  | "scanPush";
 
 const PRESETS: Record<
   RateLimitPreset,
@@ -23,6 +24,8 @@ const PRESETS: Record<
   public: { limit: 30, windowMs: 60 * 1000 },
   /** Revelación de contactos vía /api/contact */
   contact: { limit: 10, windowMs: 60 * 1000 },
+  /** Push por apertura de un QR: uno por perfil cada 5 minutos */
+  scanPush: { limit: 1, windowMs: 5 * 60 * 1000 },
 };
 
 export type RateLimitResult =

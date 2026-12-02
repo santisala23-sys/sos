@@ -10,6 +10,7 @@ import type {
 } from "@/types/database";
 import { getSql } from "@/lib/db/index";
 import { ensureDeferredMigrations } from "@/lib/db/ensure-schema";
+import { isUuid } from "@/lib/pet-medical";
 import { generateSlug, isValidProfileSlug } from "@/lib/utils/slug";
 
 type UserRow = User & {
@@ -967,6 +968,7 @@ export async function getScanLogReadAt(
 export async function findScanLogById(
   scanLogId: string,
 ): Promise<(ScanLog & { beneficiary_name: string }) | null> {
+  if (!isUuid(scanLogId)) return null;
   const sql = getSql();
   const rows = await sql`
     SELECT sl.*, qp.beneficiary_name
@@ -1165,6 +1167,7 @@ export async function findScanLogBySlugAccess(
   scanLogId: string,
   slug: string,
 ): Promise<(ScanLog & { beneficiary_name: string; tutor_id: string }) | null> {
+  if (!isUuid(scanLogId)) return null;
   const sql = getSql();
   const rows = await sql`
     SELECT sl.*, qp.beneficiary_name, qp.tutor_id
