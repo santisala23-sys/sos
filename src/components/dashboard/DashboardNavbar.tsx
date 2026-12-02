@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   Activity,
   ClipboardList,
@@ -152,12 +152,8 @@ export function DashboardNavbar() {
     setOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const toggleMenu = useCallback(() => setOpen((value) => !value), []);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -270,7 +266,7 @@ export function DashboardNavbar() {
     <header
       className={cn(
         "sticky top-0 z-50 px-4 transition-[padding] duration-200 sm:px-6 md:px-10 lg:px-12",
-        open && "z-[60]",
+        open && "z-[70]",
         scrolled ? "py-2" : "py-4",
       )}
     >
@@ -365,13 +361,13 @@ export function DashboardNavbar() {
           open={open}
           controls="dashboard-mobile-nav"
           className="lg:hidden"
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggleMenu}
         />
       </div>
 
       <MobileNavDrawer
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={closeMenu}
         id="dashboard-mobile-nav"
         title="Panel"
         hiddenFrom="lg"
@@ -379,7 +375,7 @@ export function DashboardNavbar() {
         <Link
           href="/dashboard/perfil"
           className="mb-4 flex items-center gap-3 rounded-2xl bg-violet-50 px-4 py-3 transition-colors hover:bg-violet-100"
-          onClick={() => setOpen(false)}
+          onClick={closeMenu}
         >
           <TutorAvatar account={tutorAccount} size="sm" />
           <div className="min-w-0">
@@ -411,7 +407,7 @@ export function DashboardNavbar() {
                       alertHighlight &&
                       "bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800",
                   )}
-                  onClick={() => setOpen(false)}
+                  onClick={closeMenu}
                 >
                   <Icon className="h-5 w-5 shrink-0" aria-hidden />
                   {renderNavLabel(id, label)}
@@ -452,7 +448,7 @@ export function DashboardNavbar() {
                         <Link
                           href={editHref}
                           className={drawerSubLinkClass(editActive)}
-                          onClick={() => setOpen(false)}
+                          onClick={closeMenu}
                         >
                           <QrCode className="h-4 w-4 shrink-0" aria-hidden />
                           Perfil QR
@@ -460,7 +456,7 @@ export function DashboardNavbar() {
                         <Link
                           href={libretaHref}
                           className={drawerSubLinkClass(libretaActive)}
-                          onClick={() => setOpen(false)}
+                          onClick={closeMenu}
                         >
                           <ClipboardList
                             className="h-4 w-4 shrink-0"
@@ -490,7 +486,7 @@ export function DashboardNavbar() {
                       key={person.id}
                       href={href}
                       className={drawerLinkClass(active)}
-                      onClick={() => setOpen(false)}
+                      onClick={closeMenu}
                     >
                       <UserCircle2 className="h-5 w-5 shrink-0" aria-hidden />
                       <span className="truncate">{person.beneficiary_name}</span>
@@ -515,7 +511,7 @@ export function DashboardNavbar() {
                       key={object.id}
                       href={href}
                       className={drawerLinkClass(active)}
-                      onClick={() => setOpen(false)}
+                      onClick={closeMenu}
                     >
                       <Package className="h-5 w-5 shrink-0" aria-hidden />
                       <span className="truncate">{object.beneficiary_name}</span>
@@ -532,7 +528,7 @@ export function DashboardNavbar() {
               <Link
                 href="/dashboard/ayuda"
                 className={drawerLinkClass(isAyuda)}
-                onClick={() => setOpen(false)}
+                onClick={closeMenu}
               >
                 <HelpCircle className="h-5 w-5 shrink-0" aria-hidden />
                 Ayuda
@@ -540,7 +536,7 @@ export function DashboardNavbar() {
               <Link
                 href="/dashboard/perfil"
                 className={drawerLinkClass(isPerfil)}
-                onClick={() => setOpen(false)}
+                onClick={closeMenu}
               >
                 <UserCircle2 className="h-5 w-5 shrink-0" aria-hidden />
                 Perfil
@@ -556,7 +552,7 @@ export function DashboardNavbar() {
             size="lg"
             className="w-full gap-2"
             onClick={() => {
-              setOpen(false);
+              closeMenu();
               void handleLogout();
             }}
           >

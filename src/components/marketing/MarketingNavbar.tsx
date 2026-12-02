@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, ChevronDown } from "lucide-react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
@@ -207,15 +207,11 @@ export function MarketingNavbar({
   }, []);
 
   useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
-
-  useEffect(() => {
     setOpen(false);
   }, [pathname]);
+
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const toggleMenu = useCallback(() => setOpen((value) => !value), []);
 
   const isActive = (href: string) => {
     if (href.startsWith("#")) return false;
@@ -238,7 +234,7 @@ export function MarketingNavbar({
     <header
       className={cn(
         "sticky top-0 z-50 px-4 transition-[padding] duration-200 sm:px-6 md:px-10 lg:px-12",
-        open && "z-[60]",
+        open && "z-[70]",
         scrolled ? "py-2" : "py-4",
       )}
     >
@@ -370,7 +366,7 @@ export function MarketingNavbar({
             open={open}
             controls="mobile-nav"
             className="xl:hidden"
-            onClick={() => setOpen((value) => !value)}
+            onClick={toggleMenu}
           />
         ) : null}
       </div>
@@ -378,7 +374,7 @@ export function MarketingNavbar({
       {!activationFlow ? (
       <MobileNavDrawer
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={closeMenu}
         id="mobile-nav"
         hiddenFrom="xl"
       >
@@ -393,7 +389,7 @@ export function MarketingNavbar({
                   key={href}
                   variant={variant}
                   activeService={currentService}
-                  onNavigate={() => setOpen(false)}
+                  onNavigate={closeMenu}
                   layout="mobile"
                 />
               );
@@ -409,7 +405,7 @@ export function MarketingNavbar({
                     ? "bg-violet-600 text-white shadow-md shadow-violet-500/25"
                     : "text-neutral-800 hover:bg-violet-50 hover:text-violet-800",
                 )}
-                onClick={() => setOpen(false)}
+                onClick={closeMenu}
               >
                 {label}
                 <ArrowRight
@@ -425,7 +421,7 @@ export function MarketingNavbar({
         </nav>
 
         <div className="mt-6 flex flex-col gap-2.5 border-t border-neutral-100 pt-6">
-          <Link href={authRedirect} onClick={() => setOpen(false)}>
+          <Link href={authRedirect} onClick={closeMenu}>
             <Button
               variant="secondary"
               size="lg"
@@ -434,7 +430,7 @@ export function MarketingNavbar({
               Ingresar
             </Button>
           </Link>
-          <Link href={registerRedirect} onClick={() => setOpen(false)}>
+          <Link href={registerRedirect} onClick={closeMenu}>
             <Button
               variant="accent"
               size="lg"

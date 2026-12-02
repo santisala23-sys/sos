@@ -108,6 +108,7 @@ process.on("SIGINT", () => {
 
 const SUITES = [
   "public-pages",
+  "mobile-nav",
   "auth",
   "activation",
   "profiles",

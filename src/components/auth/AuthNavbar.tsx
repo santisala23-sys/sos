@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { BrandLogo } from "@/components/shared/BrandLogo";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
 import { MobileNavDrawer } from "@/components/shared/MobileNavDrawer";
@@ -27,18 +27,14 @@ export function AuthNavbar({ mode }: AuthNavbarProps) {
     setOpen(false);
   }, [pathname]);
 
-  useEffect(() => {
-    document.body.style.overflow = open ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [open]);
+  const closeMenu = useCallback(() => setOpen(false), []);
+  const toggleMenu = useCallback(() => setOpen((value) => !value), []);
 
   return (
     <header
       className={cn(
         "sticky top-0 z-50 px-4 py-4 sm:px-6 md:px-10 lg:px-12",
-        open && "z-[60]",
+        open && "z-[70]",
       )}
     >
       <div className="mx-auto flex w-full max-w-[88rem] items-center justify-between gap-6 rounded-2xl border border-white/80 bg-white/90 px-4 py-3 shadow-lg shadow-violet-500/10 sm:px-6 sm:py-3.5">
@@ -79,13 +75,13 @@ export function AuthNavbar({ mode }: AuthNavbarProps) {
           open={open}
           controls="auth-mobile-nav"
           className="lg:hidden"
-          onClick={() => setOpen((value) => !value)}
+          onClick={toggleMenu}
         />
       </div>
 
       <MobileNavDrawer
         open={open}
-        onClose={() => setOpen(false)}
+        onClose={closeMenu}
         id="auth-mobile-nav"
         title="Menú"
         hiddenFrom="lg"
@@ -96,7 +92,7 @@ export function AuthNavbar({ mode }: AuthNavbarProps) {
               key={href}
               href={href}
               className="rounded-2xl px-4 py-3.5 text-base font-semibold text-neutral-800 transition-colors hover:bg-violet-50 hover:text-violet-800"
-              onClick={() => setOpen(false)}
+              onClick={closeMenu}
             >
               {label}
             </Link>
@@ -105,13 +101,13 @@ export function AuthNavbar({ mode }: AuthNavbarProps) {
 
         <div className="mt-6 border-t border-neutral-100 pt-6">
           {isRegister ? (
-            <Link href="/login" onClick={() => setOpen(false)}>
+            <Link href="/login" onClick={closeMenu}>
               <Button variant="secondary" size="lg" className="w-full">
                 Iniciar sesión
               </Button>
             </Link>
           ) : (
-            <Link href="/register" onClick={() => setOpen(false)}>
+            <Link href="/register" onClick={closeMenu}>
               <Button
                 size="lg"
                 className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"

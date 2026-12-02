@@ -90,7 +90,8 @@ function MobileNavigationLoadingOverlay() {
   useEffect(() => {
     function handleClick(event: MouseEvent) {
       if (!isMobileViewport() || event.defaultPrevented) return;
-      if ((event.target as Element | null)?.closest("[data-skip-nav-loading]")) return;
+      const target = event.target as Element | null;
+      if (target?.closest("[data-skip-nav-loading], header, [role='dialog']")) return;
 
       const anchor = (event.target as Element | null)?.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
