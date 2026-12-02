@@ -54,15 +54,22 @@ export default async function ActivarPage({ params }: ActivarPageProps) {
     redirect(`/p/${activation.publicSlug}`);
   }
 
+  // En el celular, con sesión, el encabezado se compacta para llegar antes al formulario.
+  const compactOnMobile = Boolean(session) && activation.profileType !== "object";
+
   return (
     <ActivarMarketingLayout>
-      <section className="mx-auto max-w-[88rem] px-4 pb-20 pt-10 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
+      <section className="mx-auto max-w-[88rem] px-3 pb-20 pt-8 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
         <div className="mx-auto max-w-xl">
           <div className="text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/25">
+            <div
+              className={`mx-auto h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/25 ${compactOnMobile ? "hidden sm:flex" : "flex"}`}
+            >
               <HeaderIcon className="h-7 w-7" aria-hidden />
             </div>
-            <p className="mt-5 text-xs font-bold uppercase tracking-[0.18em] text-violet-600">
+            <p
+              className={`text-xs font-bold uppercase tracking-[0.18em] text-violet-600 ${compactOnMobile ? "sm:mt-5" : "mt-5"}`}
+            >
               Activar código
             </p>
             <h1 className="mt-2 text-2xl font-black text-neutral-900 sm:text-3xl">
@@ -74,7 +81,9 @@ export default async function ActivarPage({ params }: ActivarPageProps) {
                 {activation.productLabel ? ` · ${activation.productLabel}` : ""}
               </p>
             )}
-            <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+            <p
+              className={`mt-2 text-sm leading-relaxed text-neutral-600 ${compactOnMobile ? "hidden sm:block" : ""}`}
+            >
               {copy.subtitle}
             </p>
             <p className="mt-2 inline-block rounded-full bg-neutral-100 px-3 py-1 font-mono text-xs text-neutral-600">
@@ -82,7 +91,7 @@ export default async function ActivarPage({ params }: ActivarPageProps) {
             </p>
           </div>
 
-          <div className="mt-8 rounded-[2rem] border border-violet-100/90 bg-white/90 p-6 shadow-xl shadow-violet-500/10 ring-1 ring-black/[0.03] backdrop-blur-sm sm:p-8">
+          <div className="mt-6 rounded-[2rem] border border-violet-100/90 bg-white/90 p-2 shadow-xl shadow-violet-500/10 ring-1 ring-black/[0.03] sm:mt-8 sm:p-8">
             <ActivationClaimView
               code={code}
               activation={activation}

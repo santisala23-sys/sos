@@ -32,6 +32,9 @@ export async function GET(_request: Request, { params }: RouteContext) {
     shareExpiresAt: invite.share_expires_at,
     inviteExpiresAt: invite.invite_expires_at,
     redeemed: Boolean(invite.redeemed_at),
+    cancelled: Boolean(invite.revoked_at),
     active,
+    inviteeName: invite.invitee_name,
+    needsPhone: invite.is_secondary_contact && !invite.invitee_phone,
   });
 }

@@ -19,6 +19,7 @@ import { AlertBanner } from "@/components/dashboard/AlertBanner";
 import { ActivateProductDialog } from "@/components/activation/ActivateProductDialog";
 import { LegalAcceptanceBanner } from "@/components/dashboard/LegalAcceptanceBanner";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
+import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
 import { CardScanAddButton } from "@/components/dashboard/ProfileCardActions";
 import {
   PushDevicesSection,
@@ -158,6 +159,8 @@ export default function DashboardPage() {
       )}
 
       {!legalBlocked && <PushNotificationPanel push={push} />}
+
+      {!legalBlocked && <PendingTutorInvites onChanged={() => void loadData()} />}
 
       {!loading && unreadCount > 0 && !legalBlocked && (
         <AlertBanner unreadCount={unreadCount} />

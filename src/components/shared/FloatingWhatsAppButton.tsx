@@ -13,7 +13,8 @@ function WhatsAppIcon({ className }: { className?: string }) {
 
 export function FloatingWhatsAppButton() {
   const pathname = usePathname();
-  if (pathname.startsWith("/p/")) return null;
+  // En la activación tapaba los botones del formulario en el celular.
+  if (pathname.startsWith("/p/") || pathname.startsWith("/activar/")) return null;
 
   const href = buildWhatsAppUrl("Hola SOSme");
   return (

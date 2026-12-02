@@ -312,9 +312,9 @@ export function ContactActions({
         error={error}
         onRetry={() => void fetchLinks()}
       />
-      {(links?.secondary ?? secondaryPlaceholder) && (
+      {(links ? links.secondary : secondaryPlaceholder) && (
         <ContactRow
-          contact={links?.secondary ?? secondaryPlaceholder!}
+          contact={(links ? links.secondary : secondaryPlaceholder)!}
           label="Contacto secundario"
           compact={compact && !isEmergency}
           emergency={isEmergency}

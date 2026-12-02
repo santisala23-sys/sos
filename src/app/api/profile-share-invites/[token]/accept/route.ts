@@ -5,19 +5,27 @@ import {
   findProfileShareInviteByToken,
   redeemProfileShareInvite,
 } from "@/lib/db/queries-profile-share-invites";
+import { isValidPhone } from "@/lib/invites/tutor-invite";
 
 type RouteContext = { params: Promise<{ token: string }> };
 
-export async function POST(_request: Request, { params }: RouteContext) {
+export async function POST(request: Request, { params }: RouteContext) {
   const session = await getSession();
   if (!session) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 
   const { token } = await params;
+  const body = (await request.json().catch(() => null)) as { phone?: unknown } | null;
+  const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+  if (phone && !isValidPhone(phone)) {
+    return NextResponse.json({ error: "Revisá tu número de WhatsApp" }, { status: 400 });
+  }
+
   const result = await redeemProfileShareInvite({
     token,
     userId: session.userId,
+    phone: phone || null,
   });
 
   if (!result.ok) {

@@ -66,6 +66,9 @@ const migrations = [
   "033_slug_nanoid.sql",
   "034_human_health_fields.sql",
   "035_password_reset.sql",
+  "036_profile_shares.sql",
+  "037_profile_share_invites.sql",
+  "044_tutor_invites.sql",
 ];
 
 for (const file of migrations) {

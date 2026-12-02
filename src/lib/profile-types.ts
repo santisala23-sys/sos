@@ -48,10 +48,10 @@ export type ProfileTypeConfig = {
 
 const CONFIG: Record<ProfileType, ProfileTypeConfig> = {
   person: {
-    beneficiaryLabel: "Nombre de la persona",
-    beneficiaryPlaceholder: "Ej: Juan Pérez",
+    beneficiaryLabel: "Nombre",
+    beneficiaryPlaceholder: "Ej: Juan",
     contactLabel: "Nombre del contacto de emergencia",
-    contactPlaceholder: "Ej: María Pérez (madre)",
+    contactPlaceholder: "Ej: Laura (hija)",
     instructionsLabel: "Instrucciones de manejo / comportamiento",
     instructionsPlaceholder:
       "Ej: No tolera contacto físico. Hablarle pausado. Sensible a sirenas.",
@@ -70,10 +70,10 @@ const CONFIG: Record<ProfileType, ProfileTypeConfig> = {
     healthInsurancePlaceholder: "Ej: OSDE 310 / Swiss Medical 12345678",
   },
   pet: {
-    beneficiaryLabel: "Nombre de la mascota",
+    beneficiaryLabel: "Nombre",
     beneficiaryPlaceholder: "Ej: Firulais",
     contactLabel: "Nombre del dueño / contacto",
-    contactPlaceholder: "Ej: María Pérez",
+    contactPlaceholder: "Ej: Laura (dueña)",
     instructionsLabel: "Instrucciones si la encuentran",
     instructionsPlaceholder:
       "Ej: Es tranquilo pero asusta con ruidos fuertes. Llamar al dueño antes de acercarse.",
@@ -147,7 +147,7 @@ export function getActivationTypeCopy(
       title: "Activar QR de mascota",
       subtitle: "Este código es para una chapita o collar.",
       formTitle: "Datos de tu mascota",
-      formHint: "Foto, contactos e instrucciones si alguien encuentra a tu mascota.",
+      formHint: "Son 3 pasos cortos. Te explicamos para qué sirve cada dato.",
       loginTitle: "Vinculá la chapita de tu mascota",
       loginBody:
         "Iniciá sesión o creá una cuenta para vincular este QR. Si ya cargaste a tu mascota, vas a poder usarla: no hace falta crear otro perfil.",
@@ -168,7 +168,7 @@ export function getActivationTypeCopy(
     title: "Activar QR de persona",
     subtitle: "Este código es para un perfil de emergencia personal.",
     formTitle: "Datos de emergencia",
-    formHint: "Completá los datos que verán quienes escaneen el QR.",
+    formHint: "Son 4 pasos cortos. Te explicamos para qué sirve cada dato.",
     loginTitle: "Activá tu producto una sola vez",
       loginBody:
         "Iniciá sesión o creá una cuenta para vincular este QR. Si ya tenés un perfil, vas a poder usarlo: no hace falta crear otro.",

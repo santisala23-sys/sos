@@ -6,11 +6,12 @@ import { useParams, useRouter } from "next/navigation";
 import { CheckCircle2, Share2, UserPlus } from "lucide-react";
 import type { ProfileSharePermissions } from "@/types/database";
 import { Button } from "@/components/ui/Button";
+import { PhoneInput } from "@/components/ui/PhoneInput";
+import { AcceptedInvite } from "@/components/invites/AcceptedInvite";
 import {
   formatShareExpiryLabel,
   formatSharePermissionsList,
 } from "@/lib/email/profile-share-email";
-import { PROFILE_TYPES } from "@/lib/profile-types";
 
 type InvitePreview = {
   profileName: string;
@@ -21,7 +22,10 @@ type InvitePreview = {
   shareExpiresAt: string | null;
   inviteExpiresAt: string;
   redeemed: boolean;
+  cancelled: boolean;
   active: boolean;
+  inviteeName: string | null;
+  needsPhone: boolean;
 };
 
 export default function AcceptProfileSharePage() {
@@ -33,6 +37,7 @@ export default function AcceptProfileSharePage() {
   const [error, setError] = useState<string | null>(null);
   const [accepted, setAccepted] = useState(false);
   const [needsLogin, setNeedsLogin] = useState(true);
+  const [phone, setPhone] = useState("");
 
   const redirectPath = `/compartir/${params.token}`;
 
@@ -61,6 +66,8 @@ export default function AcceptProfileSharePage() {
     try {
       const res = await fetch(`/api/profile-share-invites/${params.token}/accept`, {
         method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(phone ? { phone } : {}),
       });
       const data = await res.json();
       if (res.status === 401) {
@@ -72,7 +79,6 @@ export default function AcceptProfileSharePage() {
         return;
       }
       setAccepted(true);
-      window.setTimeout(() => router.push("/dashboard"), 2000);
     } catch {
       setError("Error de conexión");
     } finally {
@@ -103,19 +109,15 @@ export default function AcceptProfileSharePage() {
   if (!preview) return null;
 
   const ownerLabel = preview.ownerName?.trim() || preview.ownerEmail.split("@")[0];
-  const typeLabel =
-    PROFILE_TYPES.find((item) => item.value === preview.profileType)?.label ?? "Perfil";
   const permissionLines = formatSharePermissionsList(preview.permissions);
 
   if (accepted) {
     return (
-      <main className="mx-auto max-w-md px-4 py-16 text-center">
-        <CheckCircle2 className="mx-auto h-14 w-14 text-green-600" aria-hidden />
-        <h1 className="mt-4 text-2xl font-black text-neutral-900">¡Listo!</h1>
-        <p className="mt-2 text-neutral-600">
-          Ya tenés acceso a <strong>{preview.profileName}</strong> en Compartidos conmigo.
-        </p>
-      </main>
+      <AcceptedInvite
+        profileName={preview.profileName}
+        receivesAlerts={preview.permissions.can_receive_alerts}
+        onContinue={() => router.push("/dashboard")}
+      />
     );
   }
 
@@ -133,15 +135,17 @@ export default function AcceptProfileSharePage() {
             </div>
           </div>
           <p className="mt-4 text-sm text-violet-100">
-            <strong>{ownerLabel}</strong> te invita a colaborar con este {typeLabel.toLowerCase()}{" "}
-            en SOSme.
+            <strong>{ownerLabel}</strong> te invita a ser tutor de{" "}
+            <strong>{preview.profileName}</strong> en SOSme.
           </p>
         </div>
 
         <div className="space-y-5 px-6 py-6 sm:px-8 sm:py-8">
           {inactive ? (
             <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
-              {preview.redeemed
+              {preview.cancelled
+                ? "Esta invitación fue cancelada."
+                : preview.redeemed
                 ? "Esta invitación ya fue usada."
                 : "Esta invitación venció. Pedile a la persona que te comparta un link nuevo."}
             </p>
@@ -189,6 +193,19 @@ export default function AcceptProfileSharePage() {
                   </div>
                 </div>
               ) : (
+                <>
+                {preview.needsPhone && (
+                  <label className="flex flex-col gap-1">
+                    <span className="text-sm font-semibold text-neutral-800">
+                      Tu WhatsApp (recomendado)
+                    </span>
+                    <PhoneInput value={phone} onChange={setPhone} />
+                    <span className="text-xs text-neutral-500">
+                      Con tu número aparecés como contacto en el perfil, para que quien
+                      escanee el QR te pueda llamar o escribir.
+                    </span>
+                  </label>
+                )}
                 <Button
                   type="button"
                   className="w-full gap-2"
@@ -198,6 +215,7 @@ export default function AcceptProfileSharePage() {
                   <CheckCircle2 className="h-4 w-4" />
                   {accepting ? "Aceptando..." : "Aceptar invitación"}
                 </Button>
+                </>
               )}
             </>
           )}

@@ -13,3 +13,18 @@ export function buildProfileShareInviteWhatsAppMessage(params: {
     params.inviteUrl
   );
 }
+
+export function buildTutorInviteWhatsAppMessage(params: {
+  ownerLabel: string;
+  inviteeName: string | null;
+  profileName: string;
+  inviteUrl: string;
+}): string {
+  const greeting = params.inviteeName ? `¡Hola ${params.inviteeName}!` : "¡Hola!";
+  return (
+    `${greeting} Soy ${params.ownerLabel}. Te invito a ser tutor de ${params.profileName} en SOSme, ` +
+    `para que te avise si alguien escanea su QR.\n\n` +
+    `1) Abrí el link\n2) Iniciá sesión o creá tu cuenta gratis\n3) Aceptá y activá las notificaciones\n\n` +
+    params.inviteUrl
+  );
+}

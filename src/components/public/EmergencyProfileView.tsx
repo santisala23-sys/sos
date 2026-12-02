@@ -19,6 +19,7 @@ import { publicThemeStyles } from "@/components/public/publicThemeStyles";
 import { ScannerPushPrompt } from "@/components/public/ScannerPushPrompt";
 import { ScanMessageThread } from "@/components/shared/ScanMessageThread";
 import { usePublicTheme } from "@/components/public/usePublicTheme";
+import { parseAllergies } from "@/lib/allergies";
 import { getProfileTypeConfig } from "@/lib/profile-types";
 import {
   clearStoredScanSession,
@@ -630,7 +631,17 @@ export function EmergencyProfileView({
                   <h2 id="allergies-heading" className={t.sectionHeadingRed}>
                     ⚠️ {typeConfig.allergiesLabel}
                   </h2>
-                  <div className={t.infoAllergies}>{profile.allergies}</div>
+                  <div className={t.infoAllergies}>
+                    {parseAllergies(profile.allergies).length > 1 ? (
+                      <ul className="list-disc space-y-1 pl-5">
+                        {parseAllergies(profile.allergies).map((item, index) => (
+                          <li key={`${index}-${item}`}>{item}</li>
+                        ))}
+                      </ul>
+                    ) : (
+                      profile.allergies
+                    )}
+                  </div>
                 </div>
               </section>
             )}
