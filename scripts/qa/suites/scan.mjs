@@ -1,4 +1,4 @@
-import { bearer, otherTutor, personProfile, scan, tutor, tutorPush } from "../fixtures.mjs";
+import { bearer, otherTutor, personProfile, petProfile, scan, tutor, tutorPush } from "../fixtures.mjs";
 
 const GEO_HEADERS = {
   "x-vercel-ip-latitude": "-34.6037",
@@ -19,15 +19,7 @@ export default async function scanSuite(ctx) {
   const push = await tutorPush(ctx);
 
   await ctx.check("Al activar alertas, el tutor recibe el push de prueba", async () => {
-    const payload = await ctx.waitPush(push, (x) => /Alertas activas/.test(x.title));
-    if (/cuando escaneen tu QR/i.test(payload.body)) {
-      ctx.finding({
-        severity: "low",
-        title: "El push de prueba promete avisos por cada escaneo",
-        detail: `Dice «${payload.body}», pero desde el cambio de producto un escaneo solo no avisa: el push llega con ubicación exacta, SOS, mensaje o visita veterinaria. Ajustar el texto en src/app/api/push/subscribe/route.ts.`,
-      });
-      return { warn: `texto desactualizado: «${payload.body}»` };
-    }
+    await ctx.waitPush(push, (x) => /Alertas activas/.test(x.title));
   }, { severity: "high" });
 
   let first = {};
@@ -37,11 +29,44 @@ export default async function scanSuite(ctx) {
     ctx.expect(first.scanLogId && first.scanToken, JSON.stringify(first.res.json));
   }, { severity: "critical" });
 
-  await ctx.check("Un escaneo sin ubicación exacta NO manda push al tutor", async () => {
+  const isScanPush = (x) => x.title.includes("QR escaneado");
+  const cooldownKey = (profileId) => `scanPush:${profileId}`;
+  const clearCooldown = (profileId) =>
+    ctx.sql(`DELETE FROM rate_limit_buckets WHERE bucket_key = '${cooldownKey(profileId)}'`);
+  const scanPushes = async (after) =>
+    (await ctx.noPush(push, { after })).filter((x) => isScanPush(x.payload));
+
+  await ctx.check("Un escaneo sin ubicación exacta manda push «📱 QR escaneado» al tutor", async () => {
+    await clearCooldown(p.id);
     const before = await ctx.pushCount(push);
     await scan(ctx, p.slug);
-    const extra = await ctx.noPush(push, { after: before });
-    ctx.expect(extra.length === 0, `llegaron ${extra.length} push: ${extra.map((x) => x.payload.title).join(" | ")}`);
+    await ctx.waitPush(push, isScanPush, { after: before });
+  }, { severity: "high" });
+
+  await ctx.check("Escaneos repetidos dentro de 5 minutos no repiten el push, pero quedan en Actividad", async () => {
+    const before = await ctx.pushCount(push);
+    const repeated = [await scan(ctx, p.slug), await scan(ctx, p.slug), await scan(ctx, p.slug)];
+    const extra = await scanPushes(before);
+    ctx.expect(extra.length === 0, `llegaron ${extra.length} push de escaneo`);
+    for (const s of repeated) {
+      const { log } = await findLog(ctx, t.client, s.scanLogId);
+      ctx.expect(log, "un escaneo sin push no quedó en Actividad");
+    }
+  }, { severity: "high" });
+
+  await ctx.check("La espera del push de escaneo es por perfil", async () => {
+    const pet = await petProfile(ctx);
+    await clearCooldown(pet.id);
+    const before = await ctx.pushCount(push);
+    await scan(ctx, pet.slug);
+    await ctx.waitPush(push, isScanPush, { after: before });
+  }, { severity: "high" });
+
+  await ctx.check("Pasados 5 minutos, un nuevo escaneo vuelve a avisar", async () => {
+    await ctx.sql(`UPDATE rate_limit_buckets SET window_start = NOW() - INTERVAL '6 minutes' WHERE bucket_key = '${cooldownKey(p.id)}'`);
+    const before = await ctx.pushCount(push);
+    await scan(ctx, p.slug);
+    await ctx.waitPush(push, isScanPush, { after: before });
   }, { severity: "high" });
 
   await ctx.check("El escaneo aparece en Actividad del tutor como no leído", async () => {
@@ -155,12 +180,11 @@ export default async function scanSuite(ctx) {
     ctx.expectStatus(await ctx.client().post("/api/alerts/scan", {}), 400, "sin slug");
   }, { severity: "medium" });
 
-  await ctx.check("Límite de escaneos por IP (alertas: 20 por hora)", async () => {
+  await ctx.check("Límite de aperturas por IP (30 por minuto, lo corta el middleware)", async () => {
     const c = ctx.client();
     const statuses = [];
-    for (let i = 0; i < 24; i++) statuses.push((await c.post("/api/alerts/scan", { slug: p.slug })).status);
-    ctx.expect(statuses.includes(429), `sin 429: ${statuses.join(",")}`);
-    return { note: `primer 429 en el escaneo ${statuses.indexOf(429) + 1}` };
+    for (let i = 0; i < 32; i++) statuses.push((await c.post("/api/alerts/scan", { slug: p.slug })).status);
+    ctx.expect(statuses.indexOf(429) === 30, `esperaba el primer 429 en la apertura 31; llegó en la ${statuses.indexOf(429) + 1}`);
   }, { severity: "high" });
 
   await ctx.check("Página pública /p/:slug abre (lo que ve quien escanea)", async () => {
