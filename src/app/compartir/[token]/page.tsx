@@ -176,7 +176,7 @@ export default function AcceptProfileSharePage() {
               {needsLogin ? (
                 <div className="space-y-3 rounded-2xl border border-violet-100 bg-violet-50/50 p-4">
                   <p className="text-sm text-neutral-700">
-                    Para aceptar, necesitás una cuenta SOSme (es gratis).
+                    Para aceptar, necesitás una cuenta SOSme (es gratis). Después de entrar, confirmás la invitación.
                   </p>
                   <div className="flex flex-col gap-2 sm:flex-row">
                     <Link href={`/register?redirect=${encodeURIComponent(redirectPath)}`} className="flex-1">
@@ -194,6 +194,9 @@ export default function AcceptProfileSharePage() {
                 </div>
               ) : (
                 <>
+                <p className="rounded-xl bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-900">
+                  Falta un paso: tocá «Aceptar invitación» para quedar como tutor.
+                </p>
                 {preview.needsPhone && (
                   <label className="flex flex-col gap-1">
                     <span className="text-sm font-semibold text-neutral-800">

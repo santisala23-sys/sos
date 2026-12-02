@@ -183,6 +183,56 @@ export async function findProfileShareInviteByToken(
   };
 }
 
+export type WaitingInvite = {
+  token: string;
+  profileName: string;
+  ownerName: string;
+};
+
+/**
+ * Invitaciones vigentes dirigidas al email de la cuenta o cuyo link ya se abrió
+ * en el navegador, para perfiles donde todavía no es tutora.
+ */
+export async function listInvitesWaitingForUser(params: {
+  userId: string;
+  email: string;
+  tokens: string[];
+}): Promise<WaitingInvite[]> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT DISTINCT ON (i.profile_id)
+      i.token, i.created_at,
+      qp.beneficiary_name AS profile_name,
+      owner.full_name AS owner_name,
+      owner.email AS owner_email
+    FROM profile_share_invites i
+    JOIN qr_profiles qp ON qp.id = i.profile_id
+    JOIN users owner ON owner.id = i.owner_user_id
+    WHERE i.redeemed_at IS NULL
+      AND i.revoked_at IS NULL
+      AND i.invite_expires_at > NOW()
+      AND i.owner_user_id <> ${params.userId}
+      AND (LOWER(i.invitee_email) = ${params.email} OR i.token = ANY(${params.tokens}))
+      AND NOT EXISTS (
+        SELECT 1 FROM profile_shares ps
+        WHERE ps.profile_id = i.profile_id
+          AND ps.shared_with_user_id = ${params.userId}
+          AND ps.revoked_at IS NULL
+          AND (ps.expires_at IS NULL OR ps.expires_at > NOW())
+      )
+    ORDER BY i.profile_id, i.created_at DESC
+  `;
+
+  return rows.map((row) => ({
+    token: row.token as string,
+    profileName: row.profile_name as string,
+    ownerName:
+      (row.owner_name as string | null)?.trim() ||
+      (row.owner_email as string).split("@")[0],
+  }));
+}
+
 export function isProfileShareInviteActive(
   invite: Pick<
     ProfileShareInvite,

@@ -20,6 +20,7 @@ import { ActivateProductDialog } from "@/components/activation/ActivateProductDi
 import { LegalAcceptanceBanner } from "@/components/dashboard/LegalAcceptanceBanner";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
 import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
+import { WaitingInvites } from "@/components/invites/WaitingInvites";
 import { CardScanAddButton } from "@/components/dashboard/ProfileCardActions";
 import {
   PushDevicesSection,
@@ -157,6 +158,8 @@ export default function DashboardPage() {
           }
         />
       )}
+
+      {!legalBlocked && <WaitingInvites />}
 
       {!legalBlocked && <PushNotificationPanel push={push} />}
 

@@ -1,8 +1,13 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import {
   findProfileShareInviteByToken,
   isProfileShareInviteActive,
 } from "@/lib/db/queries-profile-share-invites";
+import {
+  rememberInviteCookie,
+  REMEMBERED_INVITES_COOKIE,
+} from "@/lib/invites/remembered-invites";
 
 type RouteContext = { params: Promise<{ token: string }> };
 
@@ -16,6 +21,13 @@ export async function GET(_request: Request, { params }: RouteContext) {
 
   const { invite, profile_name, profile_type, owner_email, owner_name } = preview;
   const active = isProfileShareInviteActive(invite);
+
+  if (active) {
+    const cookieStore = await cookies();
+    cookieStore.set(
+      rememberInviteCookie(cookieStore.get(REMEMBERED_INVITES_COOKIE)?.value, token),
+    );
+  }
 
   return NextResponse.json({
     profileName: profile_name,

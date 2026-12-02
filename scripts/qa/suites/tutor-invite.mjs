@@ -11,7 +11,7 @@ export default async function tutorInvite(ctx) {
   await ctx.sql("UPDATE users SET max_profiles = 20 WHERE email = $1", [owner.email]);
   const guest = await ctx.createVerifiedUser({ email: "invitada@qa.test", fullName: "Invitada QA" });
   const third = await ctx.createVerifiedUser({ email: "tercero@qa.test", fullName: "Tercero QA" });
-  const codes = await activationCodes(ctx, "person", 4);
+  const codes = await activationCodes(ctx, "person", 6);
 
   const activate = (code, extra) =>
     owner.client.rotateIp().post(`/api/activar/${code}`, {
@@ -137,6 +137,52 @@ export default async function tutorInvite(ctx) {
     const [share] = await ctx.sql("SELECT can_view_health_book AS book, can_edit_profile AS edit FROM profile_shares WHERE profile_id = $1", [res.json.profile.id]);
     ctx.expect(share.book === true && share.edit === false, JSON.stringify(share));
   }, { severity: "high" });
+
+  const waiting = async (client) => (await client.get("/api/profile-share-invites/mine")).json.invites;
+
+  await ctx.check("Abrir el link y registrarse sin aceptar: la invitación aparece en el panel", async () => {
+    const res = await activate(codes[4].code, { tutor_invite: { name: "Nico", phone: PHONE } });
+    ctx.expectStatus(res, 200);
+    const token = tokenOf(res.json.invite.inviteUrl);
+
+    const visitor = ctx.client();
+    ctx.expectStatus(await visitor.get(`/api/profile-share-invites/${token}`), 200);
+    const remembered = visitor.jar.get("sos_invites");
+    ctx.expect(remembered?.includes(token), "no se guardó la invitación en el navegador");
+
+    const newcomer = await ctx.createVerifiedUser({ email: "nico@qa.test", fullName: "Nico QA" });
+    ctx.expect((await waiting(newcomer.client)).length === 0, "la ve sin haber abierto el link");
+    newcomer.client.setCookie("sos_invites", remembered);
+    const list = await waiting(newcomer.client);
+    ctx.expect(list.length === 1 && list[0].token === token, JSON.stringify(list));
+
+    owner.client.setCookie("sos_invites", remembered);
+    ctx.expect(!(await waiting(owner.client)).some((i) => i.token === token), "la dueña ve su propia invitación");
+    owner.client.jar.delete("sos_invites");
+
+    ctx.expectStatus(await newcomer.client.post(`/api/profile-share-invites/${token}/accept`, {}), 200);
+    ctx.expect((await waiting(newcomer.client)).length === 0, "sigue apareciendo después de aceptar");
+    ctx.expectStatus(await ctx.client().get("/api/profile-share-invites/mine"), 401, "sin sesión");
+  }, { severity: "critical" });
+
+  await ctx.check("Invitación por mail: aparece al entrar con ese correo ya verificado", async () => {
+    const res = await activate(codes[5].code, { tutor_invite: { name: "Vero", email: "vero@qa.test" } });
+    ctx.expectStatus(res, 200);
+    const unverified = ctx.client();
+    ctx.expectStatus(await unverified.post("/api/auth/register", {
+      email: "vero@qa.test", password: "QaPass123", fullName: "Vero", acceptedTerms: true, declaredEligible: true,
+    }), [200, 201]);
+    ctx.expect((await waiting(unverified)).length === 0, "la ve sin verificar el email");
+    const mail = await ctx.waitMail((m) => m.to.includes("vero@qa.test") && /verificaci/i.test(m.subject));
+    const code = /\b(\d{6})\b/.exec(mail.text || mail.html)?.[1];
+    ctx.expectStatus(await unverified.post("/api/auth/verify-email", { code }), 200);
+    const list = await waiting(unverified);
+    ctx.expect(list.length === 1 && list[0].profileName === PERSON_DATA.beneficiary_name, JSON.stringify(list));
+    ctx.expect((await waiting(third.client)).length === 0, "la ve otra cuenta");
+    const [invite] = await pendingOf(res.json.profile.id);
+    ctx.expectStatus(await owner.client.del(`/api/qr-profiles/${res.json.profile.id}/shares/invites/${invite.id}`), 200);
+    ctx.expect((await waiting(unverified)).length === 0, "sigue apareciendo cancelada");
+  }, { severity: "critical" });
 
   await ctx.check("El destino se conserva al verificar y no permite salir del sitio", async () => {
     const ok = await guest.client.get("/verificar?redirect=%2Fcompartir%2Fabc");
