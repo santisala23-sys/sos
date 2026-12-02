@@ -269,7 +269,7 @@ function DashboardHelpView() {
   }, [query, tab]);
 
   return (
-    <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
+    <main className="mx-auto w-full max-w-6xl space-y-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <section className="relative overflow-hidden rounded-[1.75rem] border border-white/90 bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-800 p-6 text-white shadow-2xl shadow-violet-600/30 sm:p-8">
         <div
           className="pointer-events-none absolute inset-0 opacity-20"
@@ -492,7 +492,7 @@ export function HelpPageContent({
         <MarketingNavbar variant="subpage" />
       )}
 
-      <main className="mx-auto max-w-[88rem] px-4 pb-24 pt-10 sm:px-6 lg:px-8">
+      <main className="mx-auto w-full max-w-[88rem] px-4 pb-24 pt-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <p className="inline-flex items-center gap-2 rounded-full bg-violet-100 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.16em] text-violet-700">
             <HelpCircle className="h-4 w-4" aria-hidden />

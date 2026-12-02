@@ -19,7 +19,7 @@ export function AcceptedInvite({ profileName, receivesAlerts, onContinue }: Acce
   const active = push.subscribed || push.devices.some((device) => device.isCurrent);
 
   return (
-    <main className="mx-auto flex max-w-md flex-col gap-5 px-4 py-10 sm:py-16">
+    <main className="mx-auto w-full flex max-w-md flex-col gap-5 px-4 py-10 sm:py-16">
       <div className="text-center">
         <CheckCircle2 className="mx-auto h-14 w-14 text-green-600" aria-hidden />
         <h1 className="mt-4 text-2xl font-black text-neutral-900">¡Listo!</h1>

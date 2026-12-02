@@ -70,7 +70,7 @@ function EditProfileContent() {
   const TypeIcon = TYPE_ICON[profile.profile_type as ProfileType] ?? User;
 
   return (
-    <main className="mx-auto max-w-2xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
+    <main className="mx-auto w-full max-w-2xl space-y-6 px-4 py-6 sm:px-6 sm:py-10">
       <Link
         href={backHref}
         className="inline-flex items-center gap-2 rounded-full border border-violet-100 bg-white px-3.5 py-2 text-sm font-semibold text-violet-700 shadow-sm transition-colors hover:bg-violet-50"

@@ -96,7 +96,7 @@ export default function AcceptProfileSharePage() {
 
   if (error && !preview) {
     return (
-      <main className="mx-auto max-w-md px-4 py-16 text-center">
+      <main className="mx-auto w-full max-w-md px-4 py-16 text-center">
         <h1 className="text-xl font-black text-neutral-900">Invitación no disponible</h1>
         <p className="mt-2 text-neutral-600">{error}</p>
         <Link href="/login" className="mt-6 inline-block text-violet-700 font-semibold hover:underline">
@@ -124,7 +124,7 @@ export default function AcceptProfileSharePage() {
   const inactive = !preview.active || preview.redeemed;
 
   return (
-    <main className="mx-auto max-w-lg px-4 py-10 sm:py-16">
+    <main className="mx-auto w-full max-w-lg px-4 py-10 sm:py-16">
       <div className="overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-xl shadow-violet-500/10">
         <div className="bg-gradient-to-br from-violet-600 to-indigo-800 px-6 py-8 text-white sm:px-8">
           <div className="flex items-center gap-3">

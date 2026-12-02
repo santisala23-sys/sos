@@ -706,7 +706,7 @@ export function PushDevicesSection({ push }: PushProps) {
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-base font-bold text-neutral-900">
+                      <p className="break-words text-base font-bold text-neutral-900">
                         {device.label}
                       </p>
                       {device.isCurrent && (
