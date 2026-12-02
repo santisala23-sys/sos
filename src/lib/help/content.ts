@@ -216,43 +216,31 @@ export const HELP_MANUAL: HelpManualChapter[] = [
     summary: "Qué significa cada bloque de la pantalla /dashboard.",
     subsections: [
       {
-        id: "panel-hero",
-        title: "Bloque «Hola, este es tu panel»",
+        id: "panel-perfiles",
+        title: "Tus perfiles",
         paragraphs: [
-          "Es el recuadro violeta superior. Tocalo para expandirlo y ver un resumen rápido.",
-        ],
-        bullets: [
-          "QRs activos: cuántos perfiles tenés activos respecto a tu plan.",
-          "Alertas: cuántos eventos de escaneo o SOS tenés sin leer.",
-          "Activar mi producto: te explica cómo vincular una chapita o collar con la cámara del celular.",
+          "Lo primero que ves son tus perfiles. Con el botón + te explicamos cómo activar un producto con la cámara del celular.",
         ],
       },
       {
         id: "panel-notificaciones",
         title: "Alertas y notificaciones push",
         paragraphs: [
-          "Si hay alertas sin leer, aparece un banner destacado que te lleva directo al último evento.",
-          "Más abajo podés activar las notificaciones push del navegador. Recomendamos hacerlo para enterarte al instante cuando escanean un QR, comparten la ubicación exacta, hay un SOS o cargan una visita veterinaria.",
+          "Si hay alertas sin leer, arriba de todo aparece un aviso que te lleva a Actividad. Si no hay, no aparece nada.",
+          "Debajo de tus perfiles podés activar las notificaciones push del navegador. Recomendamos hacerlo para enterarte al instante cuando escanean un QR, comparten la ubicación exacta, hay un SOS o cargan una visita veterinaria.",
           "En iPhone, puede que necesites agregar SOSme a la pantalla de inicio para que las push funcionen bien.",
         ],
       },
       {
-        id: "panel-secciones",
-        title: "Secciones Personas y Mascotas",
+        id: "panel-tarjetas",
+        title: "Las tarjetas",
         paragraphs: [
-          "El panel está dividido en dos bloques colapsables. Cada uno agrupa perfiles del mismo tipo:",
+          "Personas, mascotas y objetos aparecen en una sola lista; cada tipo tiene su color.",
         ],
         bullets: [
-          "Personas (rosa): familiares o vos mismo. Contactos, datos de salud en texto (sangre, alergias, medicación, obra social) y SOS.",
-          "Mascotas (verde): QR de emergencia para si se pierde, y libreta sanitaria aparte.",
-        ],
-      },
-      {
-        id: "panel-vacio",
-        title: "Secciones vacías",
-        paragraphs: [
-          "Personas y Mascotas siempre aparecen en el panel, aunque estén vacías.",
-          "En cada sección vacía hay un botón + que te recuerda activar un producto nuevo con la cámara del celular.",
+          "Cada tarjeta muestra la foto, el nombre y el botón Editar perfil de emergencia.",
+          "Las mascotas suman Abrir libreta sanitaria, y los objetos, Guardar ubicación.",
+          "Los perfiles que otra cuenta te compartió aparecen en Compartidos conmigo.",
         ],
       },
     ],
