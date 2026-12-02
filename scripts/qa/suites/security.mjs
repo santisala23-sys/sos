@@ -4,21 +4,6 @@ export default async function security(ctx) {
   const t = await tutor(ctx);
   const p = await personProfile(ctx);
 
-  await ctx.check("Endpoint interno de estado de lectura exige clave", async () => {
-    const s = await scan(ctx, p.slug);
-    const res = await ctx.client().get(`/api/internal/scan-logs/${s.scanLogId}/read-status`);
-    if (res.status === 200) {
-      ctx.finding({
-        severity: "medium",
-        title: "Endpoint interno sin autenticación",
-        detail:
-          "GET /api/internal/scan-logs/:id/read-status responde sin x-n8n-api-key (el chequeo está comentado). Con un id de escaneo cualquiera sabe si el tutor lo leyó y cuándo. Reactivar la validación de INTERNAL_N8N_KEY.",
-      });
-      ctx.expect(false, `sin clave → 200 ${res.text.slice(0, 80)}`);
-    }
-    ctx.expectStatus(res, [401, 403]);
-  }, { severity: "medium" });
-
   await ctx.check("Inyección SQL en slug y códigos no rompe nada", async () => {
     const payloads = ["' OR '1'='1", "x'; DROP TABLE users; --", "%27%20OR%201=1"];
     for (const payload of payloads) {

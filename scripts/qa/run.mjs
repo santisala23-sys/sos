@@ -50,7 +50,6 @@ const qaEnv = {
   VAPID_SUBJECT: "mailto:qa@sosme.test",
   ADMIN_EMAILS: "admin@qa.test",
   CRON_SECRET: "qa-cron-secret",
-  INTERNAL_N8N_KEY: "qa-n8n-key",
   GOOGLE_CLIENT_ID: "",
   GOOGLE_CLIENT_SECRET: "",
   NEXT_PUBLIC_GOOGLE_CLIENT_ID: "",
