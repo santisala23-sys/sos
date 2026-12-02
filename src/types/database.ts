@@ -196,6 +196,12 @@ export type VisitTag = "vaccine" | "deworming" | "treatment" | "checkup";
 
 export type PreventiveKind = "vaccine" | "deworming" | "checkup";
 
+export interface PetPreventiveDose {
+  id: string;
+  applied_at: string;
+  source: "tutor" | "vet";
+}
+
 export interface PetPreventiveItem {
   id: string;
   pet_id: string;
@@ -206,6 +212,8 @@ export interface PetPreventiveItem {
   notes: string;
   created_at: string;
   updated_at: string;
+  /** Historial de aplicaciones, de la más nueva a la más vieja. */
+  doses?: PetPreventiveDose[];
 }
 
 export interface PetVisitAttachmentMeta {

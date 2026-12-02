@@ -411,15 +411,23 @@ export const HELP_MANUAL: HelpManualChapter[] = [
       },
       {
         id: "libreta-cabecera",
-        title: "Cabecera verde",
+        title: "Cabecera y avisos",
         paragraphs: [
-          "Arriba ves el nombre de la mascota y el texto «Libreta sanitaria — vacunas, visitas e indicaciones veterinarias».",
-          "Volver a mascotas te regresa al panel. Editar datos abre el formulario del perfil QR (contactos, foto, instrucciones).",
+          "Arriba ves la foto y el nombre de la mascota, con raza, edad y último peso si los cargaste. Panel te regresa al inicio y Editar datos abre el formulario del perfil (foto, raza, fecha de nacimiento y contactos).",
+          "Debajo aparece lo urgente: en rojo lo vencido y en amarillo lo que vence en los próximos 30 días. Con Marcar como aplicada anotás la fecha y la próxima dosis. Si no hay nada pendiente, te avisa que está al día.",
+        ],
+      },
+      {
+        id: "libreta-registrar",
+        title: "Botón «Registrar»",
+        paragraphs: [
+          "Desde un solo botón cargás una vacuna, una desparasitación, un control o cita, una visita al veterinario o el peso. En el celular queda fijo abajo de la pantalla.",
+          "Solo el dueño del perfil puede cargar datos en la libreta.",
         ],
       },
       {
         id: "libreta-qr-vet",
-        title: "Botón «QR para veterinario»",
+        title: "Botón «QR veterinario»",
         paragraphs: [
           "Genera un enlace y QR temporal válido por 24 horas.",
           "Compartilo con el veterinario (WhatsApp, mostrar en pantalla, etc.). El profesional abre el enlace sin necesidad de cuenta SOSme.",
@@ -428,20 +436,26 @@ export const HELP_MANUAL: HelpManualChapter[] = [
       },
       {
         id: "libreta-proximas",
-        title: "Próximas (cuidados preventivos)",
+        title: "Pestaña Calendario",
         paragraphs: [
-          "Acá registrás vacunas, desparasitaciones y controles con fecha aplicada y próxima dosis.",
-          "Si hay algo vencido o por vencer, aparece un banner de recordatorio.",
-          "Podés agregar, editar o marcar como aplicados los ítems preventivos.",
+          "Lista las vacunas, desparasitaciones y controles ordenados por próxima fecha. Podés filtrar por tipo.",
+          "Tocando un registro ves el historial de todas las aplicaciones, y podés editarlo, quitar una aplicación cargada por error o eliminar el registro.",
         ],
       },
       {
         id: "libreta-visitas",
-        title: "Visitas (historial clínico)",
+        title: "Pestaña Visitas",
         paragraphs: [
-          "Sección colapsable con todas las consultas registradas.",
-          "Cargar visita: vos podés anotar una visita manualmente (tipo, qué se hizo, indicaciones, archivos).",
+          "Todas las consultas registradas, de la más nueva a la más vieja.",
+          "Cargar visita: podés anotar una visita manualmente (tipo, qué se hizo, indicaciones, archivos).",
           "Si el vet usó el enlace temporal, la visita aparece acá automáticamente y te llega una notificación.",
+        ],
+      },
+      {
+        id: "libreta-peso",
+        title: "Pestaña Peso",
+        paragraphs: [
+          "Anotás el peso cuando quieras y ves el historial, con un gráfico a partir del segundo registro.",
         ],
       },
     ],

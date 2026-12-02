@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { otherTutor, petProfile, tutor, tutorPush } from "../fixtures.mjs";
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -43,6 +44,54 @@ export default async function petHealth(ctx) {
     itemId = created.json.item.id;
     ctx.expectStatus(await t.client.post(`${base}/preventive`, { kind: "otra", name: "x" }), 400, "tipo inválido");
     ctx.expectStatus(await t.client.patch(`${base}/preventive/${itemId}`, { name: "Antirrábica QA (refuerzo)" }), 200, "edición");
+  }, { severity: "high" });
+
+  const itemOf = async (id) =>
+    (await t.client.get(`${base}/medical-records`)).json.preventive.find((i) => i.id === id);
+  const dates = (item) => item.doses.map((d) => d.applied_at).join();
+
+  await ctx.check("Historial de dosis: cada aplicación se guarda sin pisar la anterior", async () => {
+    const created = await t.client.post(`${base}/preventive`, { kind: "vaccine", name: "Quíntuple QA", last_applied_at: inDays(-400), next_due_at: inDays(-35) });
+    ctx.expectStatus(created, 201, "alta");
+    const id = created.json.item.id;
+    const url = `${base}/preventive/${id}/doses`;
+    const applied = await t.client.post(url, { applied_at: today(), next_due_at: inDays(365) });
+    ctx.expectStatus(applied, 201, "marcar aplicada");
+    ctx.expect(dates(applied.json.item) === `${today()},${inDays(-400)}`, dates(applied.json.item));
+    ctx.expect(applied.json.item.last_applied_at === today() && applied.json.item.next_due_at === inDays(365), JSON.stringify(applied.json.item));
+
+    const old = await t.client.post(url, { applied_at: inDays(-765), next_due_at: inDays(-400) });
+    ctx.expectStatus(old, 201, "dosis vieja");
+    ctx.expect(old.json.item.next_due_at === inDays(365) && old.json.item.doses.length === 3, "una dosis vieja cambió la próxima");
+    ctx.expect((await t.client.post(url, { applied_at: today() })).json.item.doses.length === 3, "duplicó la misma fecha");
+
+    const renamed = await t.client.patch(`${base}/preventive/${id}`, { name: "Quíntuple", last_applied_at: today(), next_due_at: inDays(200) });
+    ctx.expect(renamed.json.item.doses.length === 3, "editar el nombre agregó una dosis");
+
+    const [latest] = (await itemOf(id)).doses;
+    const removed = await t.client.del(`${url}/${latest.id}`);
+    ctx.expectStatus(removed, 200, "quitar dosis");
+    ctx.expect(removed.json.item.last_applied_at === inDays(-400), `última=${removed.json.item.last_applied_at}`);
+
+    ctx.expectStatus(await t.client.post(url, { applied_at: inDays(10) }), 400, "fecha futura");
+    ctx.expectStatus(await t.client.post(url, { applied_at: "2026-02-31" }), 400, "fecha inexistente");
+    ctx.expectStatus(await t.client.post(url, { applied_at: today(), next_due_at: inDays(-1) }), 400, "próxima anterior");
+    ctx.expectStatus(await o.client.post(url, { applied_at: today() }), 404, "otra cuenta agrega");
+    ctx.expectStatus(await o.client.del(`${url}/${removed.json.item.doses[0].id}`), 404, "otra cuenta quita");
+
+    ctx.expectStatus(await t.client.del(`${base}/preventive/${id}`), 200, "borrar ítem");
+    const [{ n }] = await ctx.sql("SELECT count(*)::int AS n FROM pet_preventive_doses WHERE item_id = $1", [id]);
+    ctx.expect(n === 0, `quedaron ${n} dosis`);
+  }, { severity: "high" });
+
+  await ctx.check("Lo cargado antes del historial pasa a ser la primera dosis (migración 045)", async () => {
+    const [row] = await ctx.sql("INSERT INTO pet_preventive_items (pet_id, kind, name, last_applied_at) VALUES ($1, 'vaccine', 'Vieja QA', '2024-05-01') RETURNING id", [pet.id]);
+    const migration = readFileSync(new URL("../../../db/migrations/045_preventive_doses.sql", import.meta.url), "utf8");
+    const backfill = migration.slice(migration.indexOf("INSERT INTO pet_preventive_doses"));
+    await ctx.sql(backfill);
+    await ctx.sql(backfill);
+    ctx.expect(dates(await itemOf(row.id)) === "2024-05-01", JSON.stringify(await itemOf(row.id)));
+    await t.client.del(`${base}/preventive/${row.id}`);
   }, { severity: "high" });
 
   await ctx.check("Otra cuenta no accede a la libreta ajena", async () => {
@@ -125,6 +174,14 @@ export default async function petHealth(ctx) {
     const res = await ctx.client().post(`/api/vet-view/${vet.token}/preventive`, { kind: "deworming", name: "Antiparasitario QA", last_applied_at: today() });
     ctx.expectStatus(res, [200, 201]);
   }, { severity: "medium" });
+
+  await ctx.check("Si el veterinario actualiza una vacuna, queda en el historial", async () => {
+    const created = await t.client.post(`${base}/preventive`, { kind: "vaccine", name: "Rabia QA", last_applied_at: inDays(-365), next_due_at: today() });
+    const id = created.json.item.id;
+    ctx.expectStatus(await ctx.client().post(`/api/vet-view/${vet.token}/preventive`, { id, name: "Rabia QA", last_applied_at: today(), next_due_at: inDays(365) }), 200);
+    const item = await itemOf(id);
+    ctx.expect(item.doses.length === 2 && item.doses[0].source === "vet", JSON.stringify(item.doses));
+  }, { severity: "high" });
 
   await ctx.check("Enlace de veterinario vencido o inventado no funciona", async () => {
     ctx.expectStatus(await ctx.client().get(`/api/vet-view/00000000-0000-4000-8000-000000000000`), 404, "token inventado");

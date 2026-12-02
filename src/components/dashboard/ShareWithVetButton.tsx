@@ -94,9 +94,11 @@ export function ShareWithVetButton({
     <>
       <Button
         type="button"
+        variant="secondary"
+        size="sm"
         onClick={() => void generateLink()}
         disabled={loading}
-        className={`gap-2 ${className ?? ""}`}
+        className={`gap-2 whitespace-nowrap ${className ?? ""}`}
       >
         {loading ? (
           <Loader2 className="h-4 w-4 animate-spin" aria-hidden />

@@ -69,6 +69,7 @@ const migrations = [
   "036_profile_shares.sql",
   "037_profile_share_invites.sql",
   "044_tutor_invites.sql",
+  "045_preventive_doses.sql",
 ];
 
 for (const file of migrations) {

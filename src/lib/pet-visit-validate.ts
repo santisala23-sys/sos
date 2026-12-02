@@ -198,3 +198,38 @@ export function parsePreventiveBody(
     },
   };
 }
+
+function isCalendarDate(value: string): boolean {
+  if (!DATE_RE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+export function parseDoseBody(
+  body: unknown,
+):
+  | { ok: true; data: { applied_at: string; next_due_at: string | null } }
+  | { ok: false; error: string } {
+  if (!body || typeof body !== "object") {
+    return { ok: false, error: "JSON inválido" };
+  }
+  const raw = body as Record<string, unknown>;
+  const applied = typeof raw.applied_at === "string" ? raw.applied_at.trim() : "";
+  const next = typeof raw.next_due_at === "string" ? raw.next_due_at.trim() : "";
+
+  if (!isCalendarDate(applied)) {
+    return { ok: false, error: "Fecha de aplicación inválida" };
+  }
+  // Un día de margen por la diferencia horaria con el servidor.
+  const latest = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+  if (applied > latest) {
+    return { ok: false, error: "La fecha de aplicación no puede ser futura" };
+  }
+  if (next && !isCalendarDate(next)) {
+    return { ok: false, error: "Fecha de próxima dosis inválida" };
+  }
+  if (next && next <= applied) {
+    return { ok: false, error: "La próxima fecha tiene que ser posterior a la aplicación" };
+  }
+  return { ok: true, data: { applied_at: applied, next_due_at: next || null } };
+}

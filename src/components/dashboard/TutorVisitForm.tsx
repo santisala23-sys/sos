@@ -23,6 +23,8 @@ type TutorVisitFormProps = {
   onCreated: (visit: PetVetVisit) => void;
   onPreventiveAdded?: (item: PetPreventiveItem) => void;
   preventiveItems?: PetPreventiveItem[];
+  /** Sin recuadro ni encabezado, para usarlo dentro de un panel que ya los tiene. */
+  bare?: boolean;
 };
 
 export function TutorVisitForm({
@@ -32,6 +34,7 @@ export function TutorVisitForm({
   onCreated,
   onPreventiveAdded,
   preventiveItems = [],
+  bare = false,
 }: TutorVisitFormProps) {
   const [visitDate, setVisitDate] = useState(
     () => new Date().toISOString().slice(0, 10),
@@ -132,13 +135,12 @@ export function TutorVisitForm({
       if (updateCalendar && preventiveName.trim()) {
         const prevRes = selectedPreventiveId
           ? await fetch(
-              `/api/qr-profiles/${petId}/preventive/${selectedPreventiveId}`,
+              `/api/qr-profiles/${petId}/preventive/${selectedPreventiveId}/doses`,
               {
-                method: "PATCH",
+                method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  name: preventiveName.trim(),
-                  last_applied_at: visitDate,
+                  applied_at: visitDate,
                   next_due_at: preventiveNextDue || null,
                 }),
               },
@@ -192,9 +194,9 @@ export function TutorVisitForm({
   return (
     <form
       onSubmit={(e) => void onSubmit(e)}
-      className="mt-4 space-y-4 rounded-2xl border border-violet-100 bg-violet-50/40 p-4"
+      className={bare ? "space-y-4" : "mt-4 space-y-4 rounded-2xl border border-violet-100 bg-violet-50/40 p-4"}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className={bare ? "hidden" : "flex items-center justify-between gap-2"}>
         <h3 className="font-bold text-neutral-900">Nueva visita</h3>
         <button
           type="button"

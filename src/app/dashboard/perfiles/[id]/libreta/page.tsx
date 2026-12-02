@@ -5,14 +5,15 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import type { QrProfile } from "@/types/database";
-import { PetMedicalHistory } from "@/components/dashboard/PetMedicalHistory";
+import { HealthBook } from "@/components/health-book/HealthBook";
 import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
 
 export default function PetHealthBookPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
   const [profile, setProfile] = useState<QrProfile | null>(null);
-  const [canEdit, setCanEdit] = useState(true);
+  const [isOwner, setIsOwner] = useState(false);
+  const [canEdit, setCanEdit] = useState(false);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function PetHealthBookPage() {
         return;
       }
       const share = data.share as { can_edit_profile?: boolean } | null;
+      setIsOwner(data.access === "owner");
       setCanEdit(data.access === "owner" || Boolean(share?.can_edit_profile));
       setProfile(loaded);
       setLoading(false);
@@ -50,19 +52,16 @@ export default function PetHealthBookPage() {
   if (!profile) return null;
 
   return (
-    <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-teal-700 hover:underline"
-        >
+    <main className="mx-auto w-full max-w-xl space-y-4 px-4 py-4 sm:px-6 sm:py-8">
+      <div className="flex items-center justify-between gap-3">
+        <Link href="/dashboard" className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-teal-800">
           <ArrowLeft className="h-4 w-4" aria-hidden />
-          Volver al panel
+          Panel
         </Link>
         {canEdit && (
           <Link
             href={`/dashboard/perfiles/${profile.id}/editar?from=${encodeURIComponent(`/dashboard/perfiles/${profile.id}/libreta`)}`}
-            className="inline-flex items-center justify-center gap-2 rounded-lg border border-teal-200 bg-teal-50 px-4 py-2 text-base font-semibold text-teal-900 transition-colors hover:bg-teal-100"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-teal-200 bg-white px-4 text-sm font-semibold text-teal-900"
           >
             <Pencil className="h-4 w-4" aria-hidden />
             Editar datos
@@ -72,26 +71,7 @@ export default function PetHealthBookPage() {
 
       <PendingTutorInvites profileId={profile.id} />
 
-      <div className="overflow-hidden rounded-3xl border border-teal-100 bg-white shadow-xl shadow-teal-500/10">
-        <div className="border-b border-teal-100 bg-gradient-to-br from-teal-600 to-emerald-800 px-6 py-8 text-white sm:px-8">
-          <p className="text-sm font-semibold text-teal-100">Mascota</p>
-          <h1 className="mt-1 text-3xl font-black tracking-tight">
-            {profile.beneficiary_name}
-          </h1>
-          <p className="mt-2 text-sm text-teal-100/90">
-            Libreta sanitaria — vacunas, visitas e indicaciones veterinarias.
-          </p>
-        </div>
-        <div className="p-4 sm:p-6">
-          <PetMedicalHistory
-            petId={profile.id}
-            petName={profile.beneficiary_name}
-            petBreed={profile.pet_breed ?? null}
-            petBirthDate={profile.pet_birth_date ?? null}
-            embedded
-          />
-        </div>
-      </div>
+      <HealthBook profile={profile} canWrite={isOwner} />
     </main>
   );
 }

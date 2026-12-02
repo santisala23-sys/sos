@@ -1,4 +1,5 @@
 import type {
+  PetPreventiveDose,
   PetPreventiveItem,
   PetVisitAttachmentMeta,
   PetVetVisit,
@@ -105,7 +106,11 @@ function mapWeightEntry(row: Record<string, unknown>): PetWeightEntry {
     id: String(row.id),
     pet_id: String(row.pet_id),
     weight_kg: Number(row.weight_kg),
-    recorded_at: String(row.recorded_at),
+    // ISO completo: String(Date) pierde los milisegundos y desordena el gráfico.
+    recorded_at:
+      row.recorded_at instanceof Date
+        ? row.recorded_at.toISOString()
+        : String(row.recorded_at),
     source: row.source as PetWeightSource,
     visit_id: row.visit_id ? String(row.visit_id) : null,
     notes: String(row.notes ?? ""),
@@ -126,7 +131,137 @@ function mapPreventive(row: Record<string, unknown>): PetPreventiveItem {
     notes: String(row.notes ?? ""),
     created_at: String(row.created_at),
     updated_at: String(row.updated_at),
+    doses: Array.isArray(row.doses) ? (row.doses as PetPreventiveDose[]) : [],
   };
+}
+
+const DOSES_JSON = `
+  COALESCE(
+    (
+      SELECT json_agg(
+        json_build_object('id', d.id, 'applied_at', d.applied_at::text, 'source', d.source)
+        ORDER BY d.applied_at DESC
+      )
+      FROM pet_preventive_doses d
+      WHERE d.item_id = i.id
+    ),
+    '[]'::json
+  ) AS doses
+`;
+
+async function getPreventiveItem(itemId: string): Promise<PetPreventiveItem | null> {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT
+      i.id, i.pet_id, i.kind, i.name,
+      i.last_applied_at::text AS last_applied_at,
+      i.next_due_at::text AS next_due_at,
+      i.notes, i.created_at, i.updated_at,
+      ${sql.unsafe(DOSES_JSON)}
+    FROM pet_preventive_items i
+    WHERE i.id = ${itemId}
+    LIMIT 1
+  `;
+  const row = rows[0] as Record<string, unknown> | undefined;
+  return row ? mapPreventive(row) : null;
+}
+
+/** La fecha "última aplicación" del ítem es siempre la dosis más reciente. */
+async function syncLastApplied(itemId: string): Promise<void> {
+  const sql = getSql();
+  await sql`
+    UPDATE pet_preventive_items
+    SET last_applied_at = (
+      SELECT MAX(applied_at) FROM pet_preventive_doses WHERE item_id = ${itemId}
+    )
+    WHERE id = ${itemId}
+  `;
+}
+
+async function recordDose(
+  itemId: string,
+  appliedAt: string,
+  source: "tutor" | "vet",
+): Promise<void> {
+  const sql = getSql();
+  await sql`
+    INSERT INTO pet_preventive_doses (item_id, applied_at, source)
+    VALUES (${itemId}, ${appliedAt}::date, ${source})
+    ON CONFLICT (item_id, applied_at) DO NOTHING
+  `;
+}
+
+/** Registra la dosis que vino en un alta o edición y devuelve el ítem completo. */
+async function withDose(
+  row: Record<string, unknown> | undefined,
+  appliedAt: string | null | undefined,
+  source: "tutor" | "vet",
+): Promise<PetPreventiveItem | null> {
+  if (!row) return null;
+  const itemId = String(row.id);
+  if (appliedAt) await recordDose(itemId, appliedAt, source);
+  await syncLastApplied(itemId);
+  return getPreventiveItem(itemId);
+}
+
+/** Marca una aplicación nueva (o una vieja que faltaba) en un ítem existente. */
+export async function applyPreventiveDoseForTutor(
+  petId: string,
+  tutorId: string,
+  itemId: string,
+  data: { applied_at: string; next_due_at: string | null },
+): Promise<PetPreventiveItem | null> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT i.last_applied_at::text AS last_applied_at
+    FROM pet_preventive_items i
+    INNER JOIN qr_profiles p ON p.id = i.pet_id
+    WHERE i.id = ${itemId}
+      AND i.pet_id = ${petId}
+      AND p.tutor_id = ${tutorId}
+      AND p.profile_type = 'pet'
+    LIMIT 1
+  `;
+  const current = rows[0] as { last_applied_at: string | null } | undefined;
+  if (!current) return null;
+
+  await recordDose(itemId, data.applied_at, "tutor");
+  // Una dosis anterior a la última solo completa el historial: no cambia la próxima.
+  if (!current.last_applied_at || data.applied_at >= current.last_applied_at) {
+    await sql`
+      UPDATE pet_preventive_items
+      SET next_due_at = ${data.next_due_at}::date
+      WHERE id = ${itemId}
+    `;
+  }
+  await syncLastApplied(itemId);
+  return getPreventiveItem(itemId);
+}
+
+export async function deletePreventiveDoseForTutor(
+  petId: string,
+  tutorId: string,
+  itemId: string,
+  doseId: string,
+): Promise<PetPreventiveItem | null> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    DELETE FROM pet_preventive_doses d
+    USING pet_preventive_items i, qr_profiles p
+    WHERE d.id = ${doseId}
+      AND d.item_id = ${itemId}
+      AND i.id = d.item_id
+      AND i.pet_id = ${petId}
+      AND p.id = i.pet_id
+      AND p.tutor_id = ${tutorId}
+      AND p.profile_type = 'pet'
+    RETURNING d.id
+  `;
+  if (!rows[0]) return null;
+  await syncLastApplied(itemId);
+  return getPreventiveItem(itemId);
 }
 
 export async function createVetAccessToken(
@@ -499,19 +634,21 @@ export async function insertVisitByVet(
 export async function listPreventiveItems(
   petId: string,
 ): Promise<PetPreventiveItem[]> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     SELECT
-      id, pet_id, kind, name,
-      last_applied_at::text AS last_applied_at,
-      next_due_at::text AS next_due_at,
-      notes, created_at, updated_at
-    FROM pet_preventive_items
-    WHERE pet_id = ${petId}
+      i.id, i.pet_id, i.kind, i.name,
+      i.last_applied_at::text AS last_applied_at,
+      i.next_due_at::text AS next_due_at,
+      i.notes, i.created_at, i.updated_at,
+      ${sql.unsafe(DOSES_JSON)}
+    FROM pet_preventive_items i
+    WHERE i.pet_id = ${petId}
     ORDER BY
-      kind ASC,
-      next_due_at ASC NULLS LAST,
-      name ASC
+      i.kind ASC,
+      i.next_due_at ASC NULLS LAST,
+      i.name ASC
   `;
   return (rows as Record<string, unknown>[]).map(mapPreventive);
 }
@@ -536,6 +673,7 @@ export async function insertPreventiveItemForTutor(
   },
 ): Promise<PetPreventiveItem | null> {
   await ensurePreventiveCheckupKind();
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     INSERT INTO pet_preventive_items (
@@ -558,8 +696,11 @@ export async function insertPreventiveItemForTutor(
       next_due_at::text AS next_due_at,
       notes, created_at, updated_at
   `;
-  const row = rows[0] as Record<string, unknown> | undefined;
-  return row ? mapPreventive(row) : null;
+  return withDose(
+    rows[0] as Record<string, unknown> | undefined,
+    data.last_applied_at,
+    "tutor",
+  );
 }
 
 export async function updatePreventiveItemForTutor(
@@ -573,6 +714,7 @@ export async function updatePreventiveItemForTutor(
     notes: string;
   },
 ): Promise<PetPreventiveItem | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     UPDATE pet_preventive_items i
@@ -593,8 +735,11 @@ export async function updatePreventiveItemForTutor(
       i.next_due_at::text AS next_due_at,
       i.notes, i.created_at, i.updated_at
   `;
-  const row = rows[0] as Record<string, unknown> | undefined;
-  return row ? mapPreventive(row) : null;
+  return withDose(
+    rows[0] as Record<string, unknown> | undefined,
+    data.last_applied_at,
+    "tutor",
+  );
 }
 
 export async function deletePreventiveItemForTutor(
@@ -627,6 +772,7 @@ export async function insertPreventiveItemByVet(
   },
 ): Promise<PetPreventiveItem | null> {
   await ensurePreventiveCheckupKind();
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     INSERT INTO pet_preventive_items (
@@ -651,8 +797,11 @@ export async function insertPreventiveItemByVet(
       next_due_at::text AS next_due_at,
       notes, created_at, updated_at
   `;
-  const row = rows[0] as Record<string, unknown> | undefined;
-  return row ? mapPreventive(row) : null;
+  return withDose(
+    rows[0] as Record<string, unknown> | undefined,
+    data.last_applied_at,
+    "vet",
+  );
 }
 
 /** Actualiza un ítem del calendario (p. ej. aplicar la dosis programada). */
@@ -665,6 +814,7 @@ export async function updatePreventiveItemByVet(
     next_due_at?: string | null;
   },
 ): Promise<PetPreventiveItem | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     UPDATE pet_preventive_items i
@@ -686,8 +836,11 @@ export async function updatePreventiveItemByVet(
       i.next_due_at::text AS next_due_at,
       i.notes, i.created_at, i.updated_at
   `;
-  const row = rows[0] as Record<string, unknown> | undefined;
-  return row ? mapPreventive(row) : null;
+  return withDose(
+    rows[0] as Record<string, unknown> | undefined,
+    data.last_applied_at,
+    "vet",
+  );
 }
 
 export async function getVisitAttachmentForTutor(
