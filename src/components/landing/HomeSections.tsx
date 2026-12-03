@@ -132,15 +132,24 @@ const TELEFONOS = [
   { image: "libreta-visita-guardada.png", alt: "Visita veterinaria guardada en la libreta", pos: "-translate-x-[12%] rotate-[5deg] scale-[.92]" },
 ];
 
-export function HealthBookSection() {
+export function HealthBookSection({
+  steps = LIBRETA,
+  intro,
+  cta = { label: "Ver la libreta →", href: "/servicios/mascotas" },
+}: {
+  steps?: string[][];
+  intro?: string;
+  cta?: { label: string; href: string };
+}) {
   return (
     <section id="libreta-sanitaria" className={cn(section, "overflow-x-clip bg-menta")}>
       <div className={cn(wrap, "grid items-center gap-10 lg:grid-cols-[.9fr_1.1fr] lg:gap-[60px]")}>
         <div>
           <p className={eyebrow}>Libreta sanitaria digital</p>
           <h2 className={h2}>Las vacunas, <span className="subrayado-marca">siempre a mano</span></h2>
+          {intro && <p className={cn(lead, "mt-5")}>{intro}</p>}
           <ol className="my-9 grid gap-[22px]">
-            {LIBRETA.map(([title, text], i) => (
+            {steps.map(([title, text], i) => (
               <li key={title} className="grid grid-cols-[40px_1fr] gap-4">
                 <span className="grid h-10 w-10 place-items-center rounded-full bg-petroleo font-titulo text-lg font-semibold text-menta" aria-hidden>
                   {i + 1}
@@ -152,7 +161,7 @@ export function HealthBookSection() {
               </li>
             ))}
           </ol>
-          <Link href="/servicios/mascotas" className={botonPrimario}>Ver la libreta →</Link>
+          <Link href={cta.href} className={cn(botonPrimario, "!whitespace-normal text-center")}>{cta.label}</Link>
         </div>
         <div className="flex items-end justify-center">
           {TELEFONOS.map((tel) => (

@@ -18,7 +18,8 @@ const LINKS = [
 
 const compacto = "!px-5 !py-3 !text-[15px]";
 
-export function HomeNav() {
+/** `base` es "/" fuera de la home, para que las anclas vuelvan a sus secciones. */
+export function HomeNav({ base = "" }: { base?: string }) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
@@ -31,7 +32,7 @@ export function HomeNav() {
 
         <nav className="hidden gap-7 text-base lg:flex" aria-label="Principal">
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} className="whitespace-nowrap opacity-85 hover:opacity-100">
+            <a key={link.href} href={base + link.href} className="whitespace-nowrap opacity-85 hover:opacity-100">
               {link.label}
             </a>
           ))}
@@ -61,7 +62,7 @@ export function HomeNav() {
       <MobileNavDrawer open={open} onClose={close} id="mobile-nav" hiddenFrom="lg">
         <nav className="flex flex-col text-petroleo" aria-label="Navegación móvil">
           {LINKS.map((link) => (
-            <a key={link.href} href={link.href} onClick={close} className="border-b border-petroleo/10 px-2 py-4 text-lg font-medium">
+            <a key={link.href} href={base + link.href} onClick={close} className="border-b border-petroleo/10 px-2 py-4 text-lg font-medium">
               {link.label}
             </a>
           ))}

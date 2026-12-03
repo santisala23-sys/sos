@@ -105,7 +105,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       },
       {
         title: "Si comparten la ubicación, te llega",
-        text: "La notificación sale cuando habilitan el GPS exacto. Igual pueden llamarte o escribirte por WhatsApp.",
+        text: "La notificación sale cuando comparten su ubicación exacta. Igual pueden llamarte o escribirte por WhatsApp.",
       },
     ],
     featuresTitle: "Qué pasa cuando escanean",
@@ -140,7 +140,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     ],
     ctaTitle: "Creá el perfil de quien más importa",
     ctaText:
-      "En minutos tenés un QR listo para imprimir o activar en un producto físico.",
+      "Elegí tu QR, lo activás con la cámara y queda listo.",
   },
   mascotas: {
     slug: "mascotas",
@@ -189,7 +189,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       },
       {
         title: "Si comparten la ubicación, te llega",
-        text: "La notificación sale cuando habilitan el GPS exacto. Igual pueden llamarte o escribirte por WhatsApp.",
+        text: "La notificación sale cuando comparten su ubicación exacta. Igual pueden llamarte o escribirte por WhatsApp.",
       },
     ],
     featuresTitle: "Qué pasa cuando escanean la chapita",

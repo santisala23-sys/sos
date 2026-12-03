@@ -38,14 +38,18 @@ export function Faq() {
   );
 }
 
-export function Closing() {
+export function Closing({
+  start = "Una forma simple de",
+  highlight = "volver a encontrarse",
+  text = "Elegí tu QR, lo activás con la cámara y queda listo.",
+}: { start?: string; highlight?: string; text?: string }) {
   return (
     <section className="bg-violeta py-[100px] text-center text-crema">
       <div className={wrap}>
         <h2 className={cn(h2, "!mt-0")}>
-          Una forma simple de <span className="subrayado-marca !decoration-amarillo">volver a encontrarse</span>
+          {start} <span className="subrayado-marca !decoration-amarillo">{highlight}</span>
         </h2>
-        <p className={cn(lead, "mx-auto mb-8 mt-5 text-celeste")}>Elegí tu QR, lo activás con la cámara y queda listo.</p>
+        <p className={cn(lead, "mx-auto mb-8 mt-5 text-celeste")}>{text}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <a href="#catalogo" className={botonAmarillo}>Elegí tu QR →</a>
           <Link href="/activar" className={botonContorno}>Activar mi QR</Link>
@@ -76,7 +80,7 @@ function Column({ title, links }: { title: string; links: [string, string][] }) 
   );
 }
 
-export function HomeFooter() {
+export function HomeFooter({ base = "" }: { base?: string }) {
   return (
     <footer className="bg-petroleo pb-10 pt-16 text-[15px] text-crema">
       <div className={cn(wrap, "grid grid-cols-2 gap-10 lg:grid-cols-[1.4fr_repeat(3,1fr)]")}>
@@ -84,7 +88,7 @@ export function HomeFooter() {
           <SosmeLogo className="h-11 w-auto" />
           <p className="mt-[18px] max-w-[22em] font-light">QR de emergencia para personas y mascotas. Hecho en Argentina.</p>
         </div>
-        <Column title="SOSme" links={[["Cómo funciona", "#como-funciona"], ["Tienda", "#catalogo"], ["Activar mi QR", "/activar"], ["Ayuda", "/ayuda"]]} />
+        <Column title="SOSme" links={[["Cómo funciona", `${base}#como-funciona`], ["Tienda", `${base}#catalogo`], ["Activar mi QR", "/activar"], ["Ayuda", "/ayuda"]]} />
         <Column title="Legal" links={[["Términos", "/terminos"], ["Privacidad", "/privacidad"], ["Cookies", "/cookies"], ["Aviso de emergencia", "/aviso-emergencia"]]} />
         <Column title="Contacto" links={[["WhatsApp", buildWhatsAppUrl("Hola SOSme")], ["Instagram", getInstagramUrl()], ["TikTok", getTikTokUrl()], ["Mail", getContactMailtoUrl()]]} />
         <div className="col-span-2 flex justify-between border-t border-crema/15 pt-[22px] text-[13px] opacity-70 lg:col-span-4">

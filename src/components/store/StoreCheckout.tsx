@@ -434,7 +434,12 @@ export function StoreCheckout({
   if (layout === "home") {
     return (
       <>
-        <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-[18px] lg:overflow-visible lg:px-0">
+        <ul
+          className={cn(
+            "-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:gap-[18px] lg:overflow-visible lg:px-0",
+            products.length >= 4 ? "lg:grid-cols-5" : products.length === 2 ? "lg:!mx-auto lg:w-full lg:max-w-lg lg:grid-cols-2" : "lg:!mx-auto lg:w-full lg:max-w-3xl lg:grid-cols-3",
+          )}
+        >
           {products.map((product) => (
             <li key={product.id} className="w-[72%] max-w-[18rem] shrink-0 snap-start lg:w-auto lg:max-w-none">
               <HomeProductCard
