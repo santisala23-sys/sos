@@ -11,6 +11,8 @@ import {
   requestGeolocation,
 } from "@/lib/utils/geolocation";
 import { cn } from "@/lib/utils/cn";
+import { isHealthBookPaused } from "@/lib/profile-access";
+import { ProPlanNotice } from "@/components/dashboard/ProPlanNotice";
 
 type ProfileCardProps = {
   profile: QrProfile;
@@ -146,6 +148,8 @@ export function ProfileCard({
         </div>
 
         <div className="mt-auto flex flex-col gap-2">
+          {isOwner && <ProPlanNotice profile={profile} />}
+
           {canEdit ? (
             <Link href={editHref} className={cn(buttonClass, theme.pillSecondary)}>
               <Pencil className="h-4 w-4 shrink-0" aria-hidden />
@@ -173,7 +177,7 @@ export function ProfileCard({
           {isPet && canHealthBook && (
             <Link href={`/dashboard/perfiles/${profile.id}/libreta`} className={cn(buttonClass, theme.pillPrimary)}>
               <ClipboardList className="h-4 w-4 shrink-0" aria-hidden />
-              Abrir libreta sanitaria
+              {isHealthBookPaused(profile) ? "Libreta sanitaria en pausa" : "Abrir libreta sanitaria"}
             </Link>
           )}
 

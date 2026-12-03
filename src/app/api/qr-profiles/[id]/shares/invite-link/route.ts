@@ -9,7 +9,7 @@ import {
 import {
   canManageShares,
   hasAnySharePermission,
-  MAX_PROFILE_SHARES,
+  maxProfileShares,
   normalizeSharePermissions,
 } from "@/lib/profile-access";
 import { getAppUrl } from "@/lib/utils/app-url";
@@ -44,9 +44,10 @@ export async function POST(request: Request, { params }: RouteContext) {
     }
 
     const usedSlots = await countUsedProfileShareSlots(id);
-    if (usedSlots >= MAX_PROFILE_SHARES) {
+    const maxShares = maxProfileShares(access.profile);
+    if (usedSlots >= maxShares) {
       return NextResponse.json(
-        { error: `Podés compartir este perfil con hasta ${MAX_PROFILE_SHARES} cuentas` },
+        { error: `Podés compartir este perfil con hasta ${maxShares} cuentas` },
         { status: 400 },
       );
     }

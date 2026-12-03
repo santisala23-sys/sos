@@ -46,6 +46,9 @@ export type PublicQrProfile = Omit<
 >;
 
 export interface QrProfile {
+  /** Falso cuando venció el Plan Pro del perfil. */
+  pro_active?: boolean;
+  pro_until?: string | null;
   id: string;
   tutor_id: string;
   slug: string;
@@ -99,6 +102,8 @@ export interface ProfileShare extends ProfileSharePermissions {
 }
 
 export type ProfileShareWithUser = ProfileShare & {
+  /** En pausa porque venció el Pro y no entra entre los dos primeros. */
+  paused?: boolean;
   shared_with_email: string;
   shared_with_name: string | null;
 };

@@ -221,6 +221,7 @@ export async function applyPreventiveDoseForTutor(
       AND i.pet_id = ${petId}
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     LIMIT 1
   `;
   const current = rows[0] as { last_applied_at: string | null } | undefined;
@@ -257,6 +258,7 @@ export async function deletePreventiveDoseForTutor(
       AND p.id = i.pet_id
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     RETURNING d.id
   `;
   if (!rows[0]) return null;
@@ -268,6 +270,7 @@ export async function createVetAccessToken(
   petId: string,
   tutorId: string,
 ): Promise<VetAccessToken | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const expiresAt = new Date(Date.now() + TOKEN_TTL_MS).toISOString();
 
@@ -278,6 +281,7 @@ export async function createVetAccessToken(
     WHERE p.id = ${petId}
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
       AND p.is_active = TRUE
     RETURNING id, pet_id, token::text AS token, expires_at, created_at
   `;
@@ -314,6 +318,7 @@ export async function getPetByValidVetToken(
     WHERE t.token = ${token}::uuid
       AND t.expires_at > NOW()
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
       AND p.is_active = TRUE
     LIMIT 1
   `;
@@ -324,12 +329,14 @@ async function assertPetOwnedByTutor(
   petId: string,
   tutorId: string,
 ): Promise<boolean> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     SELECT id FROM qr_profiles
     WHERE id = ${petId}
       AND tutor_id = ${tutorId}
       AND profile_type = 'pet'
+      AND profile_pro_active(id)
     LIMIT 1
   `;
   return Boolean(rows[0]);
@@ -466,6 +473,7 @@ export async function insertPetWeightEntryForTutor(
     WHERE p.id = ${petId}
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     RETURNING
       id, pet_id, weight_kg::float AS weight_kg,
       recorded_at, source, visit_id, notes, vet_name
@@ -512,6 +520,7 @@ export async function insertVisitByTutor(
   tutorId: string,
   data: Omit<VisitInsertInput, "verified_by_vet">,
 ): Promise<PetVetVisit | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const tags = data.tags ?? [];
   const rows = await sql`
@@ -532,6 +541,7 @@ export async function insertVisitByTutor(
     WHERE p.id = ${petId}
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     RETURNING
       id, pet_id, visit_date::text AS visit_date,
       summary, indications, tags, verified_by_vet,
@@ -571,6 +581,7 @@ export async function insertVisitByVet(
     vet_license: string;
   },
 ): Promise<VetVisitInsertResult | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const tags = data.tags ?? [];
   const rows = await sql`
@@ -593,6 +604,7 @@ export async function insertVisitByVet(
       WHERE t.token = ${token}::uuid
         AND t.expires_at > NOW()
         AND p.profile_type = 'pet'
+        AND profile_pro_active(p.id)
         AND p.is_active = TRUE
       RETURNING
         id, pet_id, visit_date::text AS visit_date,
@@ -695,6 +707,7 @@ export async function insertPreventiveItemForTutor(
     WHERE p.id = ${petId}
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     RETURNING
       id, pet_id, kind, name,
       last_applied_at::text AS last_applied_at,
@@ -734,6 +747,7 @@ export async function updatePreventiveItemForTutor(
       AND p.id = i.pet_id
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     RETURNING
       i.id, i.pet_id, i.kind, i.name,
       i.last_applied_at::text AS last_applied_at,
@@ -752,6 +766,7 @@ export async function deletePreventiveItemForTutor(
   tutorId: string,
   itemId: string,
 ): Promise<boolean> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     DELETE FROM pet_preventive_items i
@@ -761,6 +776,7 @@ export async function deletePreventiveItemForTutor(
       AND p.id = i.pet_id
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     RETURNING i.id
   `;
   return Boolean(rows[0]);
@@ -795,6 +811,7 @@ export async function insertPreventiveItemByVet(
     WHERE t.token = ${token}::uuid
       AND t.expires_at > NOW()
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
       AND p.is_active = TRUE
     RETURNING
       id, pet_id, kind, name,
@@ -834,6 +851,7 @@ export async function updatePreventiveItemByVet(
       AND t.token = ${token}::uuid
       AND t.expires_at > NOW()
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
       AND p.is_active = TRUE
     RETURNING
       i.id, i.pet_id, i.kind, i.name,
@@ -865,6 +883,7 @@ export async function applyPreventiveDoseByVet(
       AND t.token = ${token}::uuid
       AND t.expires_at > NOW()
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
       AND p.is_active = TRUE
     LIMIT 1
   `;
@@ -892,6 +911,7 @@ export async function getVisitAttachmentForTutor(
   mime: string;
   data_b64: string;
 } | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     SELECT
@@ -905,6 +925,7 @@ export async function getVisitAttachmentForTutor(
       AND v.pet_id = ${petId}
       AND p.tutor_id = ${tutorId}
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
     LIMIT 1
   `;
   return (
@@ -922,6 +943,7 @@ export async function getVisitAttachmentByVetToken(
   mime: string;
   data_b64: string;
 } | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     SELECT
@@ -936,6 +958,7 @@ export async function getVisitAttachmentByVetToken(
       AND t.token = ${token}::uuid
       AND t.expires_at > NOW()
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
       AND p.is_active = TRUE
     LIMIT 1
   `;
@@ -1001,6 +1024,7 @@ export async function listPreventiveRemindersDue(): Promise<
 > {
   await ensurePreventiveReminderColumns();
   await ensurePreventiveCheckupKind();
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     WITH today AS (
@@ -1030,6 +1054,7 @@ export async function listPreventiveRemindersDue(): Promise<
     INNER JOIN qr_profiles p ON p.id = i.pet_id
     WHERE i.next_due_at IS NOT NULL
       AND p.profile_type = 'pet'
+      AND profile_pro_active(p.id)
       AND p.is_active = TRUE
       AND (
         (

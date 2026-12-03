@@ -11,7 +11,7 @@ import { notifyProfileShare } from "@/lib/email/notify-profile-share";
 import {
   canManageShares,
   hasAnySharePermission,
-  MAX_PROFILE_SHARES,
+  maxProfileShares,
   normalizeSharePermissions,
 } from "@/lib/profile-access";
 
@@ -31,7 +31,7 @@ export async function GET(_request: Request, { params }: RouteContext) {
   }
 
   const shares = await listProfileSharesForOwner(id, session.userId);
-  return NextResponse.json({ shares });
+  return NextResponse.json({ shares, maxShares: maxProfileShares(access.profile) });
 }
 
 export async function POST(request: Request, { params }: RouteContext) {
@@ -80,9 +80,10 @@ export async function POST(request: Request, { params }: RouteContext) {
     const usedSlots = await countUsedProfileShareSlots(id);
     const existingShares = await listProfileSharesForOwner(id, session.userId);
     const alreadyShared = existingShares.some((s) => s.shared_with_user_id === targetUser.id);
-    if (!alreadyShared && usedSlots >= MAX_PROFILE_SHARES) {
+    const maxShares = maxProfileShares(access.profile);
+    if (!alreadyShared && usedSlots >= maxShares) {
       return NextResponse.json(
-        { error: `Podés compartir este perfil con hasta ${MAX_PROFILE_SHARES} cuentas` },
+        { error: `Podés compartir este perfil con hasta ${maxShares} cuentas` },
         { status: 400 },
       );
     }

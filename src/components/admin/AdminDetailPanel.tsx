@@ -179,6 +179,25 @@ export function AdminDetailPanel({
     onClose();
   }
 
+  async function renewPro() {
+    if (!target || target.type !== "profile") return;
+    if (!confirm("¿Sumar 1 año de Plan Pro a este perfil?")) return;
+    setActionLoading("pro");
+    const res = await fetch(`/api/admin/profiles/${target.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ renew_pro: true }),
+    });
+    setActionLoading(null);
+    if (!res.ok) {
+      setError("No se pudo renovar el Plan Pro");
+      return;
+    }
+    setSuccess("Plan Pro renovado por 1 año");
+    onUpdated();
+    await load();
+  }
+
   async function toggleProfileActive() {
     if (!target || target.type !== "profile" || !profile) return;
     setActionLoading("toggle");
@@ -392,6 +411,23 @@ export function AdminDetailPanel({
                       }`
                     : "Digital (sin lote)"}
                 </p>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50/70 p-4">
+                <p className="text-sm text-neutral-800">
+                  <strong>Plan Pro:</strong>{" "}
+                  {profile.pro_until
+                    ? `${profile.pro_active === false ? "venció" : "vigente hasta"} ${new Date(profile.pro_until).toLocaleDateString("es-AR")}`
+                    : "sin vencimiento"}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void renewPro()}
+                  disabled={actionLoading === "pro"}
+                  className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs font-semibold text-amber-900 disabled:opacity-60"
+                >
+                  Renovar 1 año
+                </button>
               </div>
 
               <div className="rounded-xl border border-violet-100 bg-violet-50/60 p-4">

@@ -422,7 +422,8 @@ export async function listQrProfilesByTutor(tutorId: string): Promise<QrProfile[
       sensitive_data_consent_at, sensitive_data_consent_version,
       is_active, created_at,
       CASE WHEN avatar_data IS NOT NULL THEN encode(avatar_data, 'base64') ELSE NULL END AS avatar_b64,
-      avatar_mime
+      avatar_mime,
+      profile_pro_active(id) AS pro_active, profile_pro_until(id) AS pro_until
     FROM qr_profiles
     WHERE tutor_id = ${tutorId}
     ORDER BY created_at DESC
@@ -1625,6 +1626,8 @@ export async function listAdminUsers(limit = 100, offset = 0): Promise<AdminUser
 }
 
 export type AdminProfileRow = QrProfile & {
+  pro_active?: boolean;
+  pro_until?: string | null;
   tutor_email: string;
   tutor_name: string | null;
   scan_count: number;
@@ -1942,6 +1945,7 @@ export async function listQrProfilesByTutorAdmin(
 export async function findAdminProfileById(
   profileId: string,
 ): Promise<AdminProfileRow | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     SELECT
@@ -1951,6 +1955,7 @@ export async function findAdminProfileById(
       qp.instructions, qp.medical_notes, qp.allergies, qp.blood_type,
       qp.clinical_pdf_filename, qp.clinical_pdf_uploaded_at,
       qp.is_active, qp.created_at,
+      profile_pro_active(qp.id) AS pro_active, profile_pro_until(qp.id) AS pro_until,
       u.email AS tutor_email,
       u.full_name AS tutor_name,
       COUNT(sl.id)::int AS scan_count,
@@ -1970,6 +1975,20 @@ export async function findAdminProfileById(
     LIMIT 1
   `;
   return (rows[0] as AdminProfileRow | undefined) ?? null;
+}
+
+/** Suma un año de Pro desde hoy, o desde el vencimiento si todavía está vigente. */
+export async function adminRenewProfilePro(profileId: string): Promise<string | null> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE qr_profiles
+    SET pro_extended_until =
+      GREATEST(COALESCE(profile_pro_until(id), NOW()), NOW()) + INTERVAL '12 months'
+    WHERE id = ${profileId}
+    RETURNING pro_extended_until AS until
+  `;
+  return (rows[0] as { until: string } | undefined)?.until ?? null;
 }
 
 export async function adminUpdateQrProfile(

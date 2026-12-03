@@ -9,7 +9,8 @@ import {
   revokePendingInvite,
 } from "@/lib/db/queries-profile-share-invites";
 import { deliverTutorInvite } from "@/lib/invites/deliver-tutor-invite";
-import { MAX_PROFILE_SHARES } from "@/lib/profile-access";
+import { maxProfileShares } from "@/lib/profile-access";
+import { isProfileProActive } from "@/lib/db/queries-profile-shares";
 import { isUuid } from "@/lib/utils/uuid";
 
 type RouteContext = { params: Promise<{ id: string; inviteId: string }> };
@@ -55,12 +56,13 @@ export async function POST(_request: Request, context: RouteContext) {
   }
 
   // Una invitación vencida ya no ocupa lugar: hay que volver a tener cupo.
+  const maxShares = maxProfileShares({ pro_active: await isProfileProActive(profileId) });
   if (
     !isProfileShareInviteActive(invite) &&
-    (await countUsedProfileShareSlots(profileId)) >= MAX_PROFILE_SHARES
+    (await countUsedProfileShareSlots(profileId)) >= maxShares
   ) {
     return NextResponse.json(
-      { error: `Podés compartir este perfil con hasta ${MAX_PROFILE_SHARES} cuentas` },
+      { error: `Podés compartir este perfil con hasta ${maxShares} cuentas` },
       { status: 400 },
     );
   }

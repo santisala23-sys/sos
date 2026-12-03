@@ -37,7 +37,8 @@ const QR_PROFILE_SELECT = `
   qp.sensitive_data_consent_at, qp.sensitive_data_consent_version,
   qp.is_active, qp.created_at,
   CASE WHEN qp.avatar_data IS NOT NULL THEN encode(qp.avatar_data, 'base64') ELSE NULL END AS avatar_b64,
-  qp.avatar_mime
+  qp.avatar_mime,
+  profile_pro_active(qp.id) AS pro_active, profile_pro_until(qp.id) AS pro_until
 `;
 
 function mapShare(row: Record<string, unknown>): ProfileShare {
@@ -71,7 +72,7 @@ export async function getProfileAccessForUser(
     SELECT
       ${sql.unsafe(PROFILE_SHARE_SELECT)},
       ${sql.unsafe(QR_PROFILE_SELECT)}
-    FROM profile_shares ps
+    FROM effective_profile_shares ps
     JOIN qr_profiles qp ON qp.id = ps.profile_id
     WHERE ps.profile_id = ${profileId}
       AND ps.shared_with_user_id = ${userId}
@@ -109,7 +110,8 @@ export async function listAllProfileSharesForOwnerUser(
       ps.created_at,
       ps.updated_at,
       u.email AS shared_with_email,
-      u.full_name AS shared_with_name
+      u.full_name AS shared_with_name,
+      NOT EXISTS (SELECT 1 FROM effective_profile_shares e WHERE e.id = ps.id) AS paused
     FROM profile_shares ps
     JOIN users u ON u.id = ps.shared_with_user_id
     JOIN qr_profiles qp ON qp.id = ps.profile_id
@@ -143,7 +145,8 @@ export async function listProfileSharesForOwner(
       ps.created_at,
       ps.updated_at,
       u.email AS shared_with_email,
-      u.full_name AS shared_with_name
+      u.full_name AS shared_with_name,
+      NOT EXISTS (SELECT 1 FROM effective_profile_shares e WHERE e.id = ps.id) AS paused
     FROM profile_shares ps
     JOIN users u ON u.id = ps.shared_with_user_id
     JOIN qr_profiles qp ON qp.id = ps.profile_id
@@ -154,6 +157,13 @@ export async function listProfileSharesForOwner(
     ORDER BY ps.created_at ASC
   `;
   return rows as ProfileShareWithUser[];
+}
+
+export async function isProfileProActive(profileId: string): Promise<boolean> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`SELECT profile_pro_active(${profileId}::uuid) AS active`;
+  return (rows[0] as { active: boolean }).active;
 }
 
 export async function countActiveProfileShares(profileId: string): Promise<number> {
@@ -178,7 +188,7 @@ export async function listAlertRecipientUserIds(profileId: string): Promise<stri
     WHERE qp.id = ${profileId}
     UNION
     SELECT ps.shared_with_user_id AS user_id
-    FROM profile_shares ps
+    FROM effective_profile_shares ps
     WHERE ps.profile_id = ${profileId}
       AND ps.revoked_at IS NULL
       AND (ps.expires_at IS NULL OR ps.expires_at > NOW())
@@ -208,7 +218,7 @@ export async function listSharedProfilesForUser(userId: string): Promise<SharedP
       ps.updated_at AS share_updated_at,
       owner.email AS owner_email,
       owner.full_name AS owner_name
-    FROM profile_shares ps
+    FROM effective_profile_shares ps
     JOIN qr_profiles qp ON qp.id = ps.profile_id
     JOIN users owner ON owner.id = ps.owner_user_id
     WHERE ps.shared_with_user_id = ${userId}
@@ -349,7 +359,7 @@ export async function listScanLogsForUser(
     JOIN qr_profiles qp ON qp.id = sl.profile_id
     WHERE qp.tutor_id = ${userId}
        OR EXISTS (
-         SELECT 1 FROM profile_shares ps
+         SELECT 1 FROM effective_profile_shares ps
          WHERE ps.profile_id = qp.id
            AND ps.shared_with_user_id = ${userId}
            AND ps.revoked_at IS NULL
@@ -373,7 +383,7 @@ export async function countUnreadScanLogsForUser(userId: string): Promise<number
       AND (
         qp.tutor_id = ${userId}
         OR EXISTS (
-          SELECT 1 FROM profile_shares ps
+          SELECT 1 FROM effective_profile_shares ps
           WHERE ps.profile_id = qp.id
             AND ps.shared_with_user_id = ${userId}
             AND ps.revoked_at IS NULL
@@ -397,7 +407,7 @@ export async function markAllScanLogsReadForUser(userId: string): Promise<number
       AND (
         qp.tutor_id = ${userId}
         OR EXISTS (
-          SELECT 1 FROM profile_shares ps
+          SELECT 1 FROM effective_profile_shares ps
           WHERE ps.profile_id = qp.id
             AND ps.shared_with_user_id = ${userId}
             AND ps.revoked_at IS NULL
@@ -426,7 +436,7 @@ export async function markScanLogReadForUser(
       AND (
         qp.tutor_id = ${userId}
         OR EXISTS (
-          SELECT 1 FROM profile_shares ps
+          SELECT 1 FROM effective_profile_shares ps
           WHERE ps.profile_id = qp.id
             AND ps.shared_with_user_id = ${userId}
             AND ps.revoked_at IS NULL
@@ -454,7 +464,7 @@ export async function findScanLogForUser(
       AND (
         qp.tutor_id = ${userId}
         OR EXISTS (
-          SELECT 1 FROM profile_shares ps
+          SELECT 1 FROM effective_profile_shares ps
           WHERE ps.profile_id = qp.id
             AND ps.shared_with_user_id = ${userId}
             AND ps.revoked_at IS NULL

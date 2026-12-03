@@ -123,9 +123,9 @@ export const HELP_FAQ: HelpFaqItem[] = [
   },
   {
     id: "faq-plan-pro",
-    question: "¿Qué es el Plan Pro y qué pasa después de los 6 meses?",
+    question: "¿Qué es el Plan Pro y qué pasa si no lo renuevo?",
     answer:
-      "Al activar un producto SOSme incluís Plan Pro sin cargo por el plazo que figura en el producto. En la promo actual de la tienda son 12 meses: en mascotas incluye libreta sanitaria y hasta 4 tutores; en personas, hasta 4 tutores. Si el producto no indica otro plazo, son 6 meses. Pasado ese período, el Plan Base sigue activo para siempre: tu QR de emergencia, alertas, ubicación y chat no se cortan. Si querés mantener las funciones Pro, podés renovarlo cuando te lo ofrezcamos desde el panel o por contacto.",
+      "Al activar un producto SOSme incluís 12 meses de Plan Pro sin cargo: hasta 4 co-tutores y, en mascotas, la libreta sanitaria. Para renovar cuesta lo mismo que el producto que compraste. Si no lo renovás, el perfil de emergencia sigue funcionando (QR, alertas, ubicación y chat) con hasta 2 co-tutores; en mascotas la libreta sanitaria queda en pausa y los datos se conservan.",
   },
   {
     id: "faq-ubicacion",
@@ -618,7 +618,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         title: "Límites",
         paragraphs: [
           "Podés compartir cada perfil con hasta 4 cuentas distintas.",
-          "La co-tutoría forma parte del Plan Pro. Si tu Pro venció, no podés invitar co-tutores nuevos hasta renovar, pero los accesos ya otorgados pueden seguir vigentes según lo acordado en tu panel.",
+          "Los 4 lugares corresponden al Plan Pro. Si no lo renovás, siguen activos hasta 2 co-tutores (los que sumaste primero); el resto queda en pausa y vuelve al renovar.",
         ],
       },
     ],
@@ -635,8 +635,8 @@ export const HELP_MANUAL: HelpManualChapter[] = [
           "SOSme combina un Plan Base (emergencia) con un Plan Pro opcional (funciones ampliadas).",
         ],
         bullets: [
-          "Plan Base: perfil QR de emergencia, alertas de escaneo, ubicación, chat, contactos e instrucciones. Sigue activo siempre, sin costo de mantenimiento.",
-          "Plan Pro: incluye las funciones del Base más co-tutoría, libreta sanitaria (mascotas) y otras capacidades ampliadas según tu producto.",
+          "Plan Base: perfil QR de emergencia, alertas de escaneo, ubicación, chat, contactos, instrucciones y hasta 2 co-tutores. Sigue activo siempre, sin costo de mantenimiento.",
+          "Plan Pro: incluye las funciones del Base más hasta 4 co-tutores y libreta sanitaria (mascotas).",
         ],
       },
       {
@@ -644,8 +644,8 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         title: "Pro incluido al activar",
         paragraphs: [
           "Al activar un producto físico SOSme recibís Plan Pro sin cargo por el plazo que figura en ese producto.",
-          "En la promo actual de la tienda son 12 meses. En mascotas incluye libreta sanitaria y hasta 4 tutores. En personas, hasta 4 tutores.",
-          "Si el producto no indica otro plazo, son 6 meses. El contador empieza cuando activás el producto en tu cuenta.",
+          "Son 12 meses. En mascotas incluye libreta sanitaria y hasta 4 co-tutores. En personas, hasta 4 co-tutores.",
+          "El contador empieza cuando activás el producto en tu cuenta. Para renovar, el Plan Pro cuesta lo mismo que el producto que compraste.",
         ],
       },
       {
@@ -654,7 +654,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         paragraphs: [
           "Cuando termina el período bonificado de Pro, tu cuenta pasa automáticamente al Plan Base.",
           "Lo esencial de emergencia no se interrumpe: el QR sigue funcionando, recibís alertas y podés usar el chat.",
-          "Si querés seguir usando co-tutoría, libreta sanitaria u otras funciones Pro, te vamos a ofrecer renovar el plan desde el panel o por los canales de contacto. La renovación es opcional.",
+          "En el panel vas a ver un aviso 30 días antes. La renovación es opcional y se pide por WhatsApp.",
         ],
       },
       {
@@ -662,7 +662,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         title: "Si elegís no renovar el Pro",
         paragraphs: [
           "No perdés el acceso de emergencia ni tus datos cargados en el perfil QR.",
-          "Dejan de estar disponibles las funciones exclusivas del Pro hasta que renueves, si lo deseás.",
+          "Quedan hasta 2 co-tutores y, en mascotas, la libreta sanitaria se pausa (incluidos los recordatorios y el acceso del veterinario). Los datos se conservan y vuelven al renovar.",
           "Podés volver a contratar Pro cuando quieras; el Base no tiene fecha de vencimiento.",
         ],
       },

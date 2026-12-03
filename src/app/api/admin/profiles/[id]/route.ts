@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { withApi } from "@/lib/api/with-api";
 import {
   adminDeleteQrProfile,
+  adminRenewProfilePro,
   adminUpdateQrProfile,
   findAdminProfileById,
 } from "@/lib/db/queries";
@@ -32,6 +33,17 @@ export const PATCH = withApi(
     const existing = await findAdminProfileById(id);
     if (!existing) {
       return NextResponse.json({ error: "Perfil no encontrado" }, { status: 404 });
+    }
+
+    if (body.renew_pro === true) {
+      await adminRenewProfilePro(id);
+      await logSecurityAudit({
+        eventType: "admin_access",
+        ipHash: meta.ipHash,
+        userId: meta.userId,
+        details: { action: "renew_pro", profileId: id },
+      });
+      return NextResponse.json({ profile: await findAdminProfileById(id) });
     }
 
     const resolvedType =

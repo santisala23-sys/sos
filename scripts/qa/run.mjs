@@ -115,6 +115,7 @@ const SUITES = [
   "push",
   "chat",
   "sharing",
+  "plan-pro",
   "tutor-invite",
   "pet-health",
   "objects",

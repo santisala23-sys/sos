@@ -7,6 +7,8 @@ import { ArrowLeft, Pencil } from "lucide-react";
 import type { QrProfile } from "@/types/database";
 import { HealthBook } from "@/components/health-book/HealthBook";
 import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
+import { ProPlanNotice } from "@/components/dashboard/ProPlanNotice";
+import { isHealthBookPaused } from "@/lib/profile-access";
 
 export default function PetHealthBookPage() {
   const params = useParams<{ id: string }>();
@@ -71,7 +73,19 @@ export default function PetHealthBookPage() {
 
       <PendingTutorInvites profileId={profile.id} />
 
-      <HealthBook profile={profile} canWrite={isOwner} />
+      {isHealthBookPaused(profile) ? (
+        <section className="space-y-3">
+          <h1 className="text-2xl font-black text-neutral-900">
+            Libreta de {profile.beneficiary_name}
+          </h1>
+          <ProPlanNotice profile={profile} canRenew={isOwner} />
+        </section>
+      ) : (
+        <>
+          <ProPlanNotice profile={profile} canRenew={isOwner} />
+          <HealthBook profile={profile} canWrite={isOwner} />
+        </>
+      )}
     </main>
   );
 }

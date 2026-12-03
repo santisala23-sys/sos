@@ -1,6 +1,20 @@
 import type { ProfileShare, QrProfile } from "@/types/database";
 
+/** Co-tutores por perfil con el Plan Pro vigente. */
 export const MAX_PROFILE_SHARES = 4;
+/** Co-tutores que siguen activos si el Pro no se renueva. */
+export const BASE_PROFILE_SHARES = 2;
+
+export function maxProfileShares(profile: Pick<QrProfile, "pro_active">): number {
+  return profile.pro_active === false ? BASE_PROFILE_SHARES : MAX_PROFILE_SHARES;
+}
+
+/** Sin Pro, la libreta sanitaria queda en pausa; los datos se conservan. */
+export function isHealthBookPaused(
+  profile: Pick<QrProfile, "profile_type" | "pro_active">,
+): boolean {
+  return profile.profile_type === "pet" && profile.pro_active === false;
+}
 
 /** Validez del link de invitación por WhatsApp (7 días). */
 export const PROFILE_SHARE_INVITE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -47,6 +61,7 @@ export function canEditProfile(access: ProfileAccess): boolean {
 }
 
 export function canViewHealthBook(access: ProfileAccess): boolean {
+  if (isHealthBookPaused(access.profile)) return false;
   if (access.kind === "owner") return true;
   return (
     isShareActive(access.share) &&

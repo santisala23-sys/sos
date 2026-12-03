@@ -3,12 +3,13 @@ import { getSql } from "@/lib/db/index";
 import { ensureDeferredMigrations } from "@/lib/db/ensure-schema";
 import type { ProfileSharePermissionsInput } from "@/lib/profile-access";
 import {
-  MAX_PROFILE_SHARES,
+  maxProfileShares,
   PROFILE_SHARE_INVITE_TTL_MS,
 } from "@/lib/profile-access";
 import { generateOpaqueSlug } from "@/lib/utils/slug";
 import {
   countActiveProfileShares,
+  isProfileProActive,
   listProfileSharesForOwner,
   upsertProfileShare,
 } from "@/lib/db/queries-profile-shares";
@@ -284,7 +285,8 @@ export async function redeemProfileShareInvite(params: {
 
   const current = await listProfileSharesForOwner(invite.profile_id, invite.owner_user_id);
   if (
-    current.length >= MAX_PROFILE_SHARES &&
+    current.length >=
+      maxProfileShares({ pro_active: await isProfileProActive(invite.profile_id) }) &&
     !current.some((share) => share.shared_with_user_id === params.userId)
   ) {
     return {

@@ -119,11 +119,12 @@ export function ProfileSharePanel({
   const [generatingLink, setGeneratingLink] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
   const [pendingCount, setPendingCount] = useState(0);
+  const [maxShares, setMaxShares] = useState(MAX_PROFILE_SHARES);
 
   const inviteLinkTtlDays = Math.round(PROFILE_SHARE_INVITE_TTL_MS / (24 * 60 * 60 * 1000));
 
   // Las invitaciones vigentes también ocupan lugar.
-  const isFull = shares.length + pendingCount >= MAX_PROFILE_SHARES;
+  const isFull = shares.length + pendingCount >= maxShares;
 
   const permissionOptions = PERMISSION_LABELS.filter(
     ({ profileTypes }) => !profileTypes || profileTypes.includes(profileType),
@@ -138,6 +139,7 @@ export function ProfileSharePanel({
         setError(data.error ?? "No se pudieron cargar los compartidos");
         return;
       }
+      if (typeof data.maxShares === "number") setMaxShares(data.maxShares);
       setShares(data.shares ?? []);
     } catch {
       setError("Error de conexión");
@@ -360,7 +362,7 @@ export function ProfileSharePanel({
 
           {isFull && (
             <p className="text-sm text-amber-800">
-              Llegaste al máximo de {MAX_PROFILE_SHARES} tutores, contando invitaciones
+              Llegaste al máximo de {maxShares} tutores, contando invitaciones
               pendientes. Quitá un acceso o cancelá una invitación para invitar a alguien nuevo.
             </p>
           )}
@@ -473,7 +475,7 @@ export function ProfileSharePanel({
                   Personas con acceso
                 </h2>
                 <p className="mt-0.5 text-xs leading-relaxed text-neutral-600">
-                  {shares.length} de {MAX_PROFILE_SHARES} cuentas compartidas con{" "}
+                  {shares.length} de {maxShares} cuentas compartidas con{" "}
                   <strong className="font-semibold text-neutral-800">{profileName}</strong>.
                 </p>
               </div>
@@ -504,6 +506,11 @@ export function ProfileSharePanel({
                           <p className="truncate text-xs text-neutral-500">
                             {share.shared_with_email}
                           </p>
+                          {share.paused && (
+                            <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900">
+                              En pausa: venció el Plan Pro. Vuelve al renovar.
+                            </p>
+                          )}
                           <p className="mt-1.5 text-xs text-neutral-600">
                             {share.expires_at
                               ? `Vence el ${new Date(share.expires_at).toLocaleDateString("es-AR")}`
