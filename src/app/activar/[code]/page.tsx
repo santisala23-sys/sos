@@ -8,7 +8,7 @@ import { ActivationClaimView } from "@/components/activation/ActivationClaimView
 import { getSession } from "@/lib/auth/session";
 import {
   findActivationByCode,
-  listUnlinkedProfilesForUser,
+  listLinkableProfilesForUser,
   toActivationPublicView,
 } from "@/lib/db/queries-activation";
 import { normalizeActivationCode } from "@/lib/activation/codes";
@@ -41,7 +41,7 @@ export default async function ActivarPage({ params }: ActivarPageProps) {
   const redirectPath = `/activar/${code}`;
   const linkableProfiles =
     session && activation.status === "unclaimed"
-      ? await listUnlinkedProfilesForUser(session.userId, activation.profileType)
+      ? await listLinkableProfilesForUser(session.userId, activation.profileType)
       : [];
   const copy = getActivationTypeCopy(activation.profileType);
   const HeaderIcon =

@@ -26,10 +26,10 @@ const CREDENCIAL_QR_FALLBACK: StoreProductRow = {
 
 const STICKER_QR_FALLBACK: StoreProductRow = {
   id: "00000000-0000-4000-a000-000000000042",
-  name: "Sticker QR",
+  name: "Pack 4 stickers QR",
   slug: "sticker-qr",
   product_type: "sticker",
-  description: "Sticker vinílico resistente para cascos. QR de alta legibilidad.",
+  description: "Cuatro stickers con el mismo QR: casco, bici, valija y repuesto.",
   price_cents: null,
   price_label: "Consultar",
   discount_percent: 0,

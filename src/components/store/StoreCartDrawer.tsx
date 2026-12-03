@@ -9,6 +9,7 @@ import {
   formatCentsAsPesos,
   resolveStoreProductPricing,
 } from "@/lib/store/store-pricing";
+import { FREE_SHIPPING_LABEL, FREE_SHIPPING_MIN_CENTS, qualifiesForFreeShipping } from "@/lib/store/shipping";
 import { Button } from "@/components/ui/Button";
 
 export type StoreCartItem = {
@@ -21,6 +22,7 @@ type StoreCartDrawerProps = {
   items: StoreCartItem[];
   whatsappUrl: string | null;
   totalLabel: string | null;
+  totalCents: number | null;
   onClose: () => void;
   onOpen: () => void;
   onSetQty: (productId: string, qty: number) => void;
@@ -34,11 +36,33 @@ function lineTotalLabel(item: StoreCartItem): string {
   return formatCentsAsPesos(pricing.saleCents * item.quantity);
 }
 
+function ShippingProgress({ totalCents }: { totalCents: number | null }) {
+  if (totalCents == null) {
+    return <p className="mb-3 rounded-2xl bg-celeste px-4 py-3 text-sm text-petroleo">{FREE_SHIPPING_LABEL}.</p>;
+  }
+  const free = qualifiesForFreeShipping(totalCents);
+  return (
+    <div role="status" className={`mb-3 rounded-2xl px-4 py-3 text-sm text-petroleo ${free ? "bg-menta" : "bg-celeste"}`}>
+      <p className="font-medium">
+        {free
+          ? "¡Tenés envío gratis en CABA!"
+          : `Te faltan ${formatCentsAsPesos(FREE_SHIPPING_MIN_CENTS - totalCents)} para el envío gratis en CABA.`}
+      </p>
+      {!free && (
+        <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white" aria-hidden>
+          <div className="h-full rounded-full bg-violeta" style={{ width: `${(totalCents / FREE_SHIPPING_MIN_CENTS) * 100}%` }} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function StoreCartDrawer({
   open,
   items,
   whatsappUrl,
   totalLabel,
+  totalCents,
   onClose,
   onOpen,
   onSetQty,
@@ -175,6 +199,7 @@ export function StoreCartDrawer({
                   {totalLabel ?? "A confirmar"}
                 </p>
               </div>
+              <ShippingProgress totalCents={totalCents} />
               {whatsappUrl && (
                 <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
                   <Button

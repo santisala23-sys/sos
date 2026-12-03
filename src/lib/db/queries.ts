@@ -1664,9 +1664,9 @@ export async function listAdminProfiles(
       : sql``;
   const sourceFilter =
     filters.source === "product"
-      ? sql`AND qa.id IS NOT NULL`
+      ? sql`AND qa.activation_code IS NOT NULL`
       : filters.source === "digital"
-        ? sql`AND qa.id IS NULL`
+        ? sql`AND qa.activation_code IS NULL`
         : sql``;
   const searchFilter = q
     ? sql`AND (
@@ -1674,8 +1674,8 @@ export async function listAdminProfiles(
         OR LOWER(qp.slug) LIKE ${`%${q}%`}
         OR LOWER(u.email) LIKE ${`%${q}%`}
         OR LOWER(COALESCE(u.full_name, '')) LIKE ${`%${q}%`}
-        OR LOWER(COALESCE(b.product_label, '')) LIKE ${`%${q}%`}
-        OR LOWER(COALESCE(b.partner_name, '')) LIKE ${`%${q}%`}
+        OR LOWER(COALESCE(qa.product_label, '')) LIKE ${`%${q}%`}
+        OR LOWER(COALESCE(qa.partner_name, '')) LIKE ${`%${q}%`}
         OR LOWER(COALESCE(qa.activation_code, '')) LIKE ${`%${q}%`}
       )`
     : sql``;
@@ -1693,13 +1693,21 @@ export async function listAdminProfiles(
       COUNT(sl.id)::int AS scan_count,
       qa.activation_code,
       qa.status AS activation_status,
-      b.partner_name,
-      b.product_label AS tag
+      qa.partner_name,
+      qa.product_label AS tag
     FROM qr_profiles qp
     JOIN users u ON u.id = qp.tutor_id
     LEFT JOIN scan_logs sl ON sl.profile_id = qp.id
-    LEFT JOIN qr_activations qa ON qa.profile_id = qp.id
-    LEFT JOIN qr_product_batches b ON b.id = qa.batch_id
+    LEFT JOIN LATERAL (
+      SELECT
+        string_agg(x.activation_code, ', ' ORDER BY x.claimed_at) AS activation_code,
+        (array_agg(x.status ORDER BY x.claimed_at DESC))[1] AS status,
+        string_agg(DISTINCT b.partner_name, ', ') AS partner_name,
+        string_agg(DISTINCT b.product_label, ' + ') AS product_label
+      FROM qr_activations x
+      LEFT JOIN qr_product_batches b ON b.id = x.batch_id
+      WHERE x.profile_id = qp.id
+    ) qa ON TRUE
     WHERE 1=1
     ${activeFilter}
     ${typeFilter}
@@ -1707,7 +1715,7 @@ export async function listAdminProfiles(
     ${searchFilter}
     GROUP BY
       qp.id, u.email, u.full_name,
-      qa.activation_code, qa.status, b.partner_name, b.product_label
+      qa.activation_code, qa.status, qa.partner_name, qa.product_label
     ORDER BY qp.created_at DESC
     LIMIT ${limit} OFFSET ${offset}
   `;
@@ -1961,17 +1969,25 @@ export async function findAdminProfileById(
       COUNT(sl.id)::int AS scan_count,
       qa.activation_code,
       qa.status AS activation_status,
-      b.partner_name,
-      b.product_label AS tag
+      qa.partner_name,
+      qa.product_label AS tag
     FROM qr_profiles qp
     JOIN users u ON u.id = qp.tutor_id
     LEFT JOIN scan_logs sl ON sl.profile_id = qp.id
-    LEFT JOIN qr_activations qa ON qa.profile_id = qp.id
-    LEFT JOIN qr_product_batches b ON b.id = qa.batch_id
+    LEFT JOIN LATERAL (
+      SELECT
+        string_agg(x.activation_code, ', ' ORDER BY x.claimed_at) AS activation_code,
+        (array_agg(x.status ORDER BY x.claimed_at DESC))[1] AS status,
+        string_agg(DISTINCT b.partner_name, ', ') AS partner_name,
+        string_agg(DISTINCT b.product_label, ' + ') AS product_label
+      FROM qr_activations x
+      LEFT JOIN qr_product_batches b ON b.id = x.batch_id
+      WHERE x.profile_id = qp.id
+    ) qa ON TRUE
     WHERE qp.id = ${profileId}
     GROUP BY
       qp.id, u.email, u.full_name,
-      qa.activation_code, qa.status, b.partner_name, b.product_label
+      qa.activation_code, qa.status, qa.partner_name, qa.product_label
     LIMIT 1
   `;
   return (rows[0] as AdminProfileRow | undefined) ?? null;

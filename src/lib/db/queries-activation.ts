@@ -63,7 +63,6 @@ export class ActivationError extends Error {
       | "NOT_FOUND"
       | "DISABLED"
       | "ALREADY_CLAIMED"
-      | "ALREADY_LINKED"
       | "TYPE_MISMATCH"
       | "RACE"
       | "INTERNAL",
@@ -78,6 +77,7 @@ export type UnlinkedProfileOption = {
   slug: string;
   beneficiary_name: string;
   profile_type: ProfileType;
+  product_count: number;
 };
 
 export async function findActivationByCode(
@@ -233,23 +233,23 @@ export async function claimActivationForUser(
   return { profile, activation: refreshed };
 }
 
-export async function listUnlinkedProfilesForUser(
+/** Perfiles del tutor a los que se puede vincular un producto nuevo; primero los que no tienen ninguno. */
+export async function listLinkableProfilesForUser(
   userId: string,
   profileType: ProfileType,
 ): Promise<UnlinkedProfileOption[]> {
   const sql = getSql();
   const rows = await sql`
     SELECT
-      qp.id, qp.slug, qp.beneficiary_name, qp.profile_type
+      qp.id, qp.slug, qp.beneficiary_name, qp.profile_type,
+      (
+        SELECT COUNT(*)::int FROM qr_activations qa
+        WHERE qa.profile_id = qp.id AND qa.status = 'claimed'
+      ) AS product_count
     FROM qr_profiles qp
     WHERE qp.tutor_id = ${userId}
       AND qp.profile_type = ${profileType}
-      AND NOT EXISTS (
-        SELECT 1
-        FROM qr_activations qa
-        WHERE qa.profile_id = qp.id AND qa.status = 'claimed'
-      )
-    ORDER BY qp.created_at DESC
+    ORDER BY product_count ASC, qp.created_at DESC
   `;
   return (rows as UnlinkedProfileOption[]).map((row) => ({
     ...row,
@@ -299,19 +299,6 @@ export async function linkActivationToExistingProfile(
   }
 
   const sql = getSql();
-  const alreadyLinked = await sql`
-    SELECT id
-    FROM qr_activations
-    WHERE profile_id = ${profile.id} AND status = 'claimed'
-    LIMIT 1
-  `;
-  if (alreadyLinked[0]) {
-    throw new ActivationError(
-      "Ese perfil ya tiene un producto vinculado",
-      "ALREADY_LINKED",
-    );
-  }
-
   const updated = await sql`
     UPDATE qr_activations
     SET
@@ -341,7 +328,7 @@ export async function linkActivationToExistingProfile(
 
 function activationErrorStatus(code: ActivationError["code"]): number {
   if (code === "NOT_FOUND") return 404;
-  if (code === "ALREADY_CLAIMED" || code === "RACE" || code === "ALREADY_LINKED") {
+  if (code === "ALREADY_CLAIMED" || code === "RACE") {
     return 409;
   }
   if (code === "TYPE_MISMATCH") return 400;

@@ -63,7 +63,7 @@ export const STORE_PRODUCT_GALLERY_BY_SLUG: Record<string, readonly string[]> = 
 };
 
 export const STORE_PRODUCT_IMAGES_BY_TYPE: Record<
-  Exclude<StoreProductType, "otro">,
+  Exclude<StoreProductType, "otro" | "combo">,
   string
 > = {
   collar: "/images/products/collar-qr.png",
@@ -94,7 +94,7 @@ export function getStoreProductImage(product: {
   }
 
   const type = product.product_type as StoreProductType;
-  if (type !== "otro" && STORE_PRODUCT_IMAGES_BY_TYPE[type]) {
+  if (type !== "otro" && type !== "combo" && STORE_PRODUCT_IMAGES_BY_TYPE[type]) {
     return STORE_PRODUCT_IMAGES_BY_TYPE[type];
   }
 

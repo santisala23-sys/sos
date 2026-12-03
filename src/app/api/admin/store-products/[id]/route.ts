@@ -7,7 +7,7 @@ import {
 } from "@/lib/db/queries-store";
 import { isStoreProductType } from "@/lib/store/product-types";
 import { resolveStoreProductMedia } from "@/lib/store/gallery-urls";
-import { parseStoreProductPricePayload } from "@/lib/store/store-pricing";
+import { parseComparePricePayload, parseStoreProductPricePayload } from "@/lib/store/store-pricing";
 
 export const PATCH = withApi(
   { requireAdmin: true, rateLimit: "admin" },
@@ -24,6 +24,7 @@ export const PATCH = withApi(
       description?: string;
       price_cents?: number | null;
       price_pesos?: string;
+      compare_price_pesos?: string;
       price_label?: string;
       discount_percent?: number | null;
       image_url?: string | null;
@@ -64,7 +65,15 @@ export const PATCH = withApi(
       }
     }
 
+    let comparePriceCents: number | null | undefined;
+    try {
+      comparePriceCents = parseComparePricePayload(body.compare_price_pesos);
+    } catch {
+      return NextResponse.json({ error: "Precio inválido" }, { status: 400 });
+    }
+
     const product = await updateStoreProduct(id, {
+      ...(comparePriceCents !== undefined ? { compare_price_cents: comparePriceCents } : {}),
       ...(body.name !== undefined ? { name: body.name } : {}),
       ...(body.product_type && isStoreProductType(body.product_type)
         ? { product_type: body.product_type }

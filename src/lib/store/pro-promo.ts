@@ -6,6 +6,10 @@ export function getStoreProPromoLabel(product: {
   const name = product.name.toLowerCase();
   const slug = product.slug;
 
+  if (slug.startsWith("combo") || name.startsWith("combo")) {
+    return "Incluye 1 año de Plan Pro";
+  }
+
   if (slug.startsWith("collar") || name.includes("collar")) {
     return "1 año Pro (libreta sanitaria + hasta 4 tutores)";
   }

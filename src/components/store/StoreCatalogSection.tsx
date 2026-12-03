@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth/session";
 import { getActivateCodeHref } from "@/lib/marketing/activate-link";
 import { listActiveStoreProducts } from "@/lib/db/queries-store";
 import { withStoreCatalogFallback } from "@/lib/store/catalog-fallback";
+import { FREE_SHIPPING_LABEL } from "@/lib/store/shipping";
 
 export async function StoreCatalogSection() {
   const session = await getSession();
@@ -42,7 +43,11 @@ export async function StoreCatalogSection() {
           </Link>
         </div>
 
-        <ProPlanPricingNote className="mt-8" compact />
+        <p className="mt-8 rounded-full bg-emerald-100 px-6 py-3 text-center text-sm font-semibold text-emerald-900">
+          {FREE_SHIPPING_LABEL}
+        </p>
+
+        <ProPlanPricingNote className="mt-4" compact />
 
         <div className="mt-8 w-full sm:mt-10">
           <StoreCheckout products={products} />

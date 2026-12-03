@@ -168,4 +168,25 @@ export default async function activation(ctx) {
     ctx.expect(plan, "no hay plan en /api/auth/me");
     return { note: JSON.stringify(plan).slice(0, 200) };
   }, { severity: "low" });
+
+  await ctx.check("Un segundo producto se vincula a un perfil que ya tiene uno y los dos QR abren ese perfil", async () => {
+    const [first, second] = await activationCodes(ctx, "person", 2);
+    const created = await t.client.rotateIp().post(`/api/activar/${first.code}`, { ...PERSON_DATA, beneficiary_name: "Combo QA" });
+    ctx.expectStatus(created, [200, 201], "activar el primero");
+    const profile = created.json.profile;
+    const page = await t.client.get(`/activar/${second.code}`);
+    ctx.expect(page.text.includes("Combo QA"), "el perfil con producto no se ofrece para vincular");
+    const o = await otherTutor(ctx);
+    ctx.expectStatus(await o.client.rotateIp().post(`/api/activar/${second.code}`, { link_profile_id: profile.id }), 404, "perfil ajeno");
+    ctx.expectStatus(await t.client.rotateIp().post(`/api/activar/${second.code}`, { link_profile_id: profile.id }), [200, 201], "vincular el segundo");
+    for (const code of [first.code, second.code]) {
+      const scan = await ctx.client().get(`/activar/${code}`);
+      ctx.expect(scan.location?.endsWith(`/p/${profile.slug}`), `${code} → ${scan.status} ${scan.location}`);
+    }
+    const a = await admin(ctx);
+    const list = await a.client.get(`/api/admin/profiles?q=${encodeURIComponent("Combo QA")}`);
+    const rows = list.json.profiles.filter((p) => p.id === profile.id);
+    ctx.expect(rows.length === 1, `el admin muestra ${rows.length} filas para el perfil`);
+    ctx.expect(rows[0].activation_code.includes(first.code) && rows[0].activation_code.includes(second.code), rows[0].activation_code);
+  }, { severity: "critical" });
 }

@@ -6,6 +6,7 @@ export type StoreProductType =
   | "iman"
   | "credencial"
   | "sticker"
+  | "combo"
   | "otro";
 
 export type StoreOrderStatus =
@@ -25,6 +26,7 @@ export const STORE_PRODUCT_TYPES: {
   { value: "iman", label: "Imán", icon: "🧲" },
   { value: "credencial", label: "Credencial plastificada", icon: "🪪" },
   { value: "sticker", label: "Sticker / etiqueta", icon: "📎" },
+  { value: "combo", label: "Combo", icon: "🎁" },
   { value: "otro", label: "Otro", icon: "📦" },
 ];
 

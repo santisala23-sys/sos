@@ -1,3 +1,4 @@
+import { activeCombos, isCombo } from "@/lib/store/combos";
 import type { StoreProductRow } from "@/lib/db/queries-store";
 
 const ts = new Date(0).toISOString();
@@ -49,8 +50,13 @@ export const STORE_CATALOG_FALLBACK: StoreProductRow[] = [
 const FEATURED_SLUGS = ["collar-qr-hueso", "collar-qr-patita"] as const;
 
 export function withStoreCatalogFallback(
-  products: StoreProductRow[],
+  allProducts: StoreProductRow[],
 ): StoreProductRow[] {
+  const combos = activeCombos(allProducts);
+  return [...combos, ...singleProducts(allProducts.filter((p) => !isCombo(p)))];
+}
+
+function singleProducts(products: StoreProductRow[]): StoreProductRow[] {
   const featured = FEATURED_SLUGS.map((slug) =>
     products.find((p) => p.slug === slug && p.is_active),
   ).filter((p): p is StoreProductRow => Boolean(p));

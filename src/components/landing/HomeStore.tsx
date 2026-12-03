@@ -4,6 +4,7 @@ import { StoreCheckout } from "@/components/store/StoreCheckout";
 import { listActiveStoreProducts } from "@/lib/db/queries-store";
 import { getActivateCodeHref } from "@/lib/marketing/activate-link";
 import { withStoreCatalogFallback } from "@/lib/store/catalog-fallback";
+import { FREE_SHIPPING_LABEL } from "@/lib/store/shipping";
 import { cn } from "@/lib/utils/cn";
 
 export async function HomeStore() {
@@ -26,6 +27,8 @@ export async function HomeStore() {
             Agregás al carrito y cerrás el pedido por WhatsApp. Todos incluyen el primer año del Plan Pro.
           </p>
         </div>
+
+        <p className="mb-8 rounded-full bg-menta px-6 py-3.5 text-center text-[17px] font-medium">{FREE_SHIPPING_LABEL}</p>
 
         <StoreCheckout products={products} layout="home" />
 

@@ -96,4 +96,21 @@ export default async function store(ctx) {
     if (!notice) return { warn: "un pedido nuevo no genera ningún mail (ni al equipo ni al cliente); solo queda en el panel de admin" };
     return { note: `«${notice.subject}» → ${notice.to.join(", ")}` };
   }, { severity: "low" });
+
+  await ctx.check("Combos: están los cuatro con su precio y la home muestra el envío gratis", async () => {
+    const res = await anon.get("/api/store/orders");
+    const combos = res.json.products.filter((p) => p.product_type === "combo");
+    const resumen = combos.map((c) => `${c.slug}:${c.price_cents}/${c.compare_price_cents}`).join(" ");
+    ctx.expect(
+      resumen === "combo-mascota-doble:2600000/3000000 combo-vos-y-tu-mascota:2700000/3000000 combo-familia:3000000/3500000 combo-moto-en-pareja:2600000/3000000",
+      resumen,
+    );
+    const home = await anon.get("/");
+    ctx.expect(combos.every((c) => home.text.includes(c.name)), "falta un combo en la home");
+    ctx.expect(home.text.includes("Envío gratis en CABA"), "no se anuncia el envío gratis");
+    const sticker = res.json.products.find((p) => p.slug === "sticker-qr");
+    ctx.expect(sticker?.name === "Pack 4 stickers QR", `el sticker no figura como pack de 4: ${sticker?.name}`);
+    const order = await ctx.client().post("/api/store/orders", { ...CUSTOMER, items: [{ product_id: combos[0].id, quantity: 1 }] });
+    ctx.expectStatus(order, 201, "pedir un combo");
+  }, { severity: "high" });
 }

@@ -127,3 +127,13 @@ export function formatStorePriceForOrder(input: {
   }
   return pricing.displayLabel;
 }
+
+/** Precio de referencia de un combo: vacío lo borra, un texto que no es precio se rechaza. */
+export function parseComparePricePayload(input: unknown): number | null | undefined {
+  if (input === undefined) return undefined;
+  if (typeof input !== "string") throw new Error("Precio inválido");
+  if (!input.trim()) return null;
+  const cents = pesosInputToCents(input);
+  if (cents == null) throw new Error("Precio inválido");
+  return cents;
+}

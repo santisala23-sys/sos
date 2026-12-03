@@ -263,7 +263,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         title: "Activar un producto y vincular el QR",
         paragraphs: [
           "Escaneá el QR del producto con la cámara de tu celular (Cámara en iPhone, cámara o Google Lens en Android).",
-          "Si ya tenés un perfil del mismo tipo sin producto, vas a poder vincularlo. Si no, completá el formulario con foto, contactos e instrucciones.",
+          "Si ya tenés un perfil del mismo tipo, podés vincularle este producto aunque tenga otros: todos los QR abren el mismo perfil. Si no, completá el formulario con foto, contactos e instrucciones.",
           "En Personas sumá datos de salud en texto; en Mascotas el historial clínico se carga después en la libreta sanitaria.",
           "Al guardar, el QR físico queda activo. Entrando a Editar perfil de emergencia podés ver el código y descargar una copia digital si la necesitás.",
         ],

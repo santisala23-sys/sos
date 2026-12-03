@@ -76,6 +76,7 @@ export function buildPartnerInquiryMessage(params: {
 export function buildStoreCartWhatsAppMessage(params: {
   items: { product_name: string; quantity: number; unit_price_label: string }[];
   totalLabel?: string | null;
+  freeShipping?: boolean;
 }): string {
   const itemLines = params.items.map(
     (i) => `• ${i.quantity}x ${i.product_name} (${i.unit_price_label})`,
@@ -85,6 +86,7 @@ export function buildStoreCartWhatsAppMessage(params: {
     "",
     ...itemLines,
     ...(params.totalLabel ? ["", `Total: ${params.totalLabel}`] : []),
+    ...(params.freeShipping ? ["Si el envío es en CABA, me corresponde gratis."] : []),
     "",
     "¿Me pasás info de pago y envío? Gracias.",
   ];

@@ -23,6 +23,7 @@ const emptyProductForm = {
   product_type: "colgante",
   description: "",
   price_pesos: "",
+  compare_price_pesos: "",
   discount_percent: "",
   price_label: "Consultar",
   gallery_urls_text: "",
@@ -89,6 +90,7 @@ export function AdminStorePanel() {
       product_type: product.product_type,
       description: product.description,
       price_pesos: centsToPesosInput(product.price_cents),
+      compare_price_pesos: centsToPesosInput(product.compare_price_cents),
       discount_percent:
         (product.discount_percent ?? 0) > 0
           ? String(product.discount_percent)
@@ -110,6 +112,7 @@ export function AdminStorePanel() {
       product_type: form.product_type,
       description: form.description,
       price_pesos: form.price_pesos,
+      compare_price_pesos: form.product_type === "combo" ? form.compare_price_pesos : "",
       discount_percent: form.discount_percent
         ? Number(form.discount_percent)
         : 0,
@@ -234,6 +237,22 @@ export function AdminStorePanel() {
                   Podés usar punto de miles: 24.000 o 24000.
                 </span>
               </label>
+              {form.product_type === "combo" && (
+                <label className={adminUi.label}>
+                  Precio suelto (tachado)
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    value={form.compare_price_pesos}
+                    onChange={(e) => setForm({ ...form, compare_price_pesos: e.target.value })}
+                    placeholder="Ej. 30.000"
+                    className={`mt-1.5 w-full ${adminUi.inputPlain}`}
+                  />
+                  <span className="mt-1 block text-xs font-normal text-neutral-500">
+                    Lo que saldría comprando cada cosa por separado.
+                  </span>
+                </label>
+              )}
               <label className={adminUi.label}>
                 Descuento (%)
                 <input

@@ -16,6 +16,8 @@ import {
 } from "@/lib/store/product-types";
 import { getStoreProductImages } from "@/lib/store/product-images";
 import { StoreProductPrice } from "@/components/store/StoreProductPrice";
+import { isCombo } from "@/lib/store/combos";
+import { qualifiesForFreeShipping } from "@/lib/store/shipping";
 import { getStoreProPromoLabel } from "@/lib/store/pro-promo";
 import {
   formatCentsAsPesos,
@@ -101,9 +103,7 @@ function ProductCard({
           {product.name}
         </h2>
         <p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-neutral-600">
-          {product.slug === "sticker-qr" || product.product_type === "sticker"
-            ? "Sticker vinílico resistente para cascos. QR de alta legibilidad."
-            : product.description}
+          {product.description}
         </p>
 
         <div className="mt-4 border-t border-violet-100/80 pt-4">
@@ -164,6 +164,112 @@ function ProductCard({
   );
 }
 
+/** Botón de agregar y cantidad, con los colores de marca. */
+function HomeCartControls({ qty, onAdd, onSetQty, onOpenCart }: Omit<ProductCardProps, "product">) {
+  if (qty === 0) {
+    return (
+      <button
+        type="button"
+        onClick={onAdd}
+        className="min-h-11 w-full rounded-full bg-violeta px-3 text-[15px] font-medium text-crema transition-transform hover:-translate-y-0.5"
+      >
+        Agregar
+      </button>
+    );
+  }
+  return (
+    <div className="space-y-1">
+      <div className="flex min-h-11 items-center justify-between rounded-full border-2 border-violeta text-violeta">
+        <button type="button" onClick={() => onSetQty(qty - 1)} className="px-4 py-2" aria-label="Quitar uno">
+          <Minus className="h-4 w-4" />
+        </button>
+        <span className="font-medium tabular-nums">{qty}</span>
+        <button type="button" onClick={() => onSetQty(qty + 1)} className="px-4 py-2" aria-label="Agregar uno">
+          <Plus className="h-4 w-4" />
+        </button>
+      </div>
+      <button type="button" onClick={onOpenCart} className="min-h-9 w-full text-sm font-medium text-violeta underline underline-offset-2">
+        Ver carrito
+      </button>
+    </div>
+  );
+}
+
+/** Tarjeta de combo: fotos de lo que trae, precio suelto tachado y envío gratis. */
+function ComboCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductCardProps) {
+  const images = getStoreProductImages(product).slice(0, 3);
+  const pricing = resolveStoreProductPricing(product);
+  const price = pricing.saleCents;
+  const compare = product.compare_price_cents ?? null;
+  const savings = price != null && compare != null && compare > price ? compare - price : 0;
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[22px] border border-petroleo/10 bg-white text-petroleo">
+      <div className="relative flex aspect-[4/3] gap-0.5 bg-celeste/40">
+        {images.map((src) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={src} src={src} alt="" loading="lazy" className="h-full min-w-0 flex-1 object-cover" />
+        ))}
+        {savings > 0 && (
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-amarillo px-2.5 py-1 text-xs font-medium">
+            Ahorrás {formatCentsAsPesos(savings)}
+          </span>
+        )}
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="text-[19px] font-medium leading-tight">{product.name}</h3>
+        <p className="text-sm font-light leading-snug">{product.description}</p>
+        <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
+          <strong className="font-titulo text-[30px] font-bold leading-none">{pricing.displayLabel}</strong>
+          {savings > 0 && <s className="text-sm text-petroleo/50">{formatCentsAsPesos(compare!)}</s>}
+        </p>
+        <p className="flex flex-wrap gap-1.5 text-xs">
+          {qualifiesForFreeShipping(price) && <span className="rounded-full bg-menta px-2.5 py-1 font-medium">Envío gratis CABA</span>}
+          <span className="rounded-full bg-celeste px-2.5 py-1">{getStoreProPromoLabel(product)}</span>
+        </p>
+        <div className="pt-1.5">
+          <HomeCartControls qty={qty} onAdd={onAdd} onSetQty={onSetQty} onOpenCart={onOpenCart} />
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function ComboList({
+  combos,
+  cart,
+  onAdd,
+  onSetQty,
+  onOpenCart,
+}: {
+  combos: StoreProductRow[];
+  cart: CartLine;
+  onAdd: (id: string) => void;
+  onSetQty: (id: string, qty: number) => void;
+  onOpenCart: () => void;
+}) {
+  if (combos.length === 0) return null;
+  return (
+    <div className="mb-12 font-texto text-petroleo">
+      <h3 className="mb-5 text-2xl font-medium">Combos</h3>
+      <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-[18px] lg:overflow-visible lg:px-0">
+        {combos.map((combo) => (
+          <li key={combo.id} className="w-[82%] max-w-[20rem] shrink-0 snap-start lg:w-auto lg:max-w-none">
+            <ComboCard
+              product={combo}
+              qty={cart[combo.id] ?? 0}
+              onAdd={() => onAdd(combo.id)}
+              onSetQty={(qty) => onSetQty(combo.id, qty)}
+              onOpenCart={onOpenCart}
+            />
+          </li>
+        ))}
+      </ul>
+      <h3 className="mt-10 text-2xl font-medium">Productos sueltos</h3>
+    </div>
+  );
+}
+
 /** Tarjeta compacta de la home, con los colores de marca. */
 function HomeProductCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductCardProps) {
   const image = getStoreProductImages(product)[0];
@@ -206,32 +312,12 @@ function HomeProductCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductC
             <s className="text-sm text-petroleo/50">{formatCentsAsPesos(pricing.originalCents!)}</s>
           )}
         </p>
+        {product.product_type === "sticker" && (
+          <p className="text-[13px] font-light leading-snug">4 stickers con el mismo QR: casco y repuestos.</p>
+        )}
         {promo && <p className="text-[13px] font-light leading-snug">{promo}</p>}
         <div className="mt-auto pt-1.5">
-          {qty === 0 ? (
-            <button
-              type="button"
-              onClick={onAdd}
-              className="min-h-11 w-full rounded-full bg-violeta px-3 text-[15px] font-medium text-crema transition-transform hover:-translate-y-0.5"
-            >
-              Agregar
-            </button>
-          ) : (
-            <div className="space-y-1">
-              <div className="flex min-h-11 items-center justify-between rounded-full border-2 border-violeta text-violeta">
-                <button type="button" onClick={() => onSetQty(qty - 1)} className="px-4 py-2" aria-label="Quitar uno">
-                  <Minus className="h-4 w-4" />
-                </button>
-                <span className="font-medium tabular-nums">{qty}</span>
-                <button type="button" onClick={() => onSetQty(qty + 1)} className="px-4 py-2" aria-label="Agregar uno">
-                  <Plus className="h-4 w-4" />
-                </button>
-              </div>
-              <button type="button" onClick={onOpenCart} className="min-h-9 w-full text-sm font-medium text-violeta underline underline-offset-2">
-                Ver carrito
-              </button>
-            </div>
-          )}
+          <HomeCartControls qty={qty} onAdd={onAdd} onSetQty={onSetQty} onOpenCart={onOpenCart} />
         </div>
       </div>
     </article>
@@ -239,10 +325,12 @@ function HomeProductCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductC
 }
 
 export function StoreCheckout({
-  products,
+  products: allProducts,
   layout = "carousel",
   showActivateLink = true,
 }: StoreCheckoutProps) {
+  const combos = useMemo(() => allProducts.filter(isCombo), [allProducts]);
+  const products = useMemo(() => allProducts.filter((p) => !isCombo(p)), [allProducts]);
   const [cart, setCart] = useState<CartLine>({});
   const [cartOpen, setCartOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(products.length);
@@ -262,7 +350,7 @@ export function StoreCheckout({
     [products],
   );
 
-  const cartItems = products
+  const cartItems = allProducts
     .filter((p) => (cart[p.id] ?? 0) > 0)
     .map((p) => ({ product: p, quantity: cart[p.id] ?? 0 }));
 
@@ -299,6 +387,7 @@ export function StoreCheckout({
               }),
             })),
             totalLabel: cartTotalLabel,
+            freeShipping: qualifiesForFreeShipping(cartTotalCents),
           }),
         )
       : null;
@@ -435,6 +524,7 @@ export function StoreCheckout({
   if (layout === "home") {
     return (
       <>
+        <ComboList combos={combos} cart={cart} onAdd={addToCart} onSetQty={setQty} onOpenCart={() => setCartOpen(true)} />
         <ul
           className={cn(
             "-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:gap-[18px] lg:overflow-visible lg:px-0",
@@ -458,6 +548,7 @@ export function StoreCheckout({
           items={cartItems}
           whatsappUrl={whatsappUrl}
           totalLabel={cartTotalLabel}
+          totalCents={cartTotalCents}
           onClose={() => setCartOpen(false)}
           onOpen={() => setCartOpen(true)}
           onSetQty={setQty}
@@ -469,6 +560,7 @@ export function StoreCheckout({
   if (layout === "grid") {
     return (
       <div className="w-full">
+        <ComboList combos={combos} cart={cart} onAdd={addToCart} onSetQty={setQty} onOpenCart={() => setCartOpen(true)} />
         <div
           className={
             products.length >= 3
@@ -492,6 +584,7 @@ export function StoreCheckout({
           items={cartItems}
           whatsappUrl={whatsappUrl}
           totalLabel={cartTotalLabel}
+          totalCents={cartTotalCents}
           onClose={() => setCartOpen(false)}
           onOpen={() => setCartOpen(true)}
           onSetQty={setQty}
@@ -502,6 +595,7 @@ export function StoreCheckout({
 
   return (
     <div className="w-full">
+      <ComboList combos={combos} cart={cart} onAdd={addToCart} onSetQty={setQty} onOpenCart={() => setCartOpen(true)} />
       <div
         className="relative min-w-0 -mx-1 sm:-mx-2"
         onMouseEnter={() => setPaused(true)}
@@ -589,6 +683,7 @@ export function StoreCheckout({
         items={cartItems}
         whatsappUrl={whatsappUrl}
         totalLabel={cartTotalLabel}
+        totalCents={cartTotalCents}
         onClose={() => setCartOpen(false)}
         onOpen={() => setCartOpen(true)}
         onSetQty={setQty}

@@ -182,8 +182,8 @@ export function ActivationClaimView({
             ¿Ya lo tenés cargado?
           </h2>
           <p className="mt-1 text-sm text-neutral-600">
-            Este QR del producto se puede atar a un perfil que ya existe. Así no
-            se crea otro código.
+            Podés vincular este QR a un perfil que ya existe, aunque tenga otros
+            productos. Todos abren el mismo perfil.
           </p>
           <ul className="mt-5 space-y-3">
             {linkableProfiles.map((profile) => (
@@ -199,7 +199,9 @@ export function ActivationClaimView({
                       {profile.beneficiary_name}
                     </span>
                     <span className="mt-0.5 block text-sm text-neutral-500">
-                      Vincular este producto
+                      {profile.product_count > 0
+                        ? `Ya tiene ${profile.product_count === 1 ? "un producto" : `${profile.product_count} productos`}: este QR abre el mismo perfil`
+                        : "Vincular este producto"}
                     </span>
                   </span>
                   <span className="shrink-0 text-sm font-semibold text-violet-700">

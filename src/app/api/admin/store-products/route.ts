@@ -8,7 +8,7 @@ import {
 } from "@/lib/db/queries-store";
 import { isStoreProductType } from "@/lib/store/product-types";
 import { resolveStoreProductMedia } from "@/lib/store/gallery-urls";
-import { parseStoreProductPricePayload } from "@/lib/store/store-pricing";
+import { parseComparePricePayload, parseStoreProductPricePayload } from "@/lib/store/store-pricing";
 
 export const GET = withApi(
   { requireAdmin: true, rateLimit: "admin" },
@@ -27,6 +27,7 @@ export const POST = withApi(
       description?: string;
       price_cents?: number | null;
       price_pesos?: string;
+      compare_price_pesos?: string;
       price_label?: string;
       discount_percent?: number | null;
       image_url?: string | null;
@@ -57,8 +58,10 @@ export const POST = withApi(
     });
 
     let priceFields: ReturnType<typeof parseStoreProductPricePayload>;
+    let comparePriceCents: number | null | undefined;
     try {
       priceFields = parseStoreProductPricePayload(body);
+      comparePriceCents = parseComparePricePayload(body.compare_price_pesos);
     } catch {
       return NextResponse.json({ error: "Precio inválido" }, { status: 400 });
     }
@@ -71,6 +74,7 @@ export const POST = withApi(
         price_cents: priceFields.price_cents ?? null,
         price_label: priceFields.price_label,
         discount_percent: priceFields.discount_percent ?? 0,
+        compare_price_cents: comparePriceCents ?? null,
         image_url: media.image_url,
         gallery_urls: media.gallery_urls,
         sort_order: body.sort_order,
