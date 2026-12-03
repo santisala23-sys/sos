@@ -12,7 +12,8 @@ import {
   LegalAcceptanceModal,
   LegalCheckbox,
 } from "@/components/auth/LegalAcceptanceModal";
-import { Button } from "@/components/ui/Button";
+import { botonPrimario } from "@/components/landing/ui";
+import { cn } from "@/lib/utils/cn";
 
 type AuthFormProps = {
   mode: "login" | "register";
@@ -37,7 +38,8 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
   const registrationReady = acceptedTerms && declaredEligible;
 
   const inputClass =
-    "w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-base transition-colors focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200";
+    "w-full rounded-2xl border border-petroleo/20 bg-white px-4 py-3 text-base text-petroleo transition-colors placeholder:text-petroleo/40 focus:border-violeta focus:outline-none focus:ring-2 focus:ring-violeta/25";
+  const submitClass = cn(botonPrimario, "w-full disabled:pointer-events-none disabled:opacity-50");
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -136,17 +138,17 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
 
         {googleEnabled && (
           <div className="flex items-center gap-3">
-            <div className="h-px flex-1 bg-neutral-200" />
-            <span className="text-xs font-medium uppercase tracking-wide text-neutral-400">
+            <div className="h-px flex-1 bg-petroleo/15" />
+            <span className="text-xs font-medium uppercase tracking-wide text-petroleo/50">
               o con email
             </span>
-            <div className="h-px flex-1 bg-neutral-200" />
+            <div className="h-px flex-1 bg-petroleo/15" />
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-neutral-700">Email</span>
+            <span className="text-sm font-medium">Email</span>
             <input
               type="email"
               required
@@ -159,7 +161,7 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-neutral-700">Contraseña</span>
+            <span className="text-sm font-medium">Contraseña</span>
             <input
               type="password"
               required
@@ -174,26 +176,25 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
           <div className="flex justify-center pt-1">
             <Link
               href="/recuperar-contrasena"
-              className="inline-flex items-center justify-center rounded-full border border-violet-200/90 bg-violet-50/80 px-4 py-2 text-sm font-semibold text-violet-800 transition hover:border-violet-300 hover:bg-violet-100"
+              className="inline-flex items-center justify-center px-4 py-1.5 text-sm font-medium text-violeta underline-offset-4 hover:underline"
             >
               Olvidé mi contraseña
             </Link>
           </div>
 
           {error && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
               {error}
             </p>
           )}
 
-          <Button
+          <button
             type="submit"
-            size="lg"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"
+            className={submitClass}
           >
             {loading ? "Procesando..." : "Iniciar sesión"}
-          </Button>
+          </button>
         </form>
       </div>
     );
@@ -212,16 +213,16 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
 
         {googleEnabled && (
           <div className="flex items-center gap-3">
-            <div className="h-px flex-1 bg-neutral-200" />
-            <span className="text-xs font-medium uppercase tracking-wide text-neutral-400">
+            <div className="h-px flex-1 bg-petroleo/15" />
+            <span className="text-xs font-medium uppercase tracking-wide text-petroleo/50">
               o con email
             </span>
-            <div className="h-px flex-1 bg-neutral-200" />
+            <div className="h-px flex-1 bg-petroleo/15" />
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-3">
-          <p className="rounded-lg border border-violet-100 bg-violet-50/80 px-3 py-2 text-xs text-violet-900">
+          <p className="rounded-2xl bg-celeste px-4 py-2.5 text-sm">
             Incluye <strong>1 perfil QR</strong>.{" "}
             <Link href="/contacto" className="font-semibold underline-offset-2 hover:underline">
               Más perfiles
@@ -229,7 +230,7 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
           </p>
 
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-neutral-700">Nombre completo</span>
+            <span className="text-sm font-medium">Nombre completo</span>
             <input
               type="text"
               required
@@ -242,7 +243,7 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-neutral-700">Email</span>
+            <span className="text-sm font-medium">Email</span>
             <input
               type="email"
               required
@@ -255,7 +256,7 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
           </label>
 
           <label className="flex flex-col gap-1">
-            <span className="text-sm font-medium text-neutral-700">Contraseña</span>
+            <span className="text-sm font-medium">Contraseña</span>
             <input
               type="password"
               required
@@ -269,13 +270,13 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
           </label>
 
           <fieldset
-            className={`flex flex-col gap-2 rounded-xl border bg-neutral-50/80 p-3 transition-all duration-500 ${
+            className={`flex flex-col gap-2 rounded-2xl border bg-crema p-3 transition-all duration-500 ${
               legalHighlight
-                ? "border-violet-400 shadow-md shadow-violet-500/10"
-                : "border-neutral-200"
+                ? "border-violeta shadow-md shadow-violeta/10"
+                : "border-petroleo/15"
             }`}
           >
-            <legend className="px-1 text-xs font-semibold text-neutral-800">
+            <legend className="px-1 text-xs font-semibold">
               Confirmaciones finales
             </legend>
 
@@ -295,11 +296,11 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
               highlight={legalHighlight}
             >
               Acepto los{" "}
-              <Link href="/terminos" className="font-semibold text-violet-700 underline-offset-2 hover:underline" target="_blank">
+              <Link href="/terminos" className="font-semibold text-violeta underline-offset-2 hover:underline" target="_blank">
                 Términos y Condiciones
               </Link>{" "}
               y la{" "}
-              <Link href="/privacidad" className="font-semibold text-violet-700 underline-offset-2 hover:underline" target="_blank">
+              <Link href="/privacidad" className="font-semibold text-violeta underline-offset-2 hover:underline" target="_blank">
                 Política de Privacidad
               </Link>{" "}
               de SOSme.
@@ -307,19 +308,18 @@ export function AuthForm({ mode, initialError = null, redirectTo = null }: AuthF
           </fieldset>
 
           {error && (
-            <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
+            <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800" role="alert">
               {error}
             </p>
           )}
 
-          <Button
+          <button
             type="submit"
-            size="lg"
             disabled={loading || googleLoading || !registrationReady}
-            className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"
+            className={submitClass}
           >
             {loading ? "Procesando..." : "Crear cuenta"}
-          </Button>
+          </button>
         </form>
       </div>
 

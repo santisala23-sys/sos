@@ -10,6 +10,7 @@ import type {
 } from "@/lib/db/queries-activation";
 import type { QrProfile } from "@/types/database";
 import { Button } from "@/components/ui/Button";
+import { botonContorno, botonPrimario } from "@/components/landing/ui";
 import { QrProfileForm } from "@/components/dashboard/QrProfileForm";
 import type { ProfileFormResult } from "@/components/dashboard/profile-form/PersonPetProfileForm";
 import { TutorInviteSuccess } from "@/components/invites/TutorInviteSuccess";
@@ -153,20 +154,20 @@ export function ActivationClaimView({
 
   if (!isLoggedIn) {
     return (
-      <div className="rounded-2xl border border-violet-200 bg-white p-6 shadow-sm">
+      <div className="rounded-[22px] bg-white p-5 sm:p-6">
         <div className="flex items-start gap-3">
-          <QrCode className="mt-0.5 h-8 w-8 shrink-0 text-violet-600" aria-hidden />
+          <QrCode className="mt-0.5 h-8 w-8 shrink-0 text-violeta" aria-hidden />
           <div>
-            <p className="font-semibold text-neutral-900">{copy.loginTitle}</p>
-            <p className="mt-2 text-sm text-neutral-600">{copy.loginBody}</p>
+            <p className="text-lg font-medium">{copy.loginTitle}</p>
+            <p className="mt-2 font-light leading-relaxed">{copy.loginBody}</p>
           </div>
         </div>
-        <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={loginHref}>
-            <Button>Ya tengo cuenta</Button>
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <Link href={loginHref} className={botonPrimario}>
+            Ya tengo cuenta
           </Link>
-          <Link href={registerHref}>
-            <Button variant="secondary">Crear cuenta y activar</Button>
+          <Link href={registerHref} className={botonContorno}>
+            Crear cuenta y activar
           </Link>
         </div>
       </div>

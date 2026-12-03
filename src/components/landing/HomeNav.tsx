@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useState } from "react";
+import { clash } from "@/components/landing/fonts";
 import { SosmeLogo } from "@/components/landing/SosmeLogo";
 import { botonContorno, botonPrimario, wrap } from "@/components/landing/ui";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
@@ -18,13 +19,23 @@ const LINKS = [
 
 const compacto = "!px-5 !py-3 !text-[15px]";
 
-/** `base` es "/" fuera de la home, para que las anclas vuelvan a sus secciones. */
-export function HomeNav({ base = "" }: { base?: string }) {
+type HomeNavProps = {
+  /** "/" fuera de la home, para que las anclas vuelvan a sus secciones. */
+  base?: string;
+  /** Destino de "Comprar"; las páginas sin tienda mandan a la de la home. */
+  comprarHref?: string;
+  /** Conserva a dónde volver después de iniciar sesión. */
+  loginHref?: string;
+  /** Con sesión iniciada se ofrece volver al panel en lugar de ingresar. */
+  sesion?: boolean;
+};
+
+export function HomeNav({ base = "", comprarHref = "#catalogo", loginHref = "/login", sesion = false }: HomeNavProps) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-petroleo/10 bg-crema/95 backdrop-blur">
+    <header className={cn(clash.variable, "sticky top-0 z-40 border-b border-petroleo/10 bg-crema/95 font-texto text-petroleo backdrop-blur")}>
       <div className={cn(wrap, "flex h-16 items-center justify-between gap-4 lg:h-[76px]")}>
         <Link href="/" className="flex shrink-0 text-violeta">
           <SosmeLogo className="h-9 w-auto lg:h-10" />
@@ -39,15 +50,25 @@ export function HomeNav({ base = "" }: { base?: string }) {
         </nav>
 
         <div className="flex items-center gap-2.5">
-          <Link href="/login" className="hidden px-2 text-[15px] lg:block">
-            Ingresar
-          </Link>
-          <span className="hidden lg:block">
-            <Link href="/activar" className={cn(botonContorno, compacto)}>
-              Activar mi QR
-            </Link>
-          </span>
-          <a href="#catalogo" className={cn(botonPrimario, compacto)}>
+          {sesion ? (
+            <span className="hidden lg:block">
+              <Link href="/dashboard" className={cn(botonContorno, compacto)}>
+                Ir al panel
+              </Link>
+            </span>
+          ) : (
+            <>
+              <Link href={loginHref} className="hidden px-2 text-[15px] lg:block">
+                Ingresar
+              </Link>
+              <span className="hidden lg:block">
+                <Link href="/activar" className={cn(botonContorno, compacto)}>
+                  Activar mi QR
+                </Link>
+              </span>
+            </>
+          )}
+          <a href={comprarHref} className={cn(botonPrimario, compacto)}>
             Comprar
           </a>
           <HamburgerButton
@@ -68,8 +89,8 @@ export function HomeNav({ base = "" }: { base?: string }) {
           ))}
         </nav>
         <div className="mt-6 flex flex-col gap-3">
-          <Link href="/login" onClick={close} className={cn(botonPrimario)}>
-            Ingresar
+          <Link href={sesion ? "/dashboard" : loginHref} onClick={close} className={cn(botonPrimario)}>
+            {sesion ? "Ir al panel" : "Ingresar"}
           </Link>
           <Link href="/activar" onClick={close} className={cn(botonContorno, "text-petroleo")}>
             Activar mi QR

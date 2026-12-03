@@ -1,99 +1,83 @@
 import Link from "next/link";
-import { Bell, QrCode, Shield, Sparkles } from "lucide-react";
+import { Bell, QrCode, Shield } from "lucide-react";
 import { AuthForm } from "@/components/auth/AuthForm";
 import { AuthNavbar } from "@/components/auth/AuthNavbar";
-import { LegalFooter } from "@/components/legal/LegalFooter";
+import { BrandPage } from "@/components/landing/BrandPage";
+import { eyebrow, lead, wrap } from "@/components/landing/ui";
+import { cn } from "@/lib/utils/cn";
 import { withRedirect } from "@/lib/utils/safe-redirect";
+
 type AuthPageShellProps = {
   mode: "login" | "register";
   error?: string | null;
   redirectTo?: string | null;
 };
 
-const LOGIN_FEATURES = [
+const FEATURES = [
   { icon: QrCode, text: "Gestioná tus perfiles QR" },
   { icon: Bell, text: "Revisá alertas y escaneos" },
   { icon: Shield, text: "Descargá e imprimí tus códigos" },
 ] as const;
 
+const COPY = {
+  login: {
+    eyebrow: "Bienvenido de nuevo",
+    title: "Ingresá a tu",
+    highlight: "panel SOSme",
+    lead: "Accedé con Google o tu email para ver alertas, editar perfiles y descargar tus QR.",
+    switchText: "¿No tenés cuenta?",
+    switchLabel: "Creá una",
+    switchHref: "/register",
+  },
+  register: {
+    eyebrow: "Empezá ahora",
+    title: "Creá tu cuenta",
+    highlight: "SOSme",
+    lead: "1 perfil QR incluido · Sin tarjeta de crédito",
+    switchText: "¿Ya tenés cuenta?",
+    switchLabel: "Iniciá sesión",
+    switchHref: "/login",
+  },
+} as const;
+
 export function AuthPageShell({ mode, error, redirectTo }: AuthPageShellProps) {
-  const isLogin = mode === "login";
+  const copy = COPY[mode];
 
   return (
-    <>
-      <AuthNavbar mode={mode} redirectTo={redirectTo} />
-
-      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 sm:py-12">
-        <div className="w-full max-w-md">
-          <div className="mb-8 text-center">
-            {isLogin ? (
-              <>
-                <p className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/90 px-4 py-1.5 text-sm font-semibold text-violet-800 shadow-sm">
-                  <Sparkles className="h-4 w-4 text-violet-600" aria-hidden />
-                  Bienvenido de nuevo
-                </p>
-                <h1 className="mt-5 text-3xl font-black tracking-tight text-neutral-900 sm:text-4xl">
-                  Ingresá a tu panel{" "}
-                  <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
-                    SOSme
+    <BrandPage nav={<AuthNavbar redirectTo={redirectTo} />}>
+      <section className={cn(wrap, "grid items-start gap-8 pb-16 pt-9 lg:grid-cols-[1fr_480px] lg:gap-16 lg:pb-24 lg:pt-20")}>
+        <div className="mx-auto w-full max-w-[480px] text-center lg:max-w-none lg:text-left">
+          <p className={cn(eyebrow, "text-violeta")}>{copy.eyebrow}</p>
+          <h1 className="titulo-marca mt-4 text-[clamp(44px,6vw,80px)]">
+            {copy.title} <span className="subrayado-marca">{copy.highlight}</span>
+          </h1>
+          <p className={cn(lead, "mx-auto mt-5 lg:mx-0")}>{copy.lead}</p>
+          {mode === "login" && (
+            <ul className="mt-8 hidden flex-col gap-3 lg:flex">
+              {FEATURES.map(({ icon: Icon, text }) => (
+                <li key={text} className="flex items-center gap-3 text-[17px]">
+                  <span className="flex h-11 w-11 items-center justify-center rounded-full bg-celeste">
+                    <Icon className="h-5 w-5" aria-hidden />
                   </span>
-                </h1>
-                <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-neutral-600">
-                  Accedé con Google o tu email para ver alertas, editar perfiles y
-                  descargar tus QR.
-                </p>
-                <ul className="mx-auto mt-6 flex max-w-xs flex-col gap-2 text-left">
-                  {LOGIN_FEATURES.map(({ icon: Icon, text }) => (
-                    <li
-                      key={text}
-                      className="flex items-center gap-2.5 text-sm text-neutral-600"
-                    >
-                      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-100 text-violet-700">
-                        <Icon className="h-4 w-4" aria-hidden />
-                      </span>
-                      {text}
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : (
-              <>
-                <p className="inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/90 px-4 py-1.5 text-sm font-semibold text-violet-800 shadow-sm">
-                  <Sparkles className="h-4 w-4 text-violet-600" aria-hidden />
-                  Empezá ahora
-                </p>
-                <h1 className="mt-5 text-3xl font-black tracking-tight text-neutral-900 sm:text-4xl">
-                  Creá tu cuenta{" "}
-                  <span className="bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
-                    SOSme
-                  </span>
-                </h1>
-                <p className="mt-3 text-base text-neutral-600">
-                  1 perfil QR incluido · Sin tarjeta de crédito
-                </p>
-              </>
-            )}
-          </div>
-
-          <div className="rounded-[1.75rem] border border-white/90 bg-white/95 p-6 shadow-2xl shadow-violet-500/15 backdrop-blur-sm sm:p-8">
-            <AuthForm mode={mode} initialError={error} redirectTo={redirectTo} />
-          </div>
-
-          {!isLogin && (
-            <p className="mt-5 text-center text-sm text-neutral-600">
-              ¿Ya tenés cuenta?{" "}
-              <Link
-                href={withRedirect("/login", redirectTo)}
-                className="font-semibold text-violet-700 underline-offset-2 hover:underline"
-              >
-                Iniciá sesión
-              </Link>
-            </p>
+                  {text}
+                </li>
+              ))}
+            </ul>
           )}
         </div>
-      </main>
 
-      <LegalFooter compact />
-    </>
+        <div className="mx-auto w-full max-w-[480px]">
+          <div className="rounded-[28px] border border-petroleo/10 bg-white p-5 shadow-[0_18px_40px_rgba(33,80,90,.10)] sm:p-8">
+            <AuthForm mode={mode} initialError={error} redirectTo={redirectTo} />
+          </div>
+          <p className="mt-6 text-center text-[15px]">
+            {copy.switchText}{" "}
+            <Link href={withRedirect(copy.switchHref, redirectTo)} className="font-medium text-violeta underline-offset-4 hover:underline">
+              {copy.switchLabel}
+            </Link>
+          </p>
+        </div>
+      </section>
+    </BrandPage>
   );
 }

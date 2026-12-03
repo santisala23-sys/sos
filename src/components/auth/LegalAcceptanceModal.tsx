@@ -51,17 +51,17 @@ export function LegalAcceptanceModal({
         aria-label="Cerrar"
         onClick={onCancel}
       />
-      <div className="relative my-auto flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-2xl shadow-violet-500/20">
-        <div className="shrink-0 bg-gradient-to-br from-violet-600 to-indigo-600 px-6 py-5 text-white">
-          <h2 id="legal-modal-title" className="text-xl font-black">
+      <div className="relative my-auto flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden rounded-[28px] bg-white text-petroleo shadow-2xl">
+        <div className="shrink-0 bg-violeta px-6 py-5 text-crema">
+          <h2 id="legal-modal-title" className="text-xl font-semibold">
             Confirmaciones finales
           </h2>
-          <p className="mt-1 text-sm text-violet-100">
+          <p className="mt-1 text-sm text-celeste">
             Para continuar con Google necesitamos tu confirmación.
           </p>
         </div>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed text-neutral-700">
+        <div className="flex-1 space-y-4 overflow-y-auto px-6 py-5 text-sm leading-relaxed">
           <p>
             Declaro ser <strong>mayor de 18 años</strong> y contar con legitimación
             para usar SOSme como tutor responsable (titular, padre/madre/tutor legal,
@@ -73,7 +73,7 @@ export function LegalAcceptanceModal({
             <Link
               href="/terminos"
               target="_blank"
-              className="font-semibold text-violet-700 underline-offset-2 hover:underline"
+              className="font-semibold text-violeta underline-offset-2 hover:underline"
             >
               Términos y Condiciones
             </Link>{" "}
@@ -81,7 +81,7 @@ export function LegalAcceptanceModal({
             <Link
               href="/privacidad"
               target="_blank"
-              className="font-semibold text-violet-700 underline-offset-2 hover:underline"
+              className="font-semibold text-violeta underline-offset-2 hover:underline"
             >
               Política de Privacidad
             </Link>{" "}
@@ -121,8 +121,8 @@ export function LegalCheckbox({
   return (
     <label
       className={cn(
-        "flex items-start gap-3 rounded-xl border p-3 text-sm text-neutral-700 transition-all duration-500",
-        highlight && "border-violet-400 bg-violet-50 shadow-md shadow-violet-500/15",
+        "flex items-start gap-3 rounded-xl border p-3 text-sm transition-all duration-500",
+        highlight && "border-violeta bg-celeste/50 shadow-md shadow-violeta/15",
         !highlight && "border-transparent",
       )}
     >
@@ -131,7 +131,7 @@ export function LegalCheckbox({
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
         className={cn(
-          "mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300 text-violet-600 transition-transform duration-300 focus:ring-violet-500",
+          "mt-0.5 h-4 w-4 shrink-0 rounded border-petroleo/30 accent-violeta transition-transform duration-300 focus:ring-violeta",
           highlight && "scale-110",
         )}
       />

@@ -1,33 +1,37 @@
-import { MarketingFooter } from "@/components/marketing/MarketingFooter";
-import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
+import { BrandPage } from "@/components/landing/BrandPage";
+import { HomeNav } from "@/components/landing/HomeNav";
 import { getSession } from "@/lib/auth/session";
+import { withRedirect } from "@/lib/utils/safe-redirect";
 
 type ActivarMarketingLayoutProps = {
   children: React.ReactNode;
+  /** Pantalla a la que volver si ingresa desde la barra. */
+  redirectPath?: string;
 };
 
 export async function ActivarMarketingLayout({
   children,
+  redirectPath = "/activar",
 }: ActivarMarketingLayoutProps) {
   const session = await getSession();
 
   return (
-    <>
-      <MarketingNavbar
-        variant="subpage"
-        activationFlow
-        sessionEmail={session?.email ?? null}
-      />
+    <BrandPage
+      nav={
+        <HomeNav
+          base="/"
+          comprarHref="/#catalogo"
+          loginHref={withRedirect("/login", redirectPath)}
+          sesion={Boolean(session)}
+        />
+      }
+    >
       {session ? (
-        <div className="border-b border-violet-200/80 bg-violet-50/90 px-4 py-3 text-center text-sm text-violet-950 sm:px-6">
-          Sesión iniciada como{" "}
-          <strong className="break-all font-bold text-violet-900">
-            {session.email}
-          </strong>
+        <div className="bg-celeste px-4 py-2.5 text-center text-sm">
+          Sesión iniciada como <strong className="break-all font-semibold">{session.email}</strong>
         </div>
       ) : null}
-      <main className="flex-1">{children}</main>
-      <MarketingFooter />
-    </>
+      {children}
+    </BrandPage>
   );
 }

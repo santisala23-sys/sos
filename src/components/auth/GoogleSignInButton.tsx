@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/components/ui/Button";
+import { botonContorno } from "@/components/landing/ui";
+import { cn } from "@/lib/utils/cn";
 import { withRedirect } from "@/lib/utils/safe-redirect";
 
 function GoogleIcon() {
@@ -61,17 +62,15 @@ export function GoogleSignInButton({
   }
 
   return (
-    <Button
+    <button
       type="button"
-      variant="secondary"
-      size="lg"
       disabled={disabled || loading}
       onClick={handleClick}
-      className="w-full gap-3 border border-neutral-300 bg-white py-3 shadow-sm hover:bg-neutral-50"
+      className={cn(botonContorno, "w-full gap-3 !border-petroleo/25 bg-white disabled:pointer-events-none disabled:opacity-50")}
     >
       <GoogleIcon />
       {loading ? "Redirigiendo..." : "Continuar con Google"}
-    </Button>
+    </button>
   );
 }
 
