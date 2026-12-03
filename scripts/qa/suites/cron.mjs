@@ -16,6 +16,14 @@ export default async function cron(ctx) {
     ctx.expectStatus(await ctx.client().get("/api/cron/purge", { headers: { authorization: "Bearer otro" } }), [401, 403], "secreto incorrecto");
   }, { severity: "critical" });
 
+  await ctx.check("Recordatorio de visita programada: avisa el motivo", async () => {
+    ctx.expectStatus(await t.client.post(`/api/qr-profiles/${pet.id}/preventive`, { kind: "checkup", name: "Sacar puntos QA", next_due_at: inDays(2) }), 201, "crear cita");
+    const before = await ctx.pushCount(push);
+    ctx.expectStatus(await ctx.client().get("/api/cron/preventive-reminders", { headers: { authorization: `Bearer ${secret}` } }), 200, "cron");
+    const payload = await ctx.waitPush(push, (x) => x.body.includes("Sacar puntos QA"), { after: before });
+    ctx.expect(/Visita en 2 días/.test(payload.title) && !/vence/.test(payload.body), `${payload.title} — ${payload.body}`);
+  }, { severity: "high" });
+
   await ctx.check("Recordatorio de vacuna: el cron manda push «Próxima vacuna … mañana»", async () => {
     const created = await t.client.post(`/api/qr-profiles/${pet.id}/preventive`, {
       kind: "vaccine", name: "Séxtuple QA", last_applied_at: inDays(-364), next_due_at: inDays(1),

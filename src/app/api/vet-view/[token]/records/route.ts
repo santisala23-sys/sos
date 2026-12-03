@@ -3,10 +3,15 @@ import {
   applyPreventiveDoseByVet,
   insertPreventiveItemByVet,
   insertVisitByVet,
+  updatePreventiveItemByVet,
 } from "@/lib/db/queries-pet-medical";
 import { notifyTutorPetVisit } from "@/lib/alerts/notify-tutor-pet-visit";
 import { isUuid } from "@/lib/pet-medical";
-import { parseVisitApplications, parseVisitBody } from "@/lib/pet-visit-validate";
+import {
+  parseNextVisit,
+  parseVisitApplications,
+  parseVisitBody,
+} from "@/lib/pet-visit-validate";
 import { withApi } from "@/lib/api/with-api";
 
 type RouteContext = { params: Promise<{ token: string }> };
@@ -40,6 +45,11 @@ export const POST = withApi(
     const applications = parseVisitApplications(body, parsed.data.visit_date);
     if (!applications.ok) {
       return NextResponse.json({ error: applications.error }, { status: 400 });
+    }
+
+    const nextVisit = parseNextVisit(body, parsed.data.visit_date);
+    if (!nextVisit.ok) {
+      return NextResponse.json({ error: nextVisit.error }, { status: 400 });
     }
 
     try {
@@ -80,6 +90,21 @@ export const POST = withApi(
         } catch (error) {
           console.error("[vet-view visit application]", error);
           calendarFailed.push(application.name);
+        }
+      }
+
+      // Queda en el calendario como cita pendiente, así el tutor recibe el recordatorio.
+      if (nextVisit.data) {
+        const { id, reason, date } = nextVisit.data;
+        const pending = { name: reason, last_applied_at: null, next_due_at: date };
+        try {
+          const item = id
+            ? await updatePreventiveItemByVet(token, id, pending)
+            : await insertPreventiveItemByVet(token, { kind: "checkup", ...pending });
+          if (!item) calendarFailed.push(reason);
+        } catch (error) {
+          console.error("[vet-view visit next]", error);
+          calendarFailed.push(reason);
         }
       }
 

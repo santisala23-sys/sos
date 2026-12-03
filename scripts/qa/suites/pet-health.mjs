@@ -213,6 +213,20 @@ export default async function petHealth(ctx) {
     ctx.expect(at(14.5) >= 0 && at(14.5) < at(10), JSON.stringify(entries.slice(0, 4)));
   });
 
+  await ctx.check("El veterinario programa la próxima visita con su motivo", async () => {
+    const url = `/api/vet-view/${vet.token}/records`;
+    const visit = { visit_date: today(), summary: "Cita QA", vet_name: "Dra. QA", vet_license: "MP 1234" };
+    ctx.expectStatus(await ctx.client().post(url, { ...visit, next_visit: { reason: "", date: inDays(10) } }), 400, "sin motivo");
+    ctx.expectStatus(await ctx.client().post(url, { ...visit, next_visit: { reason: "Sacar puntos", date: today() } }), 400, "fecha no futura");
+    ctx.expectStatus(await ctx.client().post(url, { ...visit, next_visit: { reason: "Sacar puntos QA", date: inDays(10) } }), 201);
+    const find = async () => (await t.client.get(`${base}/medical-records`)).json.preventive.filter((i) => i.name === "Sacar puntos QA");
+    const [item] = await find();
+    ctx.expect(item?.kind === "checkup" && item.next_due_at === inDays(10) && !item.last_applied_at && item.doses.length === 0, JSON.stringify(item));
+    ctx.expectStatus(await ctx.client().post(url, { ...visit, next_visit: { id: item.id, reason: "Sacar puntos QA", date: inDays(20) } }), 201);
+    const again = await find();
+    ctx.expect(again.length === 1 && again[0].next_due_at === inDays(20), JSON.stringify(again));
+  });
+
   await ctx.check("Enlace de veterinario vencido o inventado no funciona", async () => {
     ctx.expectStatus(await ctx.client().get(`/api/vet-view/00000000-0000-4000-8000-000000000000`), 404, "token inventado");
     await ctx.sql("UPDATE vet_access_tokens SET expires_at = NOW() - interval '1 minute' WHERE token::text = $1", [vet.token]);

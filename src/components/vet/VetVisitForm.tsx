@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Check, Plus, X } from "lucide-react";
+import { CalendarPlus, Check, Plus, X } from "lucide-react";
 import type { PetPreventiveItem, PreventiveKind, VisitTag } from "@/types/database";
-import { PREVENTIVE_KINDS, VISIT_TAGS } from "@/lib/pet-medical";
+import { formatVisitDate, PREVENTIVE_KINDS, VISIT_TAGS } from "@/lib/pet-medical";
 import { addToIso, describeDue, sortByDue, todayIso } from "@/lib/health-book";
 import { cn } from "@/lib/utils/cn";
 import { VisitFilePicker, type PendingVisitFile } from "@/components/vet/VisitFilePicker";
@@ -18,6 +18,16 @@ type Application = {
   name: string;
   next: string;
 };
+
+const REASONS = ["Control", "Refuerzo de vacuna", "Revisar tratamiento", "Sacar puntos"];
+const WHEN = [
+  { label: "1 semana", days: 7 },
+  { label: "15 días", days: 15 },
+  { label: "1 mes", months: 1 },
+  { label: "3 meses", months: 3 },
+  { label: "6 meses", months: 6 },
+  { label: "1 año", months: 12 },
+];
 
 const IDENTITY_KEY = "sosme_vet_identity";
 const DEFAULT_MONTHS: Record<PreventiveKind, number> = { vaccine: 12, deworming: 3, checkup: 0 };
@@ -51,7 +61,7 @@ export function VetVisitForm({
   items: PetPreventiveItem[];
   initialItemId?: string;
   onDirty: () => void;
-  onSaved: (calendarFailed: string[]) => void;
+  onSaved: (calendarFailed: string[], scheduled: string | null) => void;
 }) {
   const [date, setDate] = useState(todayIso);
   const [summary, setSummary] = useState("");
@@ -60,6 +70,7 @@ export function VetVisitForm({
   const [applications, setApplications] = useState<Application[]>(() =>
     items.filter((item) => item.id === initialItemId).map((item) => fromItem(item, todayIso())),
   );
+  const [next, setNext] = useState<{ reason: string; date: string } | null>(null);
   const [weight, setWeight] = useState("");
   const [files, setFiles] = useState<PendingVisitFile[]>([]);
   // El formulario solo se monta en el navegador, así que se puede leer de entrada.
@@ -69,8 +80,8 @@ export function VetVisitForm({
   const { saving, error, send } = useSubmit();
 
   useEffect(() => {
-    if (summary || indications || weight || files.length) onDirty();
-  }, [summary, indications, weight, files, onDirty]);
+    if (summary || indications || weight || files.length || next) onDirty();
+  }, [summary, indications, weight, files, next, onDirty]);
 
   function toggleItem(item: PetPreventiveItem) {
     onDirty();
@@ -120,6 +131,12 @@ export function VetVisitForm({
       weight_kg: weight.trim().replace(",", ".") || null,
       attachments: files,
       applications: resolved,
+      next_visit: next && {
+        // Repetir el motivo de una cita ya cargada la reprograma en vez de duplicarla.
+        id: items.find((item) => item.kind === "checkup" && item.name.trim().toLowerCase() === next.reason.trim().toLowerCase())?.id ?? null,
+        reason: next.reason,
+        date: next.date,
+      },
     });
     if (!data) return;
     try {
@@ -127,7 +144,9 @@ export function VetVisitForm({
     } catch {
       // Navegación privada: simplemente no se recuerda.
     }
-    onSaved(data.calendar_failed ?? []);
+    const failed = data.calendar_failed ?? [];
+    const scheduled = next && !failed.includes(next.reason.trim()) ? `${next.reason.trim()}, ${formatVisitDate(next.date)}` : null;
+    onSaved(failed, scheduled);
   }
 
   return (
@@ -231,6 +250,47 @@ export function VetVisitForm({
           </div>
         ))}
       </fieldset>
+
+      {next ? (
+        <fieldset className="space-y-3 rounded-2xl border border-teal-200 bg-teal-50/60 p-3">
+          <legend className="px-1 text-sm font-black text-teal-950">Próxima visita</legend>
+          <Field label="Motivo">
+            <input required maxLength={200} value={next.reason} onChange={(e) => setNext({ ...next, reason: e.target.value })} placeholder="Ej: control post tratamiento" className={inputClass} />
+          </Field>
+          <div className="flex flex-wrap gap-2">
+            {REASONS.map((reason) => (
+              <Chip key={reason} active={next.reason === reason} onClick={() => setNext({ ...next, reason })}>
+                {reason}
+              </Chip>
+            ))}
+          </div>
+          <p className="text-sm font-semibold text-neutral-800">¿Cuándo?</p>
+          <div className="flex flex-wrap gap-2">
+            {WHEN.map((option) => {
+              const value = addToIso(date, option);
+              return (
+                <Chip key={option.label} active={next.date === value} onClick={() => setNext({ ...next, date: value })}>
+                  {option.label}
+                </Chip>
+              );
+            })}
+          </div>
+          <input type="date" required aria-label="Fecha de la próxima visita" min={addToIso(todayIso(), { days: 1 })} value={next.date} onChange={(e) => setNext({ ...next, date: e.target.value })} className={inputClass} />
+          <p className="text-xs text-neutral-600">Queda en el calendario y al tutor le llega un recordatorio.</p>
+          <button type="button" onClick={() => setNext(null)} className="min-h-11 text-sm font-bold text-neutral-600 underline underline-offset-2">
+            No programar
+          </button>
+        </fieldset>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setNext({ reason: "", date: "" })}
+          className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl border border-dashed border-teal-500 bg-white text-sm font-bold text-teal-900"
+        >
+          <CalendarPlus className="h-4 w-4" aria-hidden />
+          Programar próxima visita
+        </button>
+      )}
 
       <div>
         <p className="text-sm font-semibold text-neutral-800">Tipo de visita</p>

@@ -39,7 +39,7 @@ export function VetBook({
   const inBrowser = useSyncExternalStore(subscribe, () => true, () => false);
   const [tab, setTab] = useState<Tab>("calendar");
   const [sheet, setSheet] = useState<Sheet>(null);
-  const [saved, setSaved] = useState<{ failed: string[] } | null>(null);
+  const [saved, setSaved] = useState<{ failed: string[]; scheduled: string | null } | null>(null);
   const dirty = useRef(false);
   const markDirty = useCallback(() => {
     dirty.current = true;
@@ -84,6 +84,7 @@ export function VetBook({
           )}
           <p className="min-w-0 flex-1 break-words">
             <strong className="block">Visita guardada. El tutor recibe un aviso.</strong>
+            {saved.scheduled && <span className="block">Próxima visita: {saved.scheduled}.</span>}
             {saved.failed.length > 0 &&
               `No se pudo actualizar en el calendario: ${saved.failed.join(", ")}. Avisale al tutor para que lo marque en su libreta.`}
           </p>
@@ -152,9 +153,9 @@ export function VetBook({
             items={items}
             initialItemId={sheet.itemId}
             onDirty={markDirty}
-            onSaved={(failed) => {
+            onSaved={(failed, scheduled) => {
               setSheet(null);
-              setSaved({ failed });
+              setSaved({ failed, scheduled });
               setTab("visits");
               window.scrollTo({ top: 0, behavior: "smooth" });
               router.refresh();

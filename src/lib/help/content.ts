@@ -466,6 +466,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
           "Recorrer las pestañas Calendario, Visitas y Peso.",
           "Tocar Registrar visita y cargar qué se hizo e indicaciones para el hogar.",
           "Marcar una o varias vacunas o desparasitaciones aplicadas y elegir la próxima fecha; el calendario se actualiza solo.",
+          "Programar la próxima visita con su motivo y fecha; queda en el calendario y el tutor recibe un recordatorio.",
           "Sumar peso y adjuntar archivos (imagen o PDF).",
           "Su nombre y matrícula quedan recordados en su dispositivo para la próxima visita.",
         ],

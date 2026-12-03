@@ -21,7 +21,17 @@ export function buildPreventiveReminderCopy(
 ): { title: string; body: string } {
   const kindLabel = PREVENTIVE_KIND_LABELS[candidate.kind].toLowerCase();
   const libretaUrlHint = "Tocá para ver la libreta.";
-  const emoji = candidate.kind === "checkup" ? "📅" : "💉";
+  const emoji = "💉";
+
+  // Una visita no "vence": se avisa como turno, con su motivo.
+  if (candidate.kind === "checkup") {
+    const overdue = candidate.daysUntilDue < 0;
+    const when = overdue ? "pendiente" : daysLabel(candidate.daysUntilDue);
+    return {
+      title: `📅 Visita ${when} — ${candidate.petName}`,
+      body: `${candidate.name}. ${libretaUrlHint}`,
+    };
+  }
 
   if (candidate.reminderKind === "due") {
     const overdue = candidate.daysUntilDue < 0;

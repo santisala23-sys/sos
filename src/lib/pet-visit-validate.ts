@@ -268,3 +268,27 @@ export function parseVisitApplications(
   }
   return { ok: true, data };
 }
+
+export type NextVisit = { id: string | null; reason: string; date: string };
+
+/** La próxima visita que el veterinario deja programada. */
+export function parseNextVisit(
+  body: unknown,
+  visitDate: string,
+): { ok: true; data: NextVisit | null } | { ok: false; error: string } {
+  const raw = (body as { next_visit?: unknown } | null)?.next_visit;
+  if (raw == null) return { ok: true, data: null };
+  const row = raw as Record<string, unknown>;
+  const reason = typeof row.reason === "string" ? row.reason.trim() : "";
+  const date = typeof row.date === "string" ? row.date.trim() : "";
+  if (reason.length < 1 || reason.length > 200) {
+    return { ok: false, error: "Contá el motivo de la próxima visita" };
+  }
+  // Ayer como piso: tolera la diferencia horaria con el servidor.
+  const earliest = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+  if (!isCalendarDate(date) || date <= visitDate || date < earliest) {
+    return { ok: false, error: "La próxima visita tiene que ser en una fecha futura" };
+  }
+  const id = typeof row.id === "string" && isUuid(row.id) ? row.id : null;
+  return { ok: true, data: { id, reason, date } };
+}
