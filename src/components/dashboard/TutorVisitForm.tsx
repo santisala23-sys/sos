@@ -7,6 +7,7 @@ import {
   VisitFilePicker,
   type PendingVisitFile,
 } from "@/components/vet/VisitFilePicker";
+import { todayIso } from "@/lib/health-book";
 import { VisitCalendarUpdate } from "@/components/vet/VisitCalendarUpdate";
 import { VISIT_TAGS } from "@/lib/pet-medical";
 import type {
@@ -37,7 +38,7 @@ export function TutorVisitForm({
   bare = false,
 }: TutorVisitFormProps) {
   const [visitDate, setVisitDate] = useState(
-    () => new Date().toISOString().slice(0, 10),
+    todayIso,
   );
   const [summary, setSummary] = useState("");
   const [indications, setIndications] = useState("");

@@ -183,6 +183,36 @@ export default async function petHealth(ctx) {
     ctx.expect(item.doses.length === 2 && item.doses[0].source === "vet", JSON.stringify(item.doses));
   }, { severity: "high" });
 
+  await ctx.check("El veterinario carga varias aplicaciones junto con la visita", async () => {
+    const url = `/api/vet-view/${vet.token}/records`;
+    const visit = { visit_date: today(), summary: "Refuerzos QA", vet_name: "Dra. QA", vet_license: "MP 1234" };
+    const bad = await ctx.client().post(url, { ...visit, summary: "No debe guardarse", applications: [{ kind: "vaccine", name: "X", next_due_at: today() }] });
+    ctx.expectStatus(bad, 400, "próxima fecha igual a la aplicación");
+    const before = (await t.client.get(`${base}/medical-records`)).json;
+    ctx.expect(!before.visits.some((v) => v.summary === "No debe guardarse"), "guardó la visita igual");
+    const existing = before.preventive.find((i) => i.name === "Rabia QA");
+    const res = await ctx.client().post(url, { ...visit, applications: [
+      { id: existing.id, kind: existing.kind, name: existing.name, next_due_at: inDays(200) },
+      { kind: "vaccine", name: "Nueva por vet QA", next_due_at: inDays(365) },
+      { id: "00000000-0000-4000-8000-000000000000", kind: "vaccine", name: "Ajena QA" },
+    ] });
+    ctx.expectStatus(res, 201);
+    ctx.expect(JSON.stringify(res.json.calendar_failed) === '["Ajena QA"]', JSON.stringify(res.json.calendar_failed));
+    const after = (await t.client.get(`${base}/medical-records`)).json.preventive;
+    ctx.expect(after.find((i) => i.id === existing.id).next_due_at === inDays(200), "no actualizó la próxima");
+    ctx.expect(after.find((i) => i.name === "Nueva por vet QA")?.doses[0]?.source === "vet", "no creó la nueva");
+  });
+
+  await ctx.check("El peso que carga el veterinario hoy queda como el último", async () => {
+    await t.client.post(`${base}/weight-entries`, { weight_kg: 10 });
+    const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+    ctx.expectStatus(await ctx.client().post(`/api/vet-view/${vet.token}/records`, { visit_date: hoy, summary: "Pesaje QA", vet_name: "Dra. QA", vet_license: "MP 1234", weight_kg: 14.5 }), 201);
+    const { entries } = (await t.client.get(`${base}/weight-entries`)).json;
+    // Otras pruebas fechan visitas en UTC: solo importa el orden entre estos dos.
+    const at = (kg) => entries.findIndex((e) => e.weight_kg === kg);
+    ctx.expect(at(14.5) >= 0 && at(14.5) < at(10), JSON.stringify(entries.slice(0, 4)));
+  });
+
   await ctx.check("Enlace de veterinario vencido o inventado no funciona", async () => {
     ctx.expectStatus(await ctx.client().get(`/api/vet-view/00000000-0000-4000-8000-000000000000`), 404, "token inventado");
     await ctx.sql("UPDATE vet_access_tokens SET expires_at = NOW() - interval '1 minute' WHERE token::text = $1", [vet.token]);

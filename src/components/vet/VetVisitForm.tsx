@@ -1,372 +1,286 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useState } from "react";
-import { CheckCircle2, ChevronDown, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
-import {
-  VisitFilePicker,
-  type PendingVisitFile,
-} from "@/components/vet/VisitFilePicker";
-import { VisitCalendarUpdate } from "@/components/vet/VisitCalendarUpdate";
-import { VISIT_TAGS } from "@/lib/pet-medical";
-import type {
-  PetPreventiveItem,
-  PreventiveKind,
-  VisitTag,
-} from "@/types/database";
+import { useEffect, useState } from "react";
+import { Check, Plus, X } from "lucide-react";
+import type { PetPreventiveItem, PreventiveKind, VisitTag } from "@/types/database";
+import { PREVENTIVE_KINDS, VISIT_TAGS } from "@/lib/pet-medical";
+import { addToIso, describeDue, sortByDue, todayIso } from "@/lib/health-book";
+import { cn } from "@/lib/utils/cn";
+import { VisitFilePicker, type PendingVisitFile } from "@/components/vet/VisitFilePicker";
+import { Chip, Field, FormError, inputClass, NextDateField, SubmitButton } from "@/components/health-book/fields";
+import { useSubmit } from "@/components/health-book/useSubmit";
 
-type VetVisitFormProps = {
-  token: string;
-  preventiveItems?: PetPreventiveItem[];
-  onPreventiveAdded?: () => void;
-  /** Si false, el título lo pone el contenedor (p. ej. sección desplegable). */
-  showHeading?: boolean;
+/** Lo aplicado en esta visita. `id` null = todavía no está en la libreta. */
+type Application = {
+  key: string;
+  id: string | null;
+  kind: PreventiveKind;
+  name: string;
+  next: string;
 };
+
+const IDENTITY_KEY = "sosme_vet_identity";
+const DEFAULT_MONTHS: Record<PreventiveKind, number> = { vaccine: 12, deworming: 3, checkup: 0 };
+
+function suggestedNext(kind: PreventiveKind, from: string): string {
+  const months = DEFAULT_MONTHS[kind];
+  return months && from ? addToIso(from, { months }) : "";
+}
+
+function fromItem(item: PetPreventiveItem, date: string): Application {
+  return { key: item.id, id: item.id, kind: item.kind, name: item.name, next: suggestedNext(item.kind, date) };
+}
+
+function readIdentity(): { name: string; license: string } {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(IDENTITY_KEY) ?? "{}");
+    return { name: String(saved.name ?? ""), license: String(saved.license ?? "") };
+  } catch {
+    return { name: "", license: "" };
+  }
+}
 
 export function VetVisitForm({
   token,
-  preventiveItems = [],
-  onPreventiveAdded,
-  showHeading = true,
-}: VetVisitFormProps) {
-  const router = useRouter();
-  const [visitDate, setVisitDate] = useState(
-    () => new Date().toISOString().slice(0, 10),
-  );
+  items,
+  initialItemId,
+  onDirty,
+  onSaved,
+}: {
+  token: string;
+  items: PetPreventiveItem[];
+  initialItemId?: string;
+  onDirty: () => void;
+  onSaved: (calendarFailed: string[]) => void;
+}) {
+  const [date, setDate] = useState(todayIso);
   const [summary, setSummary] = useState("");
   const [indications, setIndications] = useState("");
   const [tags, setTags] = useState<VisitTag[]>(["checkup"]);
-  const [vetName, setVetName] = useState("");
-  const [vetLicense, setVetLicense] = useState("");
-  const [weightKg, setWeightKg] = useState("");
-  const [files, setFiles] = useState<PendingVisitFile[]>([]);
-  const [updateCalendar, setUpdateCalendar] = useState(false);
-  const [preventiveKind, setPreventiveKind] = useState<PreventiveKind>("vaccine");
-  const [preventiveName, setPreventiveName] = useState("");
-  const [preventiveNextDue, setPreventiveNextDue] = useState("");
-  const [selectedPreventiveId, setSelectedPreventiveId] = useState<string | null>(
-    null,
+  const [applications, setApplications] = useState<Application[]>(() =>
+    items.filter((item) => item.id === initialItemId).map((item) => fromItem(item, todayIso())),
   );
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [success, setSuccess] = useState(false);
+  const [weight, setWeight] = useState("");
+  const [files, setFiles] = useState<PendingVisitFile[]>([]);
+  // El formulario solo se monta en el navegador, así que se puede leer de entrada.
+  const [identity, setIdentity] = useState(readIdentity);
+  const [editIdentity, setEditIdentity] = useState(() => !identity.name || !identity.license);
+  const [newCount, setNewCount] = useState(0);
+  const { saving, error, send } = useSubmit();
 
-  const scheduledItems = preventiveItems.filter((item) => item.next_due_at);
+  useEffect(() => {
+    if (summary || indications || weight || files.length) onDirty();
+  }, [summary, indications, weight, files, onDirty]);
 
-  function toggleTag(tag: VisitTag) {
-    setTags((prev) =>
-      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag],
+  function toggleItem(item: PetPreventiveItem) {
+    onDirty();
+    setApplications((prev) =>
+      prev.some((row) => row.id === item.id)
+        ? prev.filter((row) => row.id !== item.id)
+        : [...prev, fromItem(item, date)],
     );
   }
 
-  function handleCalendarEnabled(enabled: boolean) {
-    setUpdateCalendar(enabled);
-    if (!enabled) {
-      setSelectedPreventiveId(null);
-      setPreventiveName("");
-      setPreventiveNextDue("");
-      setPreventiveKind("vaccine");
-      return;
-    }
-    if (scheduledItems.length > 0) {
-      const first = scheduledItems[0]!;
-      setSelectedPreventiveId(first.id);
-      setPreventiveKind(first.kind);
-      setPreventiveName(first.name);
-      setPreventiveNextDue("");
-    } else {
-      setSelectedPreventiveId(null);
-    }
+  function addNew() {
+    onDirty();
+    setNewCount((n) => n + 1);
+    setApplications((prev) => [
+      ...prev,
+      { key: `new-${newCount}`, id: null, kind: "vaccine", name: "", next: suggestedNext("vaccine", date) },
+    ]);
   }
 
-  async function onSubmit(e: React.FormEvent) {
+  function patch(key: string, changes: Partial<Application>) {
+    setApplications((prev) => prev.map((row) => (row.key === key ? { ...row, ...changes } : row)));
+  }
+
+  function changeDate(value: string) {
+    setDate(value);
+    setApplications((prev) => prev.map((row) => ({ ...row, next: suggestedNext(row.kind, value) })));
+  }
+
+  async function submit(e: React.FormEvent) {
     e.preventDefault();
-    setLoading(true);
-    setError(null);
-    setSuccess(false);
-
+    // Un nombre que ya existe actualiza ese registro en vez de duplicarlo.
+    const resolved = applications.map((row) => {
+      const match =
+        row.id ??
+        items.find((item) => item.kind === row.kind && item.name.trim().toLowerCase() === row.name.trim().toLowerCase())?.id ??
+        null;
+      return { id: match, kind: row.kind, name: row.name, next_due_at: row.next || null };
+    });
+    const derived = resolved.map((row) => row.kind).filter((kind) => kind !== "checkup") as VisitTag[];
+    const data = await send<{ calendar_failed?: string[] }>(`/api/vet-view/${token}/records`, "POST", {
+      visit_date: date,
+      summary,
+      indications,
+      tags: [...new Set([...tags, ...derived])],
+      vet_name: identity.name,
+      vet_license: identity.license,
+      weight_kg: weight.trim().replace(",", ".") || null,
+      attachments: files,
+      applications: resolved,
+    });
+    if (!data) return;
     try {
-      const res = await fetch(`/api/vet-view/${token}/records`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          visit_date: visitDate,
-          summary,
-          indications,
-          tags,
-          vet_name: vetName,
-          vet_license: vetLicense,
-          weight_kg: weightKg.trim() || null,
-          attachments: files,
-        }),
-      });
-      const data = (await res.json()) as { error?: string };
-
-      if (!res.ok) {
-        setError(data.error ?? "No se pudo guardar la visita");
-        return;
-      }
-
-      if (updateCalendar && preventiveName.trim()) {
-        const prevRes = await fetch(`/api/vet-view/${token}/preventive`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...(selectedPreventiveId ? { id: selectedPreventiveId } : {}),
-            kind: preventiveKind,
-            name: preventiveName.trim(),
-            last_applied_at: visitDate,
-            next_due_at: preventiveNextDue || null,
-          }),
-        });
-        if (prevRes.ok) onPreventiveAdded?.();
-      }
-
-      setSuccess(true);
-      setSummary("");
-      setIndications("");
-      setTags(["checkup"]);
-      setWeightKg("");
-      setFiles([]);
-      setUpdateCalendar(false);
-      setPreventiveName("");
-      setPreventiveNextDue("");
-      setSelectedPreventiveId(null);
-      router.refresh();
-      window.setTimeout(() => setSuccess(false), 4000);
+      window.localStorage.setItem(IDENTITY_KEY, JSON.stringify(identity));
     } catch {
-      setError("Error de conexión. Intentá de nuevo.");
-    } finally {
-      setLoading(false);
+      // Navegación privada: simplemente no se recuerda.
     }
+    onSaved(data.calendar_failed ?? []);
   }
-
-  const inputClass =
-    "mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20";
 
   return (
-    <form onSubmit={(e) => void onSubmit(e)} className="space-y-4">
-      {showHeading && (
-        <div>
-          <h2 className="text-lg font-bold text-neutral-900">Registrar visita</h2>
-          <p className="mt-1 text-sm text-neutral-500">
-            Cargá qué se hizo, indicaciones, archivos y, si corresponde, la
-            próxima vacuna o desparasitación.
-          </p>
-        </div>
-      )}
-
-      <div>
-        <label htmlFor="visit_date" className="text-sm font-semibold text-neutral-700">
-          Fecha de la visita
-        </label>
-        <input
-          id="visit_date"
-          type="date"
-          value={visitDate}
-          onChange={(e) => setVisitDate(e.target.value)}
-          className={inputClass}
+    <form onSubmit={(e) => void submit(e)} className="space-y-5">
+      <Field label="Qué se hizo">
+        <textarea
           required
+          minLength={3}
+          maxLength={4000}
+          value={summary}
+          onChange={(e) => setSummary(e.target.value)}
+          placeholder="Ej: control general, aplicación de antirrábica"
+          className={cn(inputClass, "min-h-24 resize-y")}
         />
-      </div>
+      </Field>
 
-      <fieldset>
-        <legend className="text-sm font-semibold text-neutral-700">
-          Tipo (opcional)
-        </legend>
-        <div className="mt-2 flex flex-wrap gap-2">
-          {VISIT_TAGS.map((t) => {
-            const active = tags.includes(t.value);
+      <Field label="Indicaciones para el tutor" optional>
+        <textarea
+          maxLength={4000}
+          value={indications}
+          onChange={(e) => setIndications(e.target.value)}
+          placeholder="Ej: reposo 24 hs, medicación cada 12 hs"
+          className={cn(inputClass, "min-h-20 resize-y")}
+        />
+      </Field>
+
+      <fieldset className="space-y-3 rounded-2xl border border-teal-200 bg-teal-50/60 p-3">
+        <legend className="px-1 text-sm font-black text-teal-950">¿Qué se aplicó?</legend>
+        <p className="text-xs text-neutral-600">Tocá lo que corresponda. Se actualiza el calendario del tutor.</p>
+        <div className="flex flex-wrap gap-2">
+          {sortByDue(items).map((item) => {
+            const active = applications.some((row) => row.id === item.id);
             return (
               <button
-                key={t.value}
+                key={item.id}
                 type="button"
-                onClick={() => toggleTag(t.value)}
-                className={`rounded-full px-3 py-1.5 text-sm font-semibold transition-colors ${
-                  active
-                    ? "bg-teal-600 text-white"
-                    : "border border-neutral-300 bg-neutral-50 text-neutral-700 hover:bg-neutral-100"
-                }`}
+                aria-pressed={active}
+                onClick={() => toggleItem(item)}
+                className={cn(
+                  "flex min-h-11 max-w-full items-center gap-2 rounded-2xl border px-3 py-1.5 text-left text-sm font-semibold",
+                  active ? "border-teal-700 bg-teal-700 text-white" : "border-neutral-300 bg-white text-neutral-800",
+                )}
               >
-                {t.label}
+                {active && <Check className="h-4 w-4 shrink-0" aria-hidden />}
+                <span className="min-w-0 break-words">
+                  {item.name}
+                  <span className={cn("block text-xs font-normal", active ? "text-teal-50" : "text-neutral-500")}>
+                    {describeDue(item)}
+                  </span>
+                </span>
               </button>
             );
           })}
+          <button
+            type="button"
+            onClick={addNew}
+            className="flex min-h-11 items-center gap-1.5 rounded-2xl border border-dashed border-teal-500 bg-white px-3 text-sm font-bold text-teal-900"
+          >
+            <Plus className="h-4 w-4" aria-hidden />
+            {items.length ? "Otra" : "Agregar"}
+          </button>
         </div>
+
+        {applications.map((row) => (
+          <div key={row.key} className="space-y-3 rounded-xl border border-neutral-200 bg-white p-3">
+            <div className="flex items-center justify-between gap-2">
+              <p className="min-w-0 break-words font-bold text-neutral-900">{row.id ? row.name : "Nueva aplicación"}</p>
+              <button
+                type="button"
+                aria-label={`Quitar ${row.name || "la aplicación nueva"}`}
+                onClick={() => setApplications((prev) => prev.filter((other) => other.key !== row.key))}
+                className="-mr-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-neutral-500"
+              >
+                <X className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
+            {!row.id && (
+              <>
+                <div className="flex flex-wrap gap-2">
+                  {PREVENTIVE_KINDS.map((kind) => (
+                    <Chip
+                      key={kind.value}
+                      active={row.kind === kind.value}
+                      onClick={() => patch(row.key, { kind: kind.value, next: suggestedNext(kind.value, date) })}
+                    >
+                      {kind.label}
+                    </Chip>
+                  ))}
+                </div>
+                <Field label="Nombre">
+                  <input required maxLength={200} value={row.name} onChange={(e) => patch(row.key, { name: e.target.value })} placeholder="Ej: Antirrábica" className={inputClass} />
+                </Field>
+              </>
+            )}
+            <NextDateField
+              label={row.kind === "checkup" ? "Próxima cita" : "Próxima aplicación"}
+              from={date}
+              value={row.next}
+              onChange={(next) => patch(row.key, { next })}
+            />
+          </div>
+        ))}
       </fieldset>
 
       <div>
-        <label htmlFor="summary" className="text-sm font-semibold text-neutral-700">
-          Qué se hizo
-        </label>
-        <textarea
-          id="summary"
-          value={summary}
-          onChange={(e) => setSummary(e.target.value)}
-          className={`${inputClass} min-h-[110px] resize-y`}
-          placeholder="Ej. Aplicación de antirrábica, control general, peso 12 kg..."
-          maxLength={4000}
-          required
-        />
+        <p className="text-sm font-semibold text-neutral-800">Tipo de visita</p>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {VISIT_TAGS.map((tag) => (
+            <Chip
+              key={tag.value}
+              active={tags.includes(tag.value)}
+              onClick={() => setTags((prev) => (prev.includes(tag.value) ? prev.filter((t) => t !== tag.value) : [...prev, tag.value]))}
+            >
+              {tag.label}
+            </Chip>
+          ))}
+        </div>
       </div>
 
-      <div>
-        <label
-          htmlFor="indications"
-          className="text-sm font-semibold text-neutral-700"
-        >
-          Indicaciones para el tutor{" "}
-          <span className="font-normal text-neutral-400">(opcional)</span>
-        </label>
-        <textarea
-          id="indications"
-          value={indications}
-          onChange={(e) => setIndications(e.target.value)}
-          className={`${inputClass} min-h-[88px] resize-y`}
-          placeholder="Ej. Reposo 24 hs, dar medicación cada 12 hs..."
-          maxLength={4000}
-        />
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Fecha">
+          <input type="date" required max={todayIso()} value={date} onChange={(e) => changeDate(e.target.value)} className={inputClass} />
+        </Field>
+        <Field label="Peso (kg)" optional>
+          <input inputMode="decimal" value={weight} onChange={(e) => setWeight(e.target.value)} placeholder="12,5" className={inputClass} />
+        </Field>
       </div>
-
-      <VisitCalendarUpdate
-        enabled={updateCalendar}
-        onEnabledChange={handleCalendarEnabled}
-        kind={preventiveKind}
-        onKindChange={setPreventiveKind}
-        name={preventiveName}
-        onNameChange={setPreventiveName}
-        nextDue={preventiveNextDue}
-        onNextDueChange={setPreventiveNextDue}
-        existingItems={preventiveItems}
-        selectedItemId={selectedPreventiveId}
-        onSelectedItemIdChange={setSelectedPreventiveId}
-        accent="teal"
-        inputClass={inputClass}
-      />
 
       <VisitFilePicker files={files} onChange={setFiles} accent="teal" />
 
-      <div>
-        <label htmlFor="vet_weight_kg" className="text-sm font-semibold text-neutral-700">
-          Peso (kg){" "}
-          <span className="font-normal text-neutral-400">(opcional)</span>
-        </label>
-        <input
-          id="vet_weight_kg"
-          type="text"
-          inputMode="decimal"
-          value={weightKg}
-          onChange={(e) => setWeightKg(e.target.value)}
-          className={inputClass}
-          placeholder="Ej. 12.5"
-        />
-      </div>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="vet_name" className="text-sm font-semibold text-neutral-700">
-            Nombre del veterinario
-          </label>
-          <input
-            id="vet_name"
-            type="text"
-            value={vetName}
-            onChange={(e) => setVetName(e.target.value)}
-            className={inputClass}
-            maxLength={120}
-            required
-          />
+      {editIdentity ? (
+        <div className="space-y-3 border-t border-neutral-200 pt-4">
+          <Field label="Tu nombre">
+            <input required minLength={2} maxLength={120} autoComplete="name" value={identity.name} onChange={(e) => setIdentity({ ...identity, name: e.target.value })} placeholder="Ej: Dra. Pérez" className={inputClass} />
+          </Field>
+          <Field label="Matrícula">
+            <input required minLength={2} maxLength={60} value={identity.license} onChange={(e) => setIdentity({ ...identity, license: e.target.value })} placeholder="Ej: MP 12345" className={inputClass} />
+          </Field>
+          <p className="text-xs text-neutral-500">Quedan recordados en este dispositivo para la próxima visita.</p>
         </div>
-        <div>
-          <label
-            htmlFor="vet_license"
-            className="text-sm font-semibold text-neutral-700"
-          >
-            Matrícula
-          </label>
-          <input
-            id="vet_license"
-            type="text"
-            value={vetLicense}
-            onChange={(e) => setVetLicense(e.target.value)}
-            className={inputClass}
-            placeholder="Ej. MP 12345"
-            maxLength={60}
-            required
-          />
+      ) : (
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2">
+          <p className="min-w-0 break-words text-sm text-neutral-700">
+            Firma <strong>{identity.name}</strong> · {identity.license}
+          </p>
+          <button type="button" onClick={() => setEditIdentity(true)} className="min-h-11 shrink-0 text-sm font-bold text-teal-800 underline underline-offset-2">
+            Cambiar
+          </button>
         </div>
-      </div>
-
-      {error && (
-        <p className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-          {error}
-        </p>
       )}
 
-      {success && (
-        <p
-          role="status"
-          className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-800"
-        >
-          <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden />
-          Visita guardada. El tutor será notificado.
-        </p>
-      )}
-
-      <Button
-        type="submit"
-        disabled={loading}
-        className="w-full gap-2 !from-teal-600 !to-emerald-700 hover:!from-teal-700 hover:!to-emerald-800"
-      >
-        {loading ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null}
-        Guardar visita
-      </Button>
+      <FormError message={error} />
+      <SubmitButton saving={saving}>Guardar visita</SubmitButton>
     </form>
-  );
-}
-
-/** Encabezado clicable para secciones desplegables de la vista vet. */
-export function VetCollapsibleHeader({
-  title,
-  subtitle,
-  open,
-  onToggle,
-  badge,
-}: {
-  title: string;
-  subtitle?: string;
-  open: boolean;
-  onToggle: () => void;
-  badge?: string;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-expanded={open}
-      className="flex w-full items-start justify-between gap-3 text-left"
-    >
-      <div className="min-w-0">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 className="text-lg font-bold text-neutral-900">{title}</h2>
-          {badge ? (
-            <span className="rounded-full bg-teal-100 px-2.5 py-0.5 text-xs font-bold text-teal-800">
-              {badge}
-            </span>
-          ) : null}
-        </div>
-        {subtitle ? (
-          <p className="mt-1 text-sm text-neutral-500">{subtitle}</p>
-        ) : null}
-      </div>
-      <span
-        className={`mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-neutral-600 transition-transform ${
-          open ? "rotate-180" : ""
-        }`}
-      >
-        <ChevronDown className="h-5 w-5" aria-hidden />
-      </span>
-    </button>
   );
 }

@@ -1,8 +1,12 @@
 import { NextResponse } from "next/server";
-import { insertVisitByVet } from "@/lib/db/queries-pet-medical";
+import {
+  applyPreventiveDoseByVet,
+  insertPreventiveItemByVet,
+  insertVisitByVet,
+} from "@/lib/db/queries-pet-medical";
 import { notifyTutorPetVisit } from "@/lib/alerts/notify-tutor-pet-visit";
 import { isUuid } from "@/lib/pet-medical";
-import { parseVisitBody } from "@/lib/pet-visit-validate";
+import { parseVisitApplications, parseVisitBody } from "@/lib/pet-visit-validate";
 import { withApi } from "@/lib/api/with-api";
 
 type RouteContext = { params: Promise<{ token: string }> };
@@ -32,6 +36,12 @@ export const POST = withApi(
       return NextResponse.json({ error: parsed.error }, { status: 400 });
     }
 
+    // Se validan antes de guardar nada: un dato mal cargado no deja la visita a medias.
+    const applications = parseVisitApplications(body, parsed.data.visit_date);
+    if (!applications.ok) {
+      return NextResponse.json({ error: applications.error }, { status: 400 });
+    }
+
     try {
       const result = await insertVisitByVet(token, {
         visit_date: parsed.data.visit_date,
@@ -51,6 +61,28 @@ export const POST = withApi(
         );
       }
 
+      const calendarFailed: string[] = [];
+      for (const application of applications.data) {
+        const dose = {
+          applied_at: parsed.data.visit_date,
+          next_due_at: application.next_due_at,
+        };
+        try {
+          const item = application.id
+            ? await applyPreventiveDoseByVet(token, application.id, dose)
+            : await insertPreventiveItemByVet(token, {
+                kind: application.kind,
+                name: application.name,
+                last_applied_at: dose.applied_at,
+                next_due_at: dose.next_due_at,
+              });
+          if (!item) calendarFailed.push(application.name);
+        } catch (error) {
+          console.error("[vet-view visit application]", error);
+          calendarFailed.push(application.name);
+        }
+      }
+
       try {
         await notifyTutorPetVisit({
           tutorId: result.tutor_id,
@@ -63,7 +95,10 @@ export const POST = withApi(
         console.error("[vet-view visit notify]", error);
       }
 
-      return NextResponse.json({ visit: result.visit }, { status: 201 });
+      return NextResponse.json(
+        { visit: result.visit, calendar_failed: calendarFailed },
+        { status: 201 },
+      );
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Error interno";

@@ -233,3 +233,38 @@ export function parseDoseBody(
   }
   return { ok: true, data: { applied_at: applied, next_due_at: next || null } };
 }
+
+export type VisitApplication = {
+  id: string | null;
+  kind: PreventiveKind;
+  name: string;
+  next_due_at: string | null;
+};
+
+const MAX_APPLICATIONS = 10;
+
+/** Lo que el veterinario aplicó en la visita; viaja junto con ella. */
+export function parseVisitApplications(
+  body: unknown,
+  visitDate: string,
+): { ok: true; data: VisitApplication[] } | { ok: false; error: string } {
+  const raw = (body as { applications?: unknown } | null)?.applications;
+  if (raw == null) return { ok: true, data: [] };
+  if (!Array.isArray(raw) || raw.length > MAX_APPLICATIONS) {
+    return { ok: false, error: `Se pueden cargar hasta ${MAX_APPLICATIONS} aplicaciones por visita` };
+  }
+
+  const data: VisitApplication[] = [];
+  for (const entry of raw) {
+    const row = (entry ?? {}) as Record<string, unknown>;
+    const name = typeof row.name === "string" ? row.name.trim() : "";
+    if (!isPreventiveKind(row.kind) || name.length < 1 || name.length > 200) {
+      return { ok: false, error: "Cada aplicación necesita tipo y nombre" };
+    }
+    const parsed = parseDoseBody({ applied_at: visitDate, next_due_at: row.next_due_at });
+    if (!parsed.ok) return { ok: false, error: `${name}: ${parsed.error}` };
+    const id = typeof row.id === "string" && isUuid(row.id) ? row.id : null;
+    data.push({ id, kind: row.kind, name, next_due_at: parsed.data.next_due_at });
+  }
+  return { ok: true, data };
+}

@@ -462,10 +462,12 @@ export const HELP_MANUAL: HelpManualChapter[] = [
           "El veterinario puede:",
         ],
         bullets: [
-          "Ver historial de visitas y cuidados preventivos.",
-          "Consultar alergias o notas que cargaste en el perfil.",
-          "Registrar una nueva visita: tipo (consulta, vacuna, desparasitación, tratamiento), qué se hizo e indicaciones para el hogar.",
-          "Adjuntar archivos a la visita (imagen o PDF).",
+          "Ver arriba las alergias, las notas y lo vencido o por vencer.",
+          "Recorrer las pestañas Calendario, Visitas y Peso.",
+          "Tocar Registrar visita y cargar qué se hizo e indicaciones para el hogar.",
+          "Marcar una o varias vacunas o desparasitaciones aplicadas y elegir la próxima fecha; el calendario se actualiza solo.",
+          "Sumar peso y adjuntar archivos (imagen o PDF).",
+          "Su nombre y matrícula quedan recordados en su dispositivo para la próxima visita.",
         ],
       },
       {

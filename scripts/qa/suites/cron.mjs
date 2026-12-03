@@ -1,6 +1,8 @@
 import { petProfile, tutor, tutorPush } from "../fixtures.mjs";
 
-const inDays = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);
+// Los recordatorios cuentan los días en hora argentina, no en UTC.
+const inDays = (n) =>
+  new Date(Date.now() + n * 86400000).toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
 
 export default async function cron(ctx) {
   const t = await tutor(ctx);

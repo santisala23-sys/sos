@@ -13,10 +13,11 @@ function WhatsAppIcon({ className }: { className?: string }) {
 
 export function FloatingWhatsAppButton() {
   const pathname = usePathname();
-  // En la activación y la libreta tapaba los botones de abajo en el celular.
+  // En la activación, la libreta y la vista del veterinario tapaba botones en el celular.
   if (
     pathname.startsWith("/p/") ||
     pathname.startsWith("/activar/") ||
+    pathname.startsWith("/vet-view/") ||
     pathname.endsWith("/libreta")
   ) {
     return null;

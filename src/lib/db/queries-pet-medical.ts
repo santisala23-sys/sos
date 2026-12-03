@@ -394,6 +394,7 @@ async function insertWeightForVisit(
 ): Promise<void> {
   await ensureDeferredMigrations();
   const sql = getSql();
+  // Una visita de hoy lleva la hora real, para que quede como el último peso.
   await sql`
     INSERT INTO pet_weight_entries (
       pet_id, weight_kg, recorded_at, source, visit_id, vet_name
@@ -401,7 +402,11 @@ async function insertWeightForVisit(
     VALUES (
       ${petId},
       ${weightKg},
-      ${visitDate}::date + TIME '12:00',
+      CASE
+        WHEN ${visitDate}::date = (CURRENT_TIMESTAMP AT TIME ZONE 'America/Argentina/Buenos_Aires')::date
+          THEN CURRENT_TIMESTAMP
+        ELSE ${visitDate}::date + TIME '12:00'
+      END,
       ${source},
       ${visitId},
       ${vetName?.trim() || null}
@@ -841,6 +846,41 @@ export async function updatePreventiveItemByVet(
     data.last_applied_at,
     "vet",
   );
+}
+
+/** El veterinario marca como aplicado hoy un ítem que ya estaba en la libreta. */
+export async function applyPreventiveDoseByVet(
+  token: string,
+  itemId: string,
+  data: { applied_at: string; next_due_at: string | null },
+): Promise<PetPreventiveItem | null> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT i.last_applied_at::text AS last_applied_at
+    FROM pet_preventive_items i
+    INNER JOIN vet_access_tokens t ON t.pet_id = i.pet_id
+    INNER JOIN qr_profiles p ON p.id = i.pet_id
+    WHERE i.id = ${itemId}::uuid
+      AND t.token = ${token}::uuid
+      AND t.expires_at > NOW()
+      AND p.profile_type = 'pet'
+      AND p.is_active = TRUE
+    LIMIT 1
+  `;
+  const current = rows[0] as { last_applied_at: string | null } | undefined;
+  if (!current) return null;
+
+  await recordDose(itemId, data.applied_at, "vet");
+  if (!current.last_applied_at || data.applied_at >= current.last_applied_at) {
+    await sql`
+      UPDATE pet_preventive_items
+      SET next_due_at = ${data.next_due_at}::date
+      WHERE id = ${itemId}::uuid
+    `;
+  }
+  await syncLastApplied(itemId);
+  return getPreventiveItem(itemId);
 }
 
 export async function getVisitAttachmentForTutor(
