@@ -101,7 +101,7 @@ export function ForWhom() {
         <div className="grid gap-6 lg:grid-cols-2">
           {LINEAS.map((linea) => (
             <Link key={linea.href} href={linea.href} className={cn("flex flex-col overflow-hidden rounded-[28px]", linea.color)}>
-              <div className="relative h-[340px]">
+              <div className="relative aspect-square">
                 <Image src={linea.image} alt={linea.alt} fill sizes="(min-width: 1024px) 590px, 100vw" className="object-cover" />
               </div>
               <div className="grid gap-3.5 px-7 pb-9 pt-8 lg:px-[34px]">
