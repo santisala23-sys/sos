@@ -167,7 +167,8 @@ function ProductCard({
 /** Tarjeta compacta de la home, con los colores de marca. */
 function HomeProductCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductCardProps) {
   const image = getStoreProductImages(product)[0];
-  const isPet = product.product_type === "collar";
+  // El nombre manda además del tipo: un collar cargado con otro tipo sigue siendo para mascotas.
+  const isPet = product.product_type === "collar" || /collar|chapita/i.test(product.name);
   const pricing = resolveStoreProductPricing(product);
   const promo = getStoreProPromoLabel(product)?.replace(" (", ": ").replace(")", "");
   const hasDiscount =
@@ -179,10 +180,10 @@ function HomeProductCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductC
 
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-[22px] border border-petroleo/10 bg-white">
-      <div className="relative aspect-[4/5] bg-celeste/40">
+      <div className="relative aspect-[4/5] overflow-hidden bg-celeste/40">
         {image ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={image} alt={product.name} loading="lazy" className="h-full w-full object-cover" />
+          <img src={image} alt={product.name} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         ) : (
           <span className="flex h-full items-center justify-center text-4xl" aria-hidden>
             {productIcon(product.product_type)}
