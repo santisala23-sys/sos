@@ -35,7 +35,7 @@ type CartLine = Record<string, number>;
 
 type StoreCheckoutProps = {
   products: StoreProductRow[];
-  layout?: "carousel" | "grid";
+  layout?: "carousel" | "grid" | "home";
   showActivateLink?: boolean;
 };
 
@@ -164,6 +164,79 @@ function ProductCard({
   );
 }
 
+/** Tarjeta compacta de la home, con los colores de marca. */
+function HomeProductCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductCardProps) {
+  const image = getStoreProductImages(product)[0];
+  const isPet = product.product_type === "collar";
+  const pricing = resolveStoreProductPricing(product);
+  const promo = getStoreProPromoLabel(product)?.replace(" (", ": ").replace(")", "");
+  const hasDiscount =
+    pricing.hasNumericPrice && pricing.discountPercent > 0 && pricing.originalCents != null;
+  const price =
+    pricing.hasNumericPrice && pricing.saleCents != null
+      ? formatCentsAsPesos(pricing.saleCents)
+      : pricing.displayLabel;
+
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[22px] border border-petroleo/10 bg-white">
+      <div className="relative aspect-[4/5] bg-celeste/40">
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={image} alt={product.name} loading="lazy" className="h-full w-full object-cover" />
+        ) : (
+          <span className="flex h-full items-center justify-center text-4xl" aria-hidden>
+            {productIcon(product.product_type)}
+          </span>
+        )}
+        <span
+          className={cn(
+            "absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-xs font-medium",
+            isPet ? "bg-menta text-petroleo" : "bg-violeta text-crema",
+          )}
+        >
+          {isPet ? "Mascotas" : "Personas"}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="text-[17px] font-medium leading-tight">{product.name}</h3>
+        <p className="flex flex-wrap items-baseline gap-x-2">
+          <strong className="font-titulo text-[26px] font-bold leading-none">{price}</strong>
+          {hasDiscount && (
+            <s className="text-sm text-petroleo/50">{formatCentsAsPesos(pricing.originalCents!)}</s>
+          )}
+        </p>
+        {promo && <p className="text-[13px] font-light leading-snug">{promo}</p>}
+        <div className="mt-auto pt-1.5">
+          {qty === 0 ? (
+            <button
+              type="button"
+              onClick={onAdd}
+              className="min-h-11 w-full rounded-full bg-violeta px-3 text-[15px] font-medium text-crema transition-transform hover:-translate-y-0.5"
+            >
+              Agregar
+            </button>
+          ) : (
+            <div className="space-y-1">
+              <div className="flex min-h-11 items-center justify-between rounded-full border-2 border-violeta text-violeta">
+                <button type="button" onClick={() => onSetQty(qty - 1)} className="px-4 py-2" aria-label="Quitar uno">
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="font-medium tabular-nums">{qty}</span>
+                <button type="button" onClick={() => onSetQty(qty + 1)} className="px-4 py-2" aria-label="Agregar uno">
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+              <button type="button" onClick={onOpenCart} className="min-h-9 w-full text-sm font-medium text-violeta underline underline-offset-2">
+                Ver carrito
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function StoreCheckout({
   products,
   layout = "carousel",
@@ -283,7 +356,7 @@ export function StoreCheckout({
   }, [products.length]);
 
   useEffect(() => {
-    if (layout === "grid" || paused || !canLoop || products.length < 2) return;
+    if (layout !== "carousel" || paused || !canLoop || products.length < 2) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
@@ -357,6 +430,35 @@ export function StoreCheckout({
   const slideOffset = slideIndex * (cardWidth + CARD_GAP_PX);
   const translateX = -slideOffset;
   const showControls = products.length > 1;
+
+  if (layout === "home") {
+    return (
+      <>
+        <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-2 lg:mx-0 lg:grid lg:grid-cols-5 lg:gap-[18px] lg:overflow-visible lg:px-0">
+          {products.map((product) => (
+            <li key={product.id} className="w-[72%] max-w-[18rem] shrink-0 snap-start lg:w-auto lg:max-w-none">
+              <HomeProductCard
+                product={product}
+                qty={cart[product.id] ?? 0}
+                onAdd={() => addToCart(product.id)}
+                onSetQty={(qty) => setQty(product.id, qty)}
+                onOpenCart={() => setCartOpen(true)}
+              />
+            </li>
+          ))}
+        </ul>
+        <StoreCartDrawer
+          open={cartOpen}
+          items={cartItems}
+          whatsappUrl={whatsappUrl}
+          totalLabel={cartTotalLabel}
+          onClose={() => setCartOpen(false)}
+          onOpen={() => setCartOpen(true)}
+          onSetQty={setQty}
+        />
+      </>
+    );
+  }
 
   if (layout === "grid") {
     return (

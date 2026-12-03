@@ -69,7 +69,7 @@ export function StoreCartDrawer({
         <button
           type="button"
           onClick={onOpen}
-          className="fixed bottom-5 right-[5.5rem] z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-violet-600 text-white shadow-2xl shadow-violet-900/20 transition-transform hover:scale-[1.03] active:scale-[0.98]"
+          className="sobre-barra fixed bottom-5 right-[5.5rem] z-50 inline-flex h-14 w-14 items-center justify-center rounded-full bg-violet-600 text-white shadow-2xl shadow-violet-900/20 transition-transform hover:scale-[1.03] active:scale-[0.98]"
           aria-label={`Abrir carrito, ${count} ${count === 1 ? "producto" : "productos"}`}
         >
           <ShoppingCart className="h-6 w-6" aria-hidden />

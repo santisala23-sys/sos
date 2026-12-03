@@ -9,6 +9,15 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-plus-jakarta), ui-sans-serif, system-ui, sans-serif;
+  /* Marca SOSme (manual). */
+  --color-violeta: #6465fe;
+  --color-celeste: #d1e7ff;
+  --color-menta: #bef3df;
+  --color-amarillo: #fbff48;
+  --color-petroleo: #21505a;
+  --color-crema: #fffff5;
+  --font-titulo: var(--font-pramukh), system-ui, sans-serif;
+  --font-texto: var(--font-clash), system-ui, sans-serif;
 }
 
 html {
@@ -108,5 +117,27 @@ body {
 @media (min-width: 1280px) {
   .mobile-nav-dialog--xl {
     display: none !important;
+  }
+}
+
+/* Títulos grandes de la home. */
+.titulo-marca {
+  font-family: var(--font-pramukh), system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+
+.subrayado-marca {
+  text-decoration: underline;
+  text-decoration-color: #6465fe;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.12em;
+}
+
+/* Donde hay barra fija en celular, los botones flotantes suben para no taparla. */
+@media (max-width: 1023px) {
+  body:has(.barra-movil) .sobre-barra {
+    bottom: calc(5.75rem + env(safe-area-inset-bottom));
   }
 }
