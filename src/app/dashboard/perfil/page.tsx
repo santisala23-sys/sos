@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { ReportProblemTrigger } from "@/components/support/ReportProblemButton";
 import {
   Bell,
   CheckCircle2,
@@ -304,10 +305,10 @@ export default function PerfilPage() {
               <QrCode className="h-4 w-4" aria-hidden />
               Activar producto
             </Link>
-            <Link href="/contacto" className={cn(botonContorno, "text-white")}>
+            <ReportProblemTrigger className={cn(botonContorno, "text-white")}>
               <MessageCircle className="h-4 w-4" aria-hidden />
-              Contacto
-            </Link>
+              Reportar un problema
+            </ReportProblemTrigger>
           </div>
         </div>
       </section>
@@ -448,12 +449,12 @@ export default function PerfilPage() {
             account?.plan.maxProfiles === 1 && (
               <p className="mt-4 text-sm text-neutral-600">
                 ¿Necesitás más perfiles?{" "}
-                <Link
-                  href="/contacto"
+                <ReportProblemTrigger
+                  category="cuenta"
                   className="font-semibold text-violet-700 hover:underline"
                 >
-                  Contactanos
-                </Link>{" "}
+                  Pedilos acá
+                </ReportProblemTrigger>{" "}
                 o comprá otro producto con QR.
               </p>
             )}

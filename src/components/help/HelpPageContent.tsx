@@ -19,7 +19,8 @@ import {
 } from "lucide-react";
 import { DashboardNavbar } from "@/components/dashboard/DashboardNavbar";
 import { HomeNav } from "@/components/landing/HomeNav";
-import { botonAmarillo, botonContorno } from "@/components/landing/ui";
+import { botonAmarillo, botonContorno, botonPrimario } from "@/components/landing/ui";
+import { ReportProblemTrigger } from "@/components/support/ReportProblemButton";
 import { Button } from "@/components/ui/Button";
 import { HELP_FAQ, HELP_MANUAL } from "@/lib/help/content";
 import { cn } from "@/lib/utils/cn";
@@ -456,12 +457,9 @@ function DashboardHelpView() {
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link href="/contacto">
-              <Button size="lg" className="gap-2">
-                Ir a contacto
-                <ExternalLink className="h-4 w-4" aria-hidden />
-              </Button>
-            </Link>
+            <ReportProblemTrigger className={botonPrimario}>
+              Reportar un problema
+            </ReportProblemTrigger>
             <Link href="/dashboard">
               <Button size="lg" variant="secondary">
                 Volver al panel
@@ -629,10 +627,16 @@ export function HelpPageContent({
             la configuración de perfiles.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/contacto" className={botonAmarillo}>
-              Ir a contacto
-              <ExternalLink className="h-4 w-4" aria-hidden />
-            </Link>
+            {loggedIn ? (
+              <ReportProblemTrigger className={botonAmarillo}>
+                Reportar un problema
+              </ReportProblemTrigger>
+            ) : (
+              <Link href="/contacto" className={botonAmarillo}>
+                Ir a contacto
+                <ExternalLink className="h-4 w-4" aria-hidden />
+              </Link>
+            )}
             <Link href={loggedIn ? "/dashboard" : "/login?redirect=%2Fayuda"} className={cn(botonContorno, "text-white")}>
               {loggedIn ? "Volver al panel" : "Iniciar sesión"}
             </Link>

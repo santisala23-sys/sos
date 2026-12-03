@@ -559,7 +559,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "cuenta-soporte",
         title: "¿Más dudas?",
         paragraphs: [
-          "Escribinos desde la página de contacto si algo no quedó claro o necesitás ayuda con tu cuenta.",
+          "Si algo no quedó claro o necesitás ayuda con tu cuenta, usá «Reportar un problema» en el panel. Sin sesión iniciada, escribinos desde la página de contacto.",
           "Si necesitás cambiar el nombre o el tipo de un QR porque te equivocaste al crearlo, usá esos mismos canales e indicá la razón y a qué valor querés cambiarlo.",
         ],
       },

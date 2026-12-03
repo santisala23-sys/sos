@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CheckCircle2, LifeBuoy, X } from "lucide-react";
 import { botonPrimario } from "@/components/landing/ui";
 import {
@@ -15,6 +15,30 @@ import { cn } from "@/lib/utils/cn";
 const campo =
   "mt-1.5 w-full rounded-2xl border border-petroleo/20 bg-white px-4 py-3 text-base text-petroleo placeholder:text-petroleo/45 focus:border-violeta focus:outline-none focus:ring-2 focus:ring-violeta/25";
 
+const ABRIR_REPORTE = "sosme:reportar";
+
+/** Enlace dentro de una pantalla que abre el mismo formulario que el botón flotante. */
+export function ReportProblemTrigger({
+  children,
+  className,
+  category,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  category?: TicketCategory;
+}) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      className={className}
+      onClick={() => window.dispatchEvent(new CustomEvent(ABRIR_REPORTE, { detail: category }))}
+    >
+      {children}
+    </button>
+  );
+}
+
 /** Botón flotante de la app para reportar un problema; el reporte llega al panel de administración. */
 export function ReportProblemButton() {
   const pathname = usePathname();
@@ -25,6 +49,18 @@ export function ReportProblemButton() {
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentNumber, setSentNumber] = useState<number | null>(null);
+
+  useEffect(() => {
+    function openFromLink(event: Event) {
+      const requested = (event as CustomEvent<TicketCategory | undefined>).detail;
+      if (requested) setCategory(requested);
+      setError(null);
+      setSentNumber(null);
+      dialog.current?.showModal();
+    }
+    window.addEventListener(ABRIR_REPORTE, openFromLink);
+    return () => window.removeEventListener(ABRIR_REPORTE, openFromLink);
+  }, []);
 
   // En la libreta tapa botones en el celular.
   if (pathname.endsWith("/libreta")) return null;
