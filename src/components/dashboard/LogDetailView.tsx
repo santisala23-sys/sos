@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   ArrowLeft,
   CheckCircle2,
@@ -28,7 +28,6 @@ export function LogDetailView({ log }: LogDetailViewProps) {
   const [closing, setClosing] = useState(false);
   const hasLocation = log.latitude != null && log.longitude != null;
   const isApproximateLocation = Boolean(log.location_is_approximate);
-  const [showEstimate, setShowEstimate] = useState(false);
   const accuracy = log.location_accuracy_m ?? null;
   const isPoor = !isApproximateLocation && accuracy != null && accuracy > POOR_ACCURACY_M;
   const lat = Number(log.latitude);
@@ -134,29 +133,23 @@ export function LogDetailView({ log }: LogDetailViewProps) {
         <ScanMessageThread scanLogId={log.id} mode="tutor" />
       </section>
 
-      {hasLocation && isApproximateLocation && !showEstimate ? (
+      {hasLocation && isApproximateLocation ? (
         <section className="rounded-[1.75rem] border border-violet-100 bg-white/95 p-6 shadow-xl shadow-violet-500/8">
           <p className="flex items-center gap-2 font-bold text-neutral-900">
             <MapPin className="h-5 w-5 text-violet-600" aria-hidden />
             Sin ubicación compartida
           </p>
           <p className="mt-2 text-sm leading-relaxed text-neutral-600">
-            Solo tenemos una estimación por la conexión a internet, que puede errar
-            por muchos kilómetros: no indica dónde está. Si comparten la ubicación,
-            aparece acá sola.
+            Todavía no sabemos dónde está. Si comparten la ubicación, aparece acá
+            sola. También podés pedírsela por el chat.
           </p>
-          <Button type="button" variant="secondary" size="sm" onClick={() => setShowEstimate(true)} className="mt-3 min-h-11">
-            Ver la estimación
-          </Button>
         </section>
       ) : hasLocation ? (
         <section className="overflow-hidden rounded-[1.75rem] border border-white/90 bg-white/95 shadow-xl shadow-violet-500/8">
           <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4 sm:px-6">
             <span className="inline-flex items-center gap-2 font-bold text-neutral-900">
               <MapPin className="h-5 w-5 text-violet-600" aria-hidden />
-              {isApproximateLocation
-                ? "Ubicación aproximada del escaneo"
-                : "Ubicación del escaneo"}
+              Ubicación del escaneo
             </span>
             <a
               href={getScanLocationMapsUrl(lat, lng)}
@@ -168,32 +161,10 @@ export function LogDetailView({ log }: LogDetailViewProps) {
               <ExternalLink className="h-3.5 w-3.5" aria-hidden />
             </a>
           </div>
-          {isApproximateLocation && (
-            <div className="border-b border-violet-100 bg-violet-50 px-5 py-3 text-sm leading-relaxed text-violet-900 sm:px-6">
-              <strong className="font-semibold">Ubicación aproximada.</strong>{" "}
-              No es la ubicación de quien escaneó: es una estimación por su
-              conexión a internet y puede errar por muchos kilómetros.
-            </div>
-          )}
-          <ScanLocationMap
-            latitude={lat}
-            longitude={lng}
-            approximate={isApproximateLocation}
-          />
+          <ScanLocationMap latitude={lat} longitude={lng} />
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-neutral-100 px-5 py-3 sm:px-6">
-            <p className="text-xs text-neutral-500">
-              {isApproximateLocation ? (
-                <>
-                  Zona estimada ·{" "}
-                  <span className="font-mono">
-                    {lat.toFixed(5)}, {lng.toFixed(5)}
-                  </span>
-                </>
-              ) : (
-                <span className="font-mono">
-                  {lat.toFixed(5)}, {lng.toFixed(5)}
-                </span>
-              )}
+            <p className="font-mono text-xs text-neutral-500">
+              {lat.toFixed(5)}, {lng.toFixed(5)}
             </p>
             <a
               href={getScanLocationMapsUrl(lat, lng)}

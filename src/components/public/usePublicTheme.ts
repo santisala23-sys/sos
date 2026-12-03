@@ -7,13 +7,14 @@ const STORAGE_KEY = "sosme-public-theme";
 export type PublicTheme = "dark" | "light";
 
 function readStoredTheme(): PublicTheme {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   const stored = localStorage.getItem(STORAGE_KEY);
-  return stored === "light" ? "light" : "dark";
+  // Claro por defecto: se lee mejor al sol y a quien no conoce la página.
+  return stored === "dark" ? "dark" : "light";
 }
 
 export function usePublicTheme() {
-  const [theme, setTheme] = useState<PublicTheme>("dark");
+  const [theme, setTheme] = useState<PublicTheme>("light");
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {

@@ -74,6 +74,8 @@ export function EmergencyProfileView({
   const [sessionRestored, setSessionRestored] = useState(false);
 
   const locationShared = geoPhase === "granted";
+  const poorLocation =
+    locationShared && coords?.accuracy != null && coords.accuracy > POOR_ACCURACY_M;
   const isObjectProfile = profile.profile_type === "object";
   const isPetProfile = profile.profile_type === "pet";
   const petAgeLabel =
@@ -378,7 +380,7 @@ export function EmergencyProfileView({
   }
 
   if (!mounted) {
-    return <div className="min-h-dvh bg-neutral-950" />;
+    return <div className="min-h-dvh bg-[#f6f4fb]" />;
   }
 
   return (
@@ -458,6 +460,54 @@ export function EmergencyProfileView({
 
         {sessionReady && (
           <>
+            {!previewMode && !isObjectProfile && (
+              <section
+                aria-labelledby="share-location-heading"
+                className={`rounded-2xl border-2 p-4 shadow-xl ${
+                  locationShared && !poorLocation
+                    ? isLight ? "border-green-300 bg-green-50" : "border-green-500/40 bg-green-950/50"
+                    : isLight ? "border-amber-400 bg-amber-50 shadow-amber-500/20" : "border-amber-500/70 bg-amber-950/40"
+                }`}
+              >
+                {locationShared && !poorLocation ? (
+                  <p id="share-location-heading" role="status" className={`flex items-center gap-2 text-sm font-semibold ${isLight ? "text-green-800" : "text-green-300"}`}>
+                    <MapPin className="h-5 w-5 shrink-0" aria-hidden />
+                    Ubicación compartida con la familia
+                    {coords?.accuracy != null && ` (${describeAccuracy(coords.accuracy)})`}
+                  </p>
+                ) : (
+                  <div className="space-y-3">
+                    <div>
+                      <h2 id="share-location-heading" className={`text-lg font-black ${isLight ? "text-neutral-900" : "text-white"}`}>
+                        {poorLocation ? "La ubicación salió poco precisa" : "¿Dónde estás?"}
+                      </h2>
+                      <p className={`mt-0.5 text-sm ${isLight ? "text-neutral-700" : "text-neutral-300"}`} role={poorLocation || geoPhase === "denied" ? "alert" : undefined}>
+                        {poorLocation
+                          ? `La enviamos, pero tu teléfono la dio con un margen de ${describeAccuracy(coords!.accuracy!)}. Activá el GPS y la «ubicación precisa» para este navegador, y volvé a intentar.`
+                          : geoPhase === "denied"
+                            ? "No pudimos enviar tu ubicación a la familia. Revisá el permiso de ubicación e intentá de nuevo."
+                            : "Compartí tu ubicación así la familia sabe a dónde ir."}
+                      </p>
+                    </div>
+                    <Button
+                      type="button"
+                      size="xl"
+                      disabled={geoPhase === "loading"}
+                      onClick={handleShareLocation}
+                      className="w-full gap-2 whitespace-nowrap !bg-none bg-amber-500 !px-3 py-4 text-lg font-black text-black shadow-lg shadow-amber-500/30 hover:bg-amber-400"
+                    >
+                      <MapPin className="h-6 w-6 shrink-0" aria-hidden />
+                      {geoPhase === "loading"
+                        ? "Obteniendo GPS..."
+                        : poorLocation
+                          ? "Enviar de nuevo"
+                          : "Compartir mi ubicación"}
+                    </Button>
+                  </div>
+                )}
+              </section>
+            )}
+
             {isObjectProfile && !previewMode && (
               <section
                 aria-labelledby="save-location-heading"
@@ -538,55 +588,6 @@ export function EmergencyProfileView({
                   </div>
                 </div>
               </div>
-              {!previewMode && !isObjectProfile && (
-              <div className={`border-b px-4 py-4 ${isLight ? "border-neutral-100 bg-neutral-50/80" : "border-white/10 bg-white/5"}`}>
-                {locationShared && coords?.accuracy != null && coords.accuracy > POOR_ACCURACY_M ? (
-                  <div className="space-y-3" role="alert">
-                    <p className={`text-sm ${isLight ? "text-amber-900" : "text-amber-200"}`}>
-                      <strong>Enviamos tu ubicación, pero tu teléfono la dio poco precisa ({describeAccuracy(coords.accuracy)}).</strong>{" "}
-                      Activá el GPS y la «ubicación precisa» para este navegador, y volvé a intentar.
-                    </p>
-                    <Button
-                      type="button"
-                      size="lg"
-                      onClick={handleShareLocation}
-                      className="w-full gap-2 bg-amber-500 font-bold text-black hover:bg-amber-400 sm:w-auto"
-                    >
-                      <MapPin className="h-5 w-5" aria-hidden />
-                      Enviar de nuevo
-                    </Button>
-                  </div>
-                ) : locationShared ? (
-                  <p className={`flex items-center gap-2 text-sm font-semibold ${isLight ? "text-green-800" : "text-green-300"}`}>
-                    <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-                    Ubicación compartida con la familia
-                    {coords?.accuracy != null && ` (${describeAccuracy(coords.accuracy)})`}
-                  </p>
-                ) : (
-                  <div className="space-y-3">
-                    {geoPhase === "denied" && (
-                      <p className={`text-sm ${isLight ? "text-amber-900" : "text-amber-200"}`} role="alert">
-                        No pudimos enviar tu ubicación exacta a la familia. Podés intentarlo de nuevo.
-                      </p>
-                    )}
-                    <div className="flex flex-col gap-2 sm:flex-row">
-                      <Button
-                        type="button"
-                        size="lg"
-                        disabled={geoPhase === "loading"}
-                        onClick={handleShareLocation}
-                        className="w-full gap-2 bg-amber-500 font-bold text-black hover:bg-amber-400 sm:w-auto"
-                      >
-                        <MapPin className="h-5 w-5" aria-hidden />
-                        {geoPhase === "loading"
-                          ? "Obteniendo GPS..."
-                          : "Compartir mi ubicación"}
-                      </Button>
-                    </div>
-                  </div>
-                )}
-              </div>
-              )}
               <div className="min-w-0 p-4">
                 <ContactActions
                   profile={profile}
