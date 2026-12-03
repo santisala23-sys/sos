@@ -32,7 +32,7 @@ export async function HomeStore() {
         <div className="mt-7 flex flex-wrap items-center justify-between gap-6 rounded-[28px] bg-amarillo px-7 py-7 lg:px-[34px]">
           <p className="max-w-[46em] text-[17px]">
             <b className="mb-1 block text-xl font-medium">Primer año Pro incluido</b>
-            Libreta sanitaria para mascotas y hasta 4 personas que reciben los avisos. Para renovar, el
+            Libreta sanitaria para mascotas y hasta 4 tutores que reciben los avisos. Para renovar, el
             Plan Pro cuesta lo mismo que el producto que compraste. Si no lo renovás, el perfil de
             emergencia sigue funcionando.
           </p>
