@@ -15,10 +15,11 @@ import {
   UserCircle2,
 } from "lucide-react";
 import type { QrProfile } from "@/types/database";
-import { BrandLogo } from "@/components/shared/BrandLogo";
+import { clash } from "@/components/landing/fonts";
+import { SosmeLogo } from "@/components/landing/SosmeLogo";
+import { botonContorno, botonPrimario, wrap } from "@/components/landing/ui";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
 import { MobileNavDrawer } from "@/components/shared/MobileNavDrawer";
-import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
 const NAV_LINKS = [
@@ -83,7 +84,7 @@ function TutorAvatar({
         alt=""
         className={cn(
           dimension,
-          "shrink-0 rounded-xl object-cover ring-2 ring-violet-100",
+          "shrink-0 rounded-full object-cover ring-2 ring-celeste",
           className,
         )}
       />
@@ -94,7 +95,7 @@ function TutorAvatar({
     <span
       className={cn(
         dimension,
-        "flex shrink-0 items-center justify-center rounded-xl bg-violet-100 font-bold text-violet-700 ring-2 ring-violet-50",
+        "flex shrink-0 items-center justify-center rounded-full bg-celeste font-medium text-petroleo",
         textSize,
         className,
       )}
@@ -107,27 +108,25 @@ function TutorAvatar({
 
 function NavSectionLabel({ children }: { children: string }) {
   return (
-    <p className="mb-1.5 mt-4 px-2 text-[11px] font-bold uppercase tracking-[0.16em] text-violet-600 first:mt-0">
+    <p className="mb-1.5 mt-5 px-2 text-[13px] font-medium uppercase tracking-[0.14em] text-violeta first:mt-0">
       {children}
     </p>
   );
 }
 
+const compacto = "!px-5 !py-3 !text-[15px]";
+
 function drawerLinkClass(active: boolean) {
   return cn(
-    "inline-flex items-center gap-3 rounded-2xl px-4 py-3.5 text-base font-semibold transition-colors",
-    active
-      ? "bg-violet-600 text-white shadow-md shadow-violet-500/25"
-      : "text-neutral-800 hover:bg-violet-50 hover:text-violet-800",
+    "flex items-center gap-3 border-b border-petroleo/10 px-2 py-4 text-lg font-medium",
+    active ? "text-violeta" : "text-petroleo",
   );
 }
 
 function drawerSubLinkClass(active: boolean) {
   return cn(
-    "inline-flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
-    active
-      ? "bg-violet-100 text-violet-900"
-      : "text-neutral-700 hover:bg-violet-50 hover:text-violet-800",
+    "inline-flex items-center gap-2.5 rounded-full px-3 py-2.5 text-[15px] font-medium",
+    active ? "bg-violeta text-crema" : "text-petroleo hover:bg-white/70",
   );
 }
 
@@ -135,18 +134,10 @@ export function DashboardNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
   const [profileLimit, setProfileLimit] = useState<ProfileLimitStatus | null>(null);
   const [tutorAccount, setTutorAccount] = useState<TutorAccount | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [profiles, setProfiles] = useState<QrProfile[]>([]);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
 
   useEffect(() => {
     setOpen(false);
@@ -252,7 +243,7 @@ export function DashboardNavbar() {
         {label}
         {showBadge && (
           <span
-            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[10px] font-black text-white shadow-sm"
+            className="flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-[11px] font-semibold text-white"
             aria-label={`${unreadCount} alertas sin leer`}
           >
             {unreadCount > 9 ? "9+" : unreadCount}
@@ -262,106 +253,67 @@ export function DashboardNavbar() {
     );
   }
 
+  const qrCount = profileLimit
+    ? `${profileLimit.activeCount ?? profileLimit.currentCount}/${profileLimit.maxProfiles} QR activos`
+    : null;
+  const desktopLinks = [
+    ...NAV_LINKS.map(({ href, label, id }) => ({ href, label, id: id as string, active: isActive(id) })),
+    { href: "/dashboard/ayuda", label: "Ayuda", id: "ayuda", active: isAyuda },
+  ];
+
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 px-4 transition-[padding] duration-200 sm:px-6 md:px-10 lg:px-12",
-        scrolled ? "py-2" : "py-4",
+        clash.variable,
+        "sticky top-0 z-40 border-b border-petroleo/10 bg-crema/95 font-texto text-petroleo backdrop-blur",
       )}
     >
-      <div
-        className={cn(
-          "mx-auto flex w-full max-w-[88rem] items-center justify-between gap-4 rounded-2xl border px-3 py-2 transition-[box-shadow,background-color,border-color] duration-200 sm:px-5 sm:py-2",
-          scrolled
-            ? "border-violet-200/70 bg-white/95 shadow-xl shadow-violet-500/10"
-            : "border-white/80 bg-white/90 shadow-lg shadow-violet-500/10",
-        )}
-      >
-        <div className="flex min-w-0 items-center gap-4 lg:gap-5">
-          <BrandLogo size="nav" />
-          <Link
-            href="/dashboard/perfil"
-            className="hidden min-w-0 items-center gap-3 border-l border-neutral-200 pl-5 transition-opacity hover:opacity-90 lg:flex"
-          >
-            <TutorAvatar account={tutorAccount} />
-            <span className="min-w-0 text-sm leading-snug text-neutral-500">
-              Panel del tutor
-              <br />
-              <span className="font-semibold text-violet-700">
-                {tutorAccount?.fullName?.trim() ||
-                  tutorAccount?.email ||
-                  (profileLimit
-                    ? `${profileLimit.activeCount ?? profileLimit.currentCount}/${profileLimit.maxProfiles} QR activos`
-                    : "Gestioná tus perfiles y alertas")}
-              </span>
-              {tutorAccount && profileLimit && (
-                <span className="mt-0.5 block text-xs font-medium text-neutral-400">
-                  {profileLimit.activeCount ?? profileLimit.currentCount}/
-                  {profileLimit.maxProfiles} QR activos
-                </span>
-              )}
-            </span>
-          </Link>
-        </div>
+      <div className={cn(wrap, "flex h-16 items-center justify-between gap-4 lg:h-[76px]")}>
+        <Link href="/" className="flex shrink-0 text-violeta">
+          <SosmeLogo className="h-9 w-auto lg:h-10" />
+        </Link>
 
-        <nav
-          className="hidden items-center gap-1 lg:flex"
-          aria-label="Navegación del panel"
-        >
-          {NAV_LINKS.map(({ href, label, icon: Icon, id }) => {
-            const active = isActive(id);
-            const alertHighlight = id === "actividad" && unreadCount > 0 && !active;
-            return (
-              <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "relative inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-base font-medium transition-colors",
-                  active
-                    ? "bg-violet-100 text-violet-800"
-                    : alertHighlight
-                      ? "bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800"
-                      : "text-neutral-600 hover:bg-violet-50 hover:text-violet-800",
-                )}
-              >
-                <Icon className="h-4 w-4" aria-hidden />
-                {renderNavLabel(id, label)}
-              </Link>
-            );
-          })}
-          <Link
-            href="/dashboard/ayuda"
-            className={cn(
-              "relative inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-base font-medium transition-colors",
-              isAyuda
-                ? "bg-violet-100 text-violet-800"
-                : "text-neutral-600 hover:bg-violet-50 hover:text-violet-800",
-            )}
-          >
-            <HelpCircle className="h-4 w-4" aria-hidden />
-            Ayuda
-          </Link>
+        <nav className="hidden gap-7 text-base lg:flex" aria-label="Navegación del panel">
+          {desktopLinks.map(({ href, label, id, active }) => (
+            <Link
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn("whitespace-nowrap py-1", active ? "subrayado-marca font-medium" : "opacity-85 hover:opacity-100")}
+            >
+              {renderNavLabel(id, label)}
+            </Link>
+          ))}
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <Button
-            type="button"
-            variant="danger"
-            size="md"
-            onClick={handleLogout}
-            className="gap-2 px-4 text-base"
-          >
-            <LogOut className="h-4 w-4" aria-hidden />
-            Salir
-          </Button>
+        <div className="flex min-w-0 items-center gap-2.5">
+          <Link href="/dashboard/perfil" className="hidden min-w-0 items-center gap-2.5 lg:flex">
+            <TutorAvatar account={tutorAccount} size="sm" />
+            <span className="hidden min-w-0 max-w-[11rem] leading-tight xl:block">
+              <span className="block truncate text-[15px] font-medium">
+                {tutorAccount?.fullName?.trim() || tutorAccount?.email || "Panel del tutor"}
+              </span>
+              {qrCount && <span className="block text-xs opacity-70">{qrCount}</span>}
+            </span>
+          </Link>
+          <span className="hidden lg:block">
+            <button type="button" onClick={handleLogout} className={cn(botonContorno, compacto)}>
+              <LogOut className="h-4 w-4" aria-hidden />
+              Salir
+            </button>
+          </span>
+          <span className="lg:hidden">
+            <Link href="/dashboard/actividad" className={cn(botonPrimario, compacto)}>
+              {renderNavLabel("actividad", "Actividad")}
+            </Link>
+          </span>
+          <HamburgerButton
+            open={open}
+            controls="dashboard-mobile-nav"
+            className="lg:hidden"
+            onClick={toggleMenu}
+          />
         </div>
-
-        <HamburgerButton
-          open={open}
-          controls="dashboard-mobile-nav"
-          className="lg:hidden"
-          onClick={toggleMenu}
-        />
       </div>
 
       <MobileNavDrawer
@@ -373,16 +325,16 @@ export function DashboardNavbar() {
       >
         <Link
           href="/dashboard/perfil"
-          className="mb-4 flex items-center gap-3 rounded-2xl bg-violet-50 px-4 py-3 transition-colors hover:bg-violet-100"
+          className="mb-3 flex items-center gap-3 rounded-[22px] bg-celeste/60 px-4 py-3 text-petroleo"
           onClick={closeMenu}
         >
           <TutorAvatar account={tutorAccount} size="sm" />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-violet-950">
+            <p className="truncate text-[15px] font-medium">
               {tutorAccount?.fullName?.trim() || "Panel del tutor"}
             </p>
             {profileLimit && (
-              <p className="text-xs text-violet-700">
+              <p className="text-xs opacity-75">
                 {(profileLimit.activeCount ?? profileLimit.currentCount)}/
                 {profileLimit.maxProfiles} QR activos
               </p>
@@ -390,22 +342,15 @@ export function DashboardNavbar() {
           </div>
         </Link>
 
-        <nav className="flex flex-col gap-1.5" aria-label="Navegación móvil del panel">
+        <nav className="flex flex-col" aria-label="Navegación móvil del panel">
           {NAV_LINKS.filter((l) => l.id !== "perfil").map(
             ({ href, label, icon: Icon, id }) => {
               const active = isActive(id);
-              const alertHighlight =
-                id === "actividad" && unreadCount > 0 && !active;
               return (
                 <Link
                   key={href}
                   href={href}
-                  className={cn(
-                    drawerLinkClass(active),
-                    !active &&
-                      alertHighlight &&
-                      "bg-red-50 text-red-700 hover:bg-red-100 hover:text-red-800",
-                  )}
+                  className={drawerLinkClass(active)}
                   onClick={closeMenu}
                 >
                   <Icon className="h-5 w-5 shrink-0" aria-hidden />
@@ -429,17 +374,17 @@ export function DashboardNavbar() {
                   return (
                     <div
                       key={pet.id}
-                      className="rounded-2xl border border-teal-100 bg-teal-50/40 p-2.5"
+                      className="rounded-[22px] bg-menta/50 p-2.5"
                     >
                       <div className="mb-1.5 flex items-center gap-2 px-1.5">
                         <PawPrint
-                          className="h-4 w-4 shrink-0 text-teal-700"
+                          className="h-4 w-4 shrink-0 text-petroleo"
                           aria-hidden
                         />
-                        <p className="truncate text-sm font-black text-teal-950">
+                        <p className="truncate text-[15px] font-medium text-petroleo">
                           {pet.beneficiary_name}
                         </p>
-                        <span className="shrink-0 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-teal-800">
+                        <span className="shrink-0 rounded-full bg-menta px-2 py-0.5 text-[11px] font-medium text-petroleo">
                           Mascota
                         </span>
                       </div>
@@ -474,7 +419,7 @@ export function DashboardNavbar() {
           {personProfiles.length > 0 && (
             <div className="mt-2">
               <NavSectionLabel>Personas</NavSectionLabel>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col">
                 {personProfiles.map((person) => {
                   const href = `/dashboard/perfiles/${person.id}`;
                   const active =
@@ -499,7 +444,7 @@ export function DashboardNavbar() {
           {objectProfiles.length > 0 && (
             <div className="mt-2">
               <NavSectionLabel>Objetos</NavSectionLabel>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col">
                 {objectProfiles.map((object) => {
                   const href = `/dashboard/perfiles/${object.id}`;
                   const active =
@@ -523,7 +468,7 @@ export function DashboardNavbar() {
 
           <div className="mt-2">
             <NavSectionLabel>Más</NavSectionLabel>
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col">
               <Link
                 href="/dashboard/ayuda"
                 className={drawerLinkClass(isAyuda)}
@@ -544,12 +489,10 @@ export function DashboardNavbar() {
           </div>
         </nav>
 
-        <div className="mt-6 flex flex-col gap-2.5 border-t border-neutral-100 pt-6">
-          <Button
+        <div className="mt-6 flex flex-col">
+          <button
             type="button"
-            variant="danger"
-            size="lg"
-            className="w-full gap-2"
+            className={cn(botonContorno, "text-petroleo")}
             onClick={() => {
               closeMenu();
               void handleLogout();
@@ -557,7 +500,7 @@ export function DashboardNavbar() {
           >
             <LogOut className="h-4 w-4" aria-hidden />
             Salir
-          </Button>
+          </button>
         </div>
       </MobileNavDrawer>
     </header>
