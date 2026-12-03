@@ -71,6 +71,11 @@ const nextConfig: NextConfig = {
     ? { distDir: process.env.NEXT_DIST_DIR, typescript: { tsconfigPath: "tsconfig.qa.json" } }
     : {}),
   serverExternalPackages: ["pdfkit"],
+  // El PDF de impresión lee archivos de public/ con una ruta variable y arrastraba todas las fotos
+  // del sitio dentro de cada función, lo que llenaba el almacenamiento de Vercel.
+  outputFileTracingExcludes: {
+    "/api/admin/**": ["./public/images/landing/**", "./public/images/*.{jpg,jpeg,png}"],
+  },
   async redirects() {
     return [
       {
