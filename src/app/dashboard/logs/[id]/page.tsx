@@ -12,17 +12,24 @@ export default function LogDetailPage() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    async function load() {
-      const res = await fetch(`/api/scan-logs/${params.id}`);
-      if (res.ok) {
-        const data = await res.json();
-        setLog(data.log);
-      } else {
-        router.push("/dashboard");
+    async function load(first: boolean) {
+      try {
+        const res = await fetch(`/api/scan-logs/${params.id}`);
+        if (res.ok) {
+          const data = await res.json();
+          setLog(data.log);
+        } else if (first) {
+          router.push("/dashboard");
+        }
+      } catch {
+        // Sin señal un momento: se reintenta en la próxima vuelta.
       }
       setLoading(false);
     }
-    load();
+    void load(true);
+    // La ubicación suele llegar después de abrir el evento.
+    const timer = window.setInterval(() => void load(false), 8000);
+    return () => window.clearInterval(timer);
   }, [params.id, router]);
 
   if (loading) {

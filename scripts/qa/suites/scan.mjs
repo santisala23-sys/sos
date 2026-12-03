@@ -116,6 +116,16 @@ export default async function scanSuite(ctx) {
     return { note: `«${payload.title}» — «${payload.body}»` };
   }, { severity: "critical" });
 
+  await ctx.check("Ubicación poco precisa: se guarda el margen y el aviso no la llama exacta", async () => {
+    const s = await scan(ctx, p.slug, { headers: GEO_HEADERS });
+    const before = await ctx.pushCount(push);
+    ctx.expectStatus(await s.scanner.patch("/api/alerts/location", { latitude: -34.6558, longitude: -58.5217, accuracy: 4200 }, { headers: bearer(s.scanToken) }), 200);
+    const payload = await ctx.waitPush(push, (x) => x.title.includes("Ubicación") && x.url?.endsWith(s.scanLogId), { after: before });
+    ctx.expect(/poco precisa \(±4 km\)/.test(payload.body) && !/exacta/.test(payload.body), payload.body);
+    const { log } = await findLog(ctx, t.client, s.scanLogId);
+    ctx.expect(log.location_accuracy_m === 4200 && Number(log.latitude) === -34.6558, JSON.stringify(log));
+  }, { severity: "high" });
+
   await ctx.check("Coordenadas inválidas en ubicación se rechazan con 400", async () => {
     const s = await scan(ctx, p.slug);
     const res = await s.scanner.patch("/api/alerts/location", { latitude: 999, longitude: "abc" }, { headers: bearer(s.scanToken) });

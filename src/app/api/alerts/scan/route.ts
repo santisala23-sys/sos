@@ -2,10 +2,7 @@ import { NextResponse } from "next/server";
 import { withApi } from "@/lib/api/with-api";
 import { notifyTutor } from "@/lib/alerts/notify-tutor";
 import { createScanLog, findQrProfileBySlug } from "@/lib/db/queries";
-import {
-  formatApproximateArea,
-  getApproximateGeoFromRequest,
-} from "@/lib/security/request-geo";
+import { getApproximateGeoFromRequest } from "@/lib/security/request-geo";
 import { checkRateLimit, rateLimitKey } from "@/lib/security/rate-limit";
 import { createScanToken } from "@/lib/security/scan-token";
 
@@ -73,7 +70,6 @@ export const POST = withApi(
           latitude: approxGeo?.latitude ?? null,
           longitude: approxGeo?.longitude ?? null,
           locationApproximate: approxGeo != null,
-          locationArea: approxGeo ? formatApproximateArea(approxGeo) : null,
         });
       } catch (error) {
         console.error("[alerts/scan] notifyTutor failed", error);

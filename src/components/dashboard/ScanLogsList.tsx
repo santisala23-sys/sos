@@ -204,7 +204,7 @@ export function ScanLogsList({
                         >
                           <MapPin className="h-3 w-3" aria-hidden />
                           {log.location_is_approximate
-                            ? "Zona aproximada (sin GPS exacto)"
+                            ? "Sin ubicación compartida"
                             : "Ubicación exacta"}
                         </span>
                       )}

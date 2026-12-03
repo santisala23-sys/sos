@@ -4,8 +4,16 @@ export type GeolocationFailureReason =
   | "timeout"
   | "unavailable";
 
+/** A partir de este radio de error la ubicación no sirve para ir a buscar a alguien. */
+export const POOR_ACCURACY_M = 1000;
+const GOOD_ACCURACY_M = 100;
+
+export function describeAccuracy(meters: number): string {
+  return meters >= 1000 ? `±${Math.round(meters / 1000)} km` : `±${Math.round(meters)} m`;
+}
+
 export type GeolocationResult =
-  | { ok: true; latitude: number; longitude: number }
+  | { ok: true; latitude: number; longitude: number; accuracy: number }
   | { ok: false; reason: GeolocationFailureReason };
 
 export function geolocationErrorMessage(reason: GeolocationFailureReason): string {
@@ -27,38 +35,88 @@ function mapGeolocationError(code: number): GeolocationFailureReason {
   return "unavailable";
 }
 
+function toResult(pos: GeolocationPosition): GeolocationResult {
+  return {
+    ok: true,
+    latitude: pos.coords.latitude,
+    longitude: pos.coords.longitude,
+    accuracy: pos.coords.accuracy,
+  };
+}
+
+function unsupported(): boolean {
+  if (typeof navigator === "undefined" || !navigator.geolocation) return true;
+  return typeof window !== "undefined" && !window.isSecureContext;
+}
+
 function readPosition(options: PositionOptions): Promise<GeolocationResult> {
   return new Promise((resolve) => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
+    if (unsupported()) {
       resolve({ ok: false, reason: "unsupported" });
       return;
     }
-
-    if (typeof window !== "undefined" && !window.isSecureContext) {
-      resolve({ ok: false, reason: "unsupported" });
-      return;
-    }
-
     navigator.geolocation.getCurrentPosition(
-      (pos) =>
-        resolve({
-          ok: true,
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-        }),
+      (pos) => resolve(toResult(pos)),
       (error) => resolve({ ok: false, reason: mapGeolocationError(error.code) }),
       options,
     );
   });
 }
 
-/** Pide ubicación con reintento en modo menos exigente (mejor en interiores / iOS). */
-export async function requestGeolocation(): Promise<GeolocationResult> {
-  const accurate = await readPosition({
-    enableHighAccuracy: true,
-    timeout: 20000,
-    maximumAge: 120_000,
+/**
+ * Escucha el GPS un rato y se queda con la lectura más precisa: la primera
+ * que entrega el teléfono suele venir de antenas o Wi‑Fi y errar por kilómetros.
+ */
+function readBestPosition(settleMs: number): Promise<GeolocationResult> {
+  return new Promise((resolve) => {
+    if (unsupported()) {
+      resolve({ ok: false, reason: "unsupported" });
+      return;
+    }
+
+    let best: GeolocationPosition | null = null;
+    let settle: number | undefined;
+    let done = false;
+
+    function finish(result: GeolocationResult) {
+      if (done) return;
+      done = true;
+      window.clearTimeout(settle);
+      window.clearTimeout(limit);
+      navigator.geolocation.clearWatch(watchId);
+      resolve(result);
+    }
+
+    // El tiempo máximo incluye lo que tarde la persona en aceptar el permiso.
+    const limit = window.setTimeout(
+      () => finish(best ? toResult(best) : { ok: false, reason: "timeout" }),
+      20000,
+    );
+
+    // Las respuestas del GPS llegan siempre después de que watchId existe.
+    const watchId = navigator.geolocation.watchPosition(
+      (pos) => {
+        if (!best || pos.coords.accuracy < best.coords.accuracy) best = pos;
+        if (best.coords.accuracy <= GOOD_ACCURACY_M) {
+          finish(toResult(best));
+        } else if (settle === undefined) {
+          settle = window.setTimeout(() => finish(toResult(best!)), settleMs);
+        }
+      },
+      (error) => {
+        const reason = mapGeolocationError(error.code);
+        if (reason === "denied" || !best) finish({ ok: false, reason });
+      },
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 },
+    );
   });
+}
+
+/** Pide ubicación con reintento en modo menos exigente (mejor en interiores / iOS). */
+export async function requestGeolocation({
+  settleMs = 10000,
+}: { settleMs?: number } = {}): Promise<GeolocationResult> {
+  const accurate = await readBestPosition(settleMs);
 
   if (accurate.ok) return accurate;
 
@@ -66,11 +124,9 @@ export async function requestGeolocation(): Promise<GeolocationResult> {
     return accurate;
   }
 
-  const fallback = await readPosition({
+  return readPosition({
     enableHighAccuracy: false,
     timeout: 25000,
-    maximumAge: 600_000,
+    maximumAge: 60_000,
   });
-
-  return fallback;
 }

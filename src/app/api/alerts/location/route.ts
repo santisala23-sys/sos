@@ -4,6 +4,7 @@ import { notifyTutor } from "@/lib/alerts/notify-tutor";
 import {
   findQrProfileById,
   findScanLogById,
+  setScanLogAccuracy,
   updateScanLogLocation,
 } from "@/lib/db/queries";
 import {
@@ -11,7 +12,7 @@ import {
   denyScanner,
 } from "@/lib/security/scanner-auth";
 import { getScanTokenFromRequest } from "@/lib/security/scan-token";
-import { parseCoordinates } from "@/lib/utils/coordinates";
+import { parseAccuracy, parseCoordinates } from "@/lib/utils/coordinates";
 
 export const PATCH = withApi(
   { rateLimit: "alerts" },
@@ -48,6 +49,9 @@ export const PATCH = withApi(
       );
     }
 
+    const accuracyM = parseAccuracy(body?.accuracy);
+    await setScanLogAccuracy(access.scanLogId, accuracyM);
+
     const fullLog = await findScanLogById(access.scanLogId);
     const profile = await findQrProfileById(result.profile_id);
     if (!profile) {
@@ -66,6 +70,7 @@ export const PATCH = withApi(
         latitude,
         longitude,
         locationApproximate: false,
+        locationAccuracyM: accuracyM,
         scannerNote: fullLog?.scanner_note,
       });
     } catch (error) {

@@ -32,6 +32,8 @@ import {
 import {
   geolocationErrorMessage,
   requestGeolocation,
+  describeAccuracy,
+  POOR_ACCURACY_M,
 } from "@/lib/utils/geolocation";
 import { describePetAge, normalizePetBirthDateIso } from "@/lib/utils/pet-age";
 
@@ -66,6 +68,7 @@ export function EmergencyProfileView({
   const [coords, setCoords] = useState<{
     latitude: number;
     longitude: number;
+    accuracy?: number;
   } | null>(null);
   const [sessionReady, setSessionReady] = useState(false);
   const [sessionRestored, setSessionRestored] = useState(false);
@@ -217,6 +220,7 @@ export function EmergencyProfileView({
   async function sendLocationToServer(location: {
     latitude: number;
     longitude: number;
+    accuracy?: number;
   }) {
     const token = scanTokenRef.current;
     if (!token) return false;
@@ -228,6 +232,7 @@ export function EmergencyProfileView({
         body: JSON.stringify({
           latitude: location.latitude,
           longitude: location.longitude,
+          accuracy: location.accuracy,
         }),
       });
       return res.ok;
@@ -325,7 +330,8 @@ export function EmergencyProfileView({
     const cached = coords;
     let location = cached;
     if (!location) {
-      const result = await requestGeolocation();
+      // En un SOS no se espera mucho a que el GPS afine.
+      const result = await requestGeolocation({ settleMs: 3000 });
       if (result.ok) {
         location = result;
         setCoords(result);
@@ -350,6 +356,7 @@ export function EmergencyProfileView({
           userAgent: navigator.userAgent,
           latitude: location?.latitude ?? null,
           longitude: location?.longitude ?? null,
+          accuracy: location?.accuracy ?? null,
         }),
       });
       if (res.ok) {
@@ -533,10 +540,27 @@ export function EmergencyProfileView({
               </div>
               {!previewMode && !isObjectProfile && (
               <div className={`border-b px-4 py-4 ${isLight ? "border-neutral-100 bg-neutral-50/80" : "border-white/10 bg-white/5"}`}>
-                {locationShared ? (
+                {locationShared && coords?.accuracy != null && coords.accuracy > POOR_ACCURACY_M ? (
+                  <div className="space-y-3" role="alert">
+                    <p className={`text-sm ${isLight ? "text-amber-900" : "text-amber-200"}`}>
+                      <strong>Enviamos tu ubicación, pero tu teléfono la dio poco precisa ({describeAccuracy(coords.accuracy)}).</strong>{" "}
+                      Activá el GPS y la «ubicación precisa» para este navegador, y volvé a intentar.
+                    </p>
+                    <Button
+                      type="button"
+                      size="lg"
+                      onClick={handleShareLocation}
+                      className="w-full gap-2 bg-amber-500 font-bold text-black hover:bg-amber-400 sm:w-auto"
+                    >
+                      <MapPin className="h-5 w-5" aria-hidden />
+                      Enviar de nuevo
+                    </Button>
+                  </div>
+                ) : locationShared ? (
                   <p className={`flex items-center gap-2 text-sm font-semibold ${isLight ? "text-green-800" : "text-green-300"}`}>
                     <MapPin className="h-4 w-4 shrink-0" aria-hidden />
                     Ubicación compartida con la familia
+                    {coords?.accuracy != null && ` (${describeAccuracy(coords.accuracy)})`}
                   </p>
                 ) : (
                   <div className="space-y-3">

@@ -1003,6 +1003,25 @@ export async function addScannerNote(
   return (rows[0] as (ScanLog & { beneficiary_name: string; emergency_contact_name: string; emergency_contact_phone: string }) | undefined) ?? null;
 }
 
+/**
+ * Guarda la precisión aparte y sin propagar errores: la ubicación y el SOS
+ * no pueden fallar por este dato.
+ */
+export async function setScanLogAccuracy(
+  scanLogId: string,
+  accuracyM: number | null,
+): Promise<void> {
+  try {
+    await ensureDeferredMigrations();
+    const sql = getSql();
+    await sql`
+      UPDATE scan_logs SET location_accuracy_m = ${accuracyM} WHERE id = ${scanLogId}
+    `;
+  } catch (error) {
+    console.error("[scan-logs] could not store accuracy", error);
+  }
+}
+
 export async function updateScanLogLocation(
   scanLogId: string,
   latitude: number,

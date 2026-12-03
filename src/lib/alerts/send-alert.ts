@@ -1,3 +1,4 @@
+import { describeAccuracy, POOR_ACCURACY_M } from "@/lib/utils/geolocation";
 const baseUrl =
   process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") ??
   "http://localhost:3000";
@@ -67,20 +68,17 @@ export function buildAlertMessage(params: {
   latitude?: number | null;
   longitude?: number | null;
   locationApproximate?: boolean;
-  locationArea?: string | null;
   scannerNote?: string | null;
 }): { message: string; dashboardUrl: string; mapsUrl: string | null } {
   const dashboardUrl = getDashboardLogUrl(params.scanLogId);
+  // La estimación por internet no se manda como lugar: puede errar por muchos km.
   const mapsUrl =
-    params.latitude != null && params.longitude != null
+    !params.locationApproximate && params.latitude != null && params.longitude != null
       ? getGoogleMapsUrl(Number(params.latitude), Number(params.longitude))
       : null;
 
   let locationLine = "Ubicación: no compartida aún.";
-  if (mapsUrl && params.locationApproximate) {
-    const area = params.locationArea?.trim() || "zona del escaneo";
-    locationLine = `Ubicación aproximada (${area}): ${mapsUrl}`;
-  } else if (mapsUrl) {
+  if (mapsUrl) {
     locationLine = `Ubicación: ${mapsUrl}`;
   }
 
@@ -119,9 +117,9 @@ export function buildPushNotification(params: {
   scannerNote?: string | null;
   hasLocation?: boolean;
   locationApproximate?: boolean;
-  locationArea?: string | null;
+  locationAccuracyM?: number | null;
 }): { title: string; body: string } {
-  const { type, beneficiaryName, scannerNote, hasLocation, locationApproximate, locationArea } =
+  const { type, beneficiaryName, scannerNote, hasLocation, locationApproximate, locationAccuracyM } =
     params;
   const note = scannerNote?.trim();
 
@@ -134,9 +132,11 @@ export function buildPushNotification(params: {
     case "location":
       return {
         title: `📍 Ubicación — ${beneficiaryName}`,
-        body: hasLocation
-          ? "Compartieron la ubicación exacta. Tocá para ver en el mapa."
-          : "Hay una actualización de ubicación.",
+        body: !hasLocation
+          ? "Hay una actualización de ubicación."
+          : locationAccuracyM != null && locationAccuracyM > POOR_ACCURACY_M
+            ? `Compartieron su ubicación, pero es poco precisa (${describeAccuracy(locationAccuracyM)}). Tocá para verla.`
+            : "Compartieron la ubicación exacta. Tocá para ver en el mapa.",
       };
     case "message":
     case "note":
@@ -153,11 +153,9 @@ export function buildPushNotification(params: {
       return {
         title: `📱 QR escaneado — ${beneficiaryName}`,
         body:
-          hasLocation && locationApproximate
-            ? `Escaneo detectado cerca de ${locationArea?.trim() || "la zona del dispositivo"}.`
-            : hasLocation
-              ? "Alguien abrió el perfil con ubicación. Tocá para ver la actividad."
-              : "Alguien abrió el perfil. Tocá para ver la actividad.",
+          hasLocation && !locationApproximate
+            ? "Alguien abrió el perfil con ubicación. Tocá para ver la actividad."
+            : "Alguien abrió el perfil. Todavía no compartieron la ubicación.",
       };
   }
 }

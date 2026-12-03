@@ -16,6 +16,7 @@ import { ScanLocationMap, getScanLocationMapsUrl } from "@/components/dashboard/
 import { alertTypeLabel, formatDateTime } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 import { ScanMessageThread } from "@/components/shared/ScanMessageThread";
+import { describeAccuracy, POOR_ACCURACY_M } from "@/lib/utils/geolocation";
 import { Button } from "@/components/ui/Button";
 
 type LogDetailViewProps = {
@@ -27,6 +28,9 @@ export function LogDetailView({ log }: LogDetailViewProps) {
   const [closing, setClosing] = useState(false);
   const hasLocation = log.latitude != null && log.longitude != null;
   const isApproximateLocation = Boolean(log.location_is_approximate);
+  const [showEstimate, setShowEstimate] = useState(false);
+  const accuracy = log.location_accuracy_m ?? null;
+  const isPoor = !isApproximateLocation && accuracy != null && accuracy > POOR_ACCURACY_M;
   const lat = Number(log.latitude);
   const lng = Number(log.longitude);
   const isSos = log.alert_type === "sos";
@@ -109,12 +113,16 @@ export function LogDetailView({ log }: LogDetailViewProps) {
                     "mt-3 text-sm leading-relaxed",
                     isApproximateLocation
                       ? "text-violet-800"
-                      : "text-green-800",
+                      : isPoor
+                        ? "text-amber-800"
+                        : "text-green-800",
                   )}
                 >
                   {isApproximateLocation
-                    ? "No compartieron ubicación exacta; podemos estimar una zona aproximada del escaneo."
-                    : "Compartieron ubicación exacta del escaneo."}
+                    ? "Todavía no compartieron su ubicación."
+                    : isPoor
+                      ? `Compartieron la ubicación, pero el teléfono la dio poco precisa (${describeAccuracy(accuracy!)}).`
+                      : `Compartieron ubicación exacta del escaneo${accuracy != null ? ` (${describeAccuracy(accuracy)})` : ""}.`}
                 </p>
               )}
             </div>
@@ -126,7 +134,22 @@ export function LogDetailView({ log }: LogDetailViewProps) {
         <ScanMessageThread scanLogId={log.id} mode="tutor" />
       </section>
 
-      {hasLocation ? (
+      {hasLocation && isApproximateLocation && !showEstimate ? (
+        <section className="rounded-[1.75rem] border border-violet-100 bg-white/95 p-6 shadow-xl shadow-violet-500/8">
+          <p className="flex items-center gap-2 font-bold text-neutral-900">
+            <MapPin className="h-5 w-5 text-violet-600" aria-hidden />
+            Sin ubicación compartida
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-neutral-600">
+            Solo tenemos una estimación por la conexión a internet, que puede errar
+            por muchos kilómetros: no indica dónde está. Si comparten la ubicación,
+            aparece acá sola.
+          </p>
+          <Button type="button" variant="secondary" size="sm" onClick={() => setShowEstimate(true)} className="mt-3 min-h-11">
+            Ver la estimación igual
+          </Button>
+        </section>
+      ) : hasLocation ? (
         <section className="overflow-hidden rounded-[1.75rem] border border-white/90 bg-white/95 shadow-xl shadow-violet-500/8">
           <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4 sm:px-6">
             <span className="inline-flex items-center gap-2 font-bold text-neutral-900">
@@ -148,8 +171,8 @@ export function LogDetailView({ log }: LogDetailViewProps) {
           {isApproximateLocation && (
             <div className="border-b border-violet-100 bg-violet-50 px-5 py-3 text-sm leading-relaxed text-violet-900 sm:px-6">
               <strong className="font-semibold">Ubicación aproximada.</strong>{" "}
-              La persona no compartió su ubicación exacta por GPS. El círculo
-              violeta marca la zona estimada según la conexión del dispositivo.
+              No es la ubicación de quien escaneó: es una estimación por su
+              conexión a internet y puede errar por muchos kilómetros.
             </div>
           )}
           <ScanLocationMap

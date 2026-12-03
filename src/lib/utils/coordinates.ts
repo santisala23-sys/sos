@@ -8,3 +8,10 @@ export function parseCoordinates(
   if (Math.abs(latitude) > 90 || Math.abs(longitude) > 180) return null;
   return { latitude, longitude };
 }
+
+/** Radio de error en metros que informa el teléfono; null si no vino o no es creíble. */
+export function parseAccuracy(value: unknown): number | null {
+  if (typeof value !== "number" || !Number.isFinite(value)) return null;
+  if (value < 0 || value > 20_000_000) return null;
+  return Math.round(value);
+}

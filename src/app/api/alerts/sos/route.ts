@@ -1,9 +1,13 @@
 import { NextResponse } from "next/server";
 import { withApi } from "@/lib/api/with-api";
 import { notifyTutor } from "@/lib/alerts/notify-tutor";
-import { createScanLog, findQrProfileBySlug } from "@/lib/db/queries";
+import {
+  createScanLog,
+  findQrProfileBySlug,
+  setScanLogAccuracy,
+} from "@/lib/db/queries";
 import { createScanToken } from "@/lib/security/scan-token";
-import { parseCoordinates } from "@/lib/utils/coordinates";
+import { parseAccuracy, parseCoordinates } from "@/lib/utils/coordinates";
 
 export const POST = withApi(
   { rateLimit: "alerts" },
@@ -37,6 +41,10 @@ export const POST = withApi(
       latitude,
       longitude,
     });
+
+    if (coords) {
+      await setScanLogAccuracy(scanLog.id, parseAccuracy(body?.accuracy));
+    }
 
     const scanToken = await createScanToken({
       scanLogId: scanLog.id,

@@ -124,6 +124,7 @@ export interface ScanLog {
   latitude: number | null;
   longitude: number | null;
   location_is_approximate?: boolean;
+  location_accuracy_m?: number | null;
   user_agent: string | null;
   alert_type: AlertType;
   scanner_note: string | null;

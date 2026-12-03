@@ -206,4 +206,10 @@ async function applyDeferredMigrations(): Promise<void> {
       AND NOT EXISTS (SELECT 1 FROM pet_preventive_doses d WHERE d.item_id = i.id)
     ON CONFLICT DO NOTHING
   `;
+
+  // 046: precisión de la ubicación compartida.
+  await sql`
+    ALTER TABLE scan_logs
+      ADD COLUMN IF NOT EXISTS location_accuracy_m INTEGER
+  `;
 }

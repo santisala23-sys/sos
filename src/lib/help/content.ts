@@ -131,7 +131,7 @@ export const HELP_FAQ: HelpFaqItem[] = [
     id: "faq-ubicacion",
     question: "¿Siempre llega la ubicación exacta?",
     answer:
-      "No. Cuando escanean tu QR te avisamos y, según la conexión de quien escanea, puede aparecer una zona aproximada, marcada como tal. Si esa zona no se puede calcular, el escaneo queda sin mapa. La ubicación exacta llega, con otra notificación, cuando tocan Compartir mi ubicación y el navegador permite el GPS. Si falla o lo rechazan, a esa persona le avisamos que la ubicación exacta no se envió y vos no recibís ese segundo aviso.",
+      "No. Cuando escanean tu QR te avisamos, pero la ubicación solo llega si quien escanea la comparte. Mientras tanto el panel muestra «Sin ubicación compartida»: la estimación por internet puede errar por muchos kilómetros y solo se ve si la pedís. Si comparte, recibís otro aviso, y te indicamos si el teléfono la dio poco precisa.",
   },
   {
     id: "faq-plan-base-siempre",
@@ -279,7 +279,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
           "Botones para llamar o escribir por WhatsApp a los contactos de emergencia (el número no se muestra en texto plano).",
           "En Personas: tipo de sangre, alergias, condiciones/medicación y obra social, si los cargaste.",
           "En Mascotas: contacto del dueño e instrucciones. No la libreta ni el historial del veterinario.",
-          "Al abrir la página, el tutor recibe una notificación (como máximo una cada 5 minutos por perfil). Si comparte la ubicación exacta, recibe otra. Si falla, se le avisa en esa pantalla. En el panel puede quedar una zona aproximada, marcada como tal, o ninguna.",
+          "Al abrir la página, el tutor recibe una notificación (como máximo una cada 5 minutos por perfil). Si comparte la ubicación exacta, recibe otra. Si falla, o el teléfono la da poco precisa, se le avisa en esa pantalla. Si no la comparte, el panel muestra «Sin ubicación compartida»: la estimación por internet puede errar por muchos kilómetros y solo se ve si la pedís.",
           "Botón SOS / Necesito ayuda en perfiles de persona.",
           "Chat en vivo para coordinar con la familia.",
         ],
@@ -501,7 +501,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
           "En el detalle podés:",
         ],
         bullets: [
-          "Ver el mapa: ubicación exacta si la compartieron, o una zona aproximada marcada como tal. Si no hubo zona, no hay mapa.",
+          "Ver el mapa: la ubicación que compartieron, con su margen de error. Si no la compartieron, no hay mapa salvo que pidas ver la estimación por internet.",
           "Chatear en vivo con quien escaneó.",
           "Identificar si fue un SOS.",
           "Marcar como leído al revisarlo.",
