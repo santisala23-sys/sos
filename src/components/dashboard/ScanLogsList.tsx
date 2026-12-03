@@ -106,28 +106,6 @@ export function ScanLogsList({
 
   return (
     <div className="space-y-4">
-      {variant === "open" && unreadCount > 0 && (
-        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-sm leading-relaxed text-amber-950">
-            Tenés <strong>{unreadCount}</strong>{" "}
-            {unreadCount === 1 ? "actividad abierta" : "actividades abiertas"}.
-            Cerralas cuando termines para que los nuevos escaneos queden bien
-            identificados.
-          </p>
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            disabled={closingAll}
-            onClick={() => void closeAllLogs()}
-            className="shrink-0 gap-2 border-amber-300 bg-white text-amber-950 hover:bg-amber-100"
-          >
-            <CheckCircle2 className="h-4 w-4" aria-hidden />
-            {closingAll ? "Cerrando..." : "Cerrar todas"}
-          </Button>
-        </div>
-      )}
-
       <ul className="flex flex-col gap-4">
         {visibleLogs.map((log, index) => {
           const isUnread = !log.read_at;
@@ -255,6 +233,28 @@ export function ScanLogsList({
           );
         })}
       </ul>
+
+      {variant === "open" && unreadCount > 0 && (
+        <div className="flex flex-col gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm leading-relaxed text-amber-950">
+            Tenés <strong>{unreadCount}</strong>{" "}
+            {unreadCount === 1 ? "actividad abierta" : "actividades abiertas"}.
+            Cerralas cuando termines para que los nuevos escaneos queden bien
+            identificados.
+          </p>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            disabled={closingAll}
+            onClick={() => void closeAllLogs()}
+            className="shrink-0 gap-2 border-amber-300 bg-white text-amber-950 hover:bg-amber-100"
+          >
+            <CheckCircle2 className="h-4 w-4" aria-hidden />
+            {closingAll ? "Cerrando..." : "Cerrar todas"}
+          </Button>
+        </div>
+      )}
 
       {variant === "open" && logs.some((log) => Boolean(log.read_at)) && (
         <ClosedActivitiesLink

@@ -146,7 +146,7 @@ export function LogDetailView({ log }: LogDetailViewProps) {
             aparece acá sola.
           </p>
           <Button type="button" variant="secondary" size="sm" onClick={() => setShowEstimate(true)} className="mt-3 min-h-11">
-            Ver la estimación igual
+            Ver la estimación
           </Button>
         </section>
       ) : hasLocation ? (
