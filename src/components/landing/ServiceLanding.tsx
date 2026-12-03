@@ -34,7 +34,7 @@ const LOOK: Record<ServiceSlug, Look> = {
     featurePhone: { src: "perfil-persona-contactos.png", alt: "Botones para llamar o escribir por WhatsApp a los contactos de emergencia" },
     scenarios: "bg-violeta text-crema",
     storeTitle: ["Credencial o", "sticker con QR"],
-    storeText: "Para llevar el perfil encima. Agregalos al carrito y pedilos por WhatsApp.",
+    storeText: "Para llevar el perfil encima. Agregalos al carrito y compralos acá.",
     proText: "El primer año viene incluido, con hasta 4 tutores. Para renovar, el Plan Pro cuesta lo mismo que el producto que compraste. Si no lo renovás, el perfil de emergencia sigue funcionando con hasta 2 tutores.",
   },
   mascotas: {
@@ -44,7 +44,7 @@ const LOOK: Record<ServiceSlug, Look> = {
     featurePhone: { src: "step-01-location.png", alt: "Pantalla que pide compartir la ubicación" },
     scenarios: "bg-petroleo text-crema",
     storeTitle: ["Chapitas", "con QR"],
-    storeText: "Para el collar. Agregalas al carrito y pedilas por WhatsApp.",
+    storeText: "Para el collar. Agregalas al carrito y compralas acá.",
     proText: "El primer año viene incluido, con libreta sanitaria y hasta 4 tutores. Para renovar, el Plan Pro cuesta lo mismo que el producto que compraste. Si no lo renovás, el perfil de emergencia sigue funcionando con hasta 2 tutores, sin la libreta sanitaria.",
   },
 };

@@ -26,6 +26,7 @@ const LEGAL_LINKS = [
   { href: "/privacidad", label: "Privacidad" },
   { href: "/cookies", label: "Cookies" },
   { href: "/aviso-emergencia", label: "Aviso de emergencia" },
+  { href: "/arrepentimiento", label: "Botón de arrepentimiento" },
 ] as const;
 
 function FooterColumn({

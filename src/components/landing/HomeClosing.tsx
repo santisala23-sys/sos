@@ -91,6 +91,11 @@ export function HomeFooter({ base = "" }: { base?: string }) {
         <Column title="SOSme" links={[["Cómo funciona", `${base}#como-funciona`], ["Tienda", `${base}#catalogo`], ["Activar mi QR", "/activar"], ["Ayuda", "/ayuda"]]} />
         <Column title="Legal" links={[["Términos", "/terminos"], ["Privacidad", "/privacidad"], ["Cookies", "/cookies"], ["Aviso de emergencia", "/aviso-emergencia"]]} />
         <Column title="Contacto" links={[["WhatsApp", buildWhatsAppUrl("Hola SOSme")], ["Instagram", getInstagramUrl()], ["TikTok", getTikTokUrl()], ["Mail", getContactMailtoUrl()]]} />
+        <div className="col-span-2 lg:col-span-4">
+          <Link href="/arrepentimiento" className="inline-flex rounded-full border-2 border-crema px-5 py-2.5 font-medium">
+            Botón de arrepentimiento
+          </Link>
+        </div>
         <div className="col-span-2 flex justify-between border-t border-crema/15 pt-[22px] text-[13px] opacity-70 lg:col-span-4">
           <span>© {new Date().getFullYear()} SOSme</span>
           <span>sosme.com.ar</span>

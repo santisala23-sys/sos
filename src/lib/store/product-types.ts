@@ -10,11 +10,17 @@ export type StoreProductType =
   | "otro";
 
 export type StoreOrderStatus =
+  | "quoting"
+  | "awaiting_payment"
+  | "paid"
+  | "preparing"
+  | "shipped"
+  | "delivered"
+  | "cancelled"
+  // Estados de pedidos anteriores al pago en la web.
   | "pending"
   | "contacted"
-  | "confirmed"
-  | "shipped"
-  | "cancelled";
+  | "confirmed";
 
 export const STORE_PRODUCT_TYPES: {
   value: StoreProductType;
@@ -34,12 +40,20 @@ export const STORE_ORDER_STATUSES: {
   value: StoreOrderStatus;
   label: string;
 }[] = [
-  { value: "pending", label: "Pendiente" },
-  { value: "contacted", label: "Contactado" },
-  { value: "confirmed", label: "Confirmado" },
+  { value: "quoting", label: "A cotizar envío" },
+  { value: "awaiting_payment", label: "Esperando pago" },
+  { value: "paid", label: "Pagado" },
+  { value: "preparing", label: "Preparando" },
   { value: "shipped", label: "Enviado" },
+  { value: "delivered", label: "Entregado" },
   { value: "cancelled", label: "Cancelado" },
+  { value: "pending", label: "Pendiente (anterior)" },
+  { value: "contacted", label: "Contactado (anterior)" },
+  { value: "confirmed", label: "Confirmado (anterior)" },
 ];
+
+/** Estados en los que el pedido ya está cobrado y cuenta como venta. */
+export const PAID_ORDER_STATUSES: StoreOrderStatus[] = ["paid", "preparing", "shipped", "delivered"];
 
 export function isStoreProductType(value: string): value is StoreProductType {
   return STORE_PRODUCT_TYPES.some((t) => t.value === value);

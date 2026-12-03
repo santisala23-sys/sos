@@ -1,22 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Pencil, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import type { StoreOrderRow, StoreProductRow } from "@/lib/db/queries-store";
+import { Pencil, Plus, Trash2 } from "lucide-react";
+import type { StoreProductRow } from "@/lib/db/queries-store";
 import {
-  STORE_ORDER_STATUSES,
   STORE_PRODUCT_TYPES,
   formatStorePrice,
-  getStoreOrderStatusLabel,
   getStoreProductTypeLabel,
 } from "@/lib/store/product-types";
-import { formatDateTime } from "@/lib/utils/format";
-import { AdminLoading, AdminSubTabs } from "@/components/admin/AdminUiParts";
+import { AdminLoading } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
 import { productGalleryUrlsForForm } from "@/lib/store/gallery-urls";
 import { centsToPesosInput } from "@/lib/store/store-pricing";
-
-type StoreSubTab = "products" | "orders";
 
 const emptyProductForm = {
   name: "",
@@ -32,9 +27,7 @@ const emptyProductForm = {
 };
 
 export function AdminStorePanel() {
-  const [subTab, setSubTab] = useState<StoreSubTab>("products");
   const [products, setProducts] = useState<StoreProductRow[]>([]);
-  const [orders, setOrders] = useState<StoreOrderRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState(emptyProductForm);
@@ -44,34 +37,19 @@ export function AdminStorePanel() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      if (subTab === "products") {
-        const res = await fetch("/api/admin/store-products");
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          setProducts(data.products ?? []);
-          setError(null);
-        } else {
-          setProducts([]);
-          setError(
-            data.error ??
-              "No se pudieron cargar los productos. Si acabás de actualizar el sitio, ejecutá las migraciones 041 y 042 en la base de datos.",
-          );
-        }
+      const res = await fetch("/api/admin/store-products");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setProducts(data.products ?? []);
+        setError(null);
       } else {
-        const res = await fetch("/api/admin/store-orders");
-        const data = await res.json().catch(() => ({}));
-        if (res.ok) {
-          setOrders(data.orders ?? []);
-          setError(null);
-        } else {
-          setOrders([]);
-          setError(data.error ?? "No se pudieron cargar los pedidos.");
-        }
+        setProducts([]);
+        setError(data.error ?? "No se pudieron cargar los productos.");
       }
     } finally {
       setLoading(false);
     }
-  }, [subTab]);
+  }, []);
 
   useEffect(() => {
     load();
@@ -151,32 +129,8 @@ export function AdminStorePanel() {
     await load();
   }
 
-  async function handleOrderStatus(orderId: string, status: string) {
-    await fetch(`/api/admin/store-orders/${orderId}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ status }),
-    });
-    await load();
-  }
-
   return (
     <div className="space-y-6">
-      <AdminSubTabs
-        active={subTab}
-        onChange={(id) => setSubTab(id as StoreSubTab)}
-        tabs={[
-          { id: "products", label: "Productos" },
-          {
-            id: "orders",
-            label: "Pedidos",
-            icon: <ShoppingBag className="h-4 w-4" />,
-            badge: orders.filter((o) => o.status === "pending").length,
-          },
-        ]}
-      />
-
-      {subTab === "products" && (
         <>
           <form onSubmit={handleSaveProduct} className={adminUi.formCard}>
             <div className="flex items-center gap-2 text-neutral-900">
@@ -403,78 +357,6 @@ export function AdminStorePanel() {
             </>
           )}
         </>
-      )}
-
-      {subTab === "orders" && (
-        <>
-          {loading ? (
-            <AdminLoading label="Cargando pedidos..." />
-          ) : orders.length === 0 ? (
-            <p className={adminUi.empty}>Todavía no hay pedidos.</p>
-          ) : (
-            <div className="space-y-4">
-              {orders.map((order) => (
-                <article key={order.id} className={adminUi.card}>
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div>
-                      <p className="font-bold text-neutral-900">
-                        {order.customer_name}
-                        <span className="ml-2 font-mono text-xs font-normal text-neutral-500">
-                          #{order.id.slice(0, 8)}
-                        </span>
-                      </p>
-                      <p className="mt-1 text-sm text-neutral-600">
-                        {order.customer_email} · {order.customer_phone}
-                      </p>
-                      <p className="mt-1 text-xs text-neutral-500">
-                        {formatDateTime(order.created_at)}
-                        {order.user_email ? ` · cuenta: ${order.user_email}` : ""}
-                      </p>
-                    </div>
-                    <select
-                      value={order.status}
-                      onChange={(e) => handleOrderStatus(order.id, e.target.value)}
-                      className={adminUi.inputPlain}
-                    >
-                      {STORE_ORDER_STATUSES.map((s) => (
-                        <option key={s.value} value={s.value}>
-                          {s.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <ul className="mt-4 space-y-1 text-sm text-neutral-700">
-                    {order.items?.map((item) => (
-                      <li key={item.id}>
-                        {item.quantity}x {item.product_name}{" "}
-                        <span className="text-neutral-500">({item.unit_price_label})</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  {order.shipping_address && (
-                    <p className="mt-3 text-sm text-neutral-600">
-                      <span className="font-medium text-neutral-500">Envío:</span>{" "}
-                      {order.shipping_address}
-                    </p>
-                  )}
-                  {order.customer_notes && (
-                    <p className="mt-2 text-sm text-neutral-600">
-                      <span className="font-medium text-neutral-500">Notas:</span>{" "}
-                      {order.customer_notes}
-                    </p>
-                  )}
-
-                  <p className="mt-3 text-xs font-medium text-violet-700">
-                    Estado: {getStoreOrderStatusLabel(order.status)}
-                  </p>
-                </article>
-              ))}
-            </div>
-          )}
-        </>
-      )}
     </div>
   );
 }

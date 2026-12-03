@@ -182,6 +182,10 @@ export function createContext({ baseUrl, infraUrl, env, runsDir }) {
       }
       throw new AssertionError(`No llegó el ${label} en ${timeoutMs / 1000}s`);
     },
+    /** Estado del Mercado Pago simulado; con `payments` registra pagos para consultar. */
+    async mercadoPago(payments) {
+      return infra(payments ? "POST" : "GET", "/qa/mp", payments);
+    },
     async pushes() {
       return (await infra("GET", "/qa/push")).pushes;
     },

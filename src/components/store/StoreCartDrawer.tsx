@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { MessageCircle, Minus, Plus, ShoppingCart, X } from "lucide-react";
 import type { StoreProductRow } from "@/lib/db/queries-store";
@@ -10,7 +11,6 @@ import {
   resolveStoreProductPricing,
 } from "@/lib/store/store-pricing";
 import { FREE_SHIPPING_LABEL, FREE_SHIPPING_MIN_CENTS, qualifiesForFreeShipping } from "@/lib/store/shipping";
-import { Button } from "@/components/ui/Button";
 
 export type StoreCartItem = {
   product: StoreProductRow;
@@ -200,19 +200,28 @@ export function StoreCartDrawer({
                 </p>
               </div>
               <ShippingProgress totalCents={totalCents} />
+              {totalCents != null && (
+                <Link
+                  href="/checkout"
+                  onClick={onClose}
+                  className="flex w-full items-center justify-center rounded-full bg-violeta px-6 py-3.5 text-base font-semibold text-crema"
+                >
+                  Finalizar compra
+                </Link>
+              )}
               {whatsappUrl && (
-                <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                  <Button
-                    size="lg"
-                    className="w-full gap-2 bg-[#25D366] hover:bg-[#20bd5a]"
-                  >
-                    <MessageCircle className="h-5 w-5" aria-hidden />
-                    Pedir por WhatsApp
-                  </Button>
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-3 flex items-center justify-center gap-2 text-sm font-medium text-neutral-600 underline-offset-4 hover:underline"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden />
+                  Consultar por WhatsApp
                 </a>
               )}
               <p className="mt-2 text-center text-xs text-neutral-500">
-                Coordinamos pago y envío por chat.
+                En el siguiente paso elegís la entrega y el pago.
               </p>
             </div>
           </aside>

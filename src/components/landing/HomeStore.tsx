@@ -24,7 +24,7 @@ export async function HomeStore() {
             <h2 className={h2}>Elegí <span className="subrayado-marca">tu QR</span></h2>
           </div>
           <p className={cn(lead, "lg:max-w-[28em]")}>
-            Agregás al carrito y cerrás el pedido por WhatsApp. Todos incluyen el primer año del Plan Pro.
+            Comprás online y pagás por transferencia. Todos incluyen el primer año del Plan Pro.
           </p>
         </div>
 

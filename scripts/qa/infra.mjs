@@ -70,6 +70,7 @@ function neonError(error) {
 
 const mails = [];
 const pushes = [];
+const mp = { preferences: [], payments: {} };
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -125,6 +126,21 @@ const http = createServer(async (req, res) => {
       }
       res.writeHead(201);
       return res.end();
+    }
+
+    // Mercado Pago simulado: la app nunca habla con el real durante las pruebas.
+    if (req.method === "POST" && url.pathname === "/mp/checkout/preferences") {
+      const body = JSON.parse((await readBody(req)).toString("utf8"));
+      mp.preferences.push({ authorization: req.headers.authorization, body });
+      return sendJson(res, 201, { id: `pref-${mp.preferences.length}`, init_point: `https://mp.qa.local/pagar/${mp.preferences.length}` });
+    }
+    if (req.method === "GET" && url.pathname.startsWith("/mp/v1/payments/")) {
+      const payment = mp.payments[url.pathname.split("/").pop()];
+      return payment ? sendJson(res, 200, payment) : sendJson(res, 404, { error: "not_found" });
+    }
+    if (url.pathname === "/qa/mp") {
+      if (req.method === "POST") Object.assign(mp.payments, JSON.parse((await readBody(req)).toString("utf8")));
+      return sendJson(res, 200, mp);
     }
 
     if (url.pathname === "/qa/health") return sendJson(res, 200, { ok: true });

@@ -31,7 +31,7 @@ export function HomeHero() {
               <a href="#catalogo" className={botonPrimario}>Elegí tu QR →</a>
               <Link href="/activar" className={botonContorno}>Ya tengo uno: activarlo</Link>
             </div>
-            <p className="mt-[18px] text-[15px] opacity-75">Para personas y mascotas · Pedido por WhatsApp</p>
+            <p className="mt-[18px] text-[15px] opacity-75">Para personas y mascotas · Comprá online</p>
           </div>
 
           <div className="relative h-[400px] lg:h-[620px]">

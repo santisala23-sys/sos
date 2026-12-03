@@ -32,7 +32,7 @@ export async function StoreCatalogSection() {
               </span>
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
-              Agregá al carrito y pedí por WhatsApp.
+              Agregá al carrito y comprá online.
             </p>
           </div>
           <Link

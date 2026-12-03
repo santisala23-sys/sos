@@ -15,7 +15,9 @@ import {
   Server,
   ShieldAlert,
   ShoppingBag,
+  ShoppingCart,
   Users,
+  Wallet,
 } from "lucide-react";
 import { SosmeLogo } from "@/components/landing/SosmeLogo";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
@@ -23,6 +25,8 @@ import { cn } from "@/lib/utils/cn";
 
 export type AdminTab =
   | "overview"
+  | "orders"
+  | "payments"
   | "tickets"
   | "sales"
   | "users"
@@ -52,6 +56,8 @@ const NAV_GROUPS: {
   {
     label: "Negocio",
     items: [
+      { id: "orders", label: "Pedidos", icon: <ShoppingCart className="h-4 w-4" /> },
+      { id: "payments", label: "Cobros", icon: <Wallet className="h-4 w-4" /> },
       { id: "tickets", label: "Tickets", icon: <LifeBuoy className="h-4 w-4" /> },
       { id: "sales", label: "Ventas", icon: <Receipt className="h-4 w-4" /> },
     ],
@@ -81,6 +87,7 @@ type AdminSidebarProps = {
   tab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
   newTickets: number;
+  ordersToAttend: number;
   mobileOpen: boolean;
   onMobileOpenChange: (open: boolean) => void;
 };
@@ -89,11 +96,13 @@ function SidebarNav({
   tab,
   onTabChange,
   newTickets,
+  ordersToAttend,
   onNavigate,
 }: {
   tab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
   newTickets: number;
+  ordersToAttend: number;
   onNavigate?: () => void;
 }) {
   return (
@@ -130,12 +139,12 @@ function SidebarNav({
                     {item.icon}
                   </span>
                   {item.label}
-                  {item.id === "tickets" && newTickets > 0 && (
+                  {(item.id === "tickets" ? newTickets : item.id === "orders" ? ordersToAttend : 0) > 0 && (
                     <span
                       className="ml-auto mr-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-medium text-white"
-                      aria-label={`${newTickets} tickets nuevos`}
+                      aria-label={item.id === "tickets" ? `${newTickets} tickets nuevos` : `${ordersToAttend} pedidos para atender`}
                     >
-                      {newTickets > 99 ? "99+" : newTickets}
+                      {item.id === "tickets" ? newTickets : ordersToAttend}
                     </span>
                   )}
                 </button>
@@ -168,6 +177,7 @@ export function AdminSidebar({
   tab,
   onTabChange,
   newTickets,
+  ordersToAttend,
   mobileOpen,
   onMobileOpenChange,
 }: AdminSidebarProps) {
@@ -196,6 +206,7 @@ export function AdminSidebar({
             tab={tab}
             onTabChange={onTabChange}
             newTickets={newTickets}
+            ordersToAttend={ordersToAttend}
             onNavigate={() => onMobileOpenChange(false)}
           />
         </SidebarPanel>

@@ -9,7 +9,8 @@ export type RateLimitPreset =
   | "public"
   | "contact"
   | "scanPush"
-  | "tickets";
+  | "tickets"
+  | "orders";
 
 const PRESETS: Record<
   RateLimitPreset,
@@ -29,6 +30,8 @@ const PRESETS: Record<
   scanPush: { limit: 1, windowMs: 5 * 60 * 1000 },
   /** Reportes de problemas por cuenta */
   tickets: { limit: 5, windowMs: 60 * 60 * 1000 },
+  /** Pedidos y arrepentimientos de la tienda, por IP */
+  orders: { limit: 20, windowMs: 60 * 60 * 1000 },
 };
 
 export type RateLimitResult =

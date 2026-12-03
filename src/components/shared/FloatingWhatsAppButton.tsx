@@ -21,6 +21,9 @@ export function FloatingWhatsAppButton() {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/activar/") ||
     pathname.startsWith("/vet-view/") ||
+    // En la compra taparía el formulario; el pedido tiene sus propios botones de WhatsApp.
+    pathname === "/checkout" ||
+    pathname.startsWith("/pedido/") ||
     pathname.endsWith("/libreta")
   ) {
     return null;

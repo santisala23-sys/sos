@@ -26,6 +26,8 @@ function readConsentCookie(): ReturnType<typeof parseCookieConsent> {
 function loadGtm() {
   if (!GTM_ID || typeof window === "undefined") return;
   if (document.getElementById("gtm-script")) return;
+  // La dirección de un pedido es su clave de acceso: no se comparte con analítica.
+  if (window.location.pathname.startsWith("/pedido/")) return;
 
   const w = window as Window & { dataLayer?: unknown[] };
   w.dataLayer = w.dataLayer ?? [];

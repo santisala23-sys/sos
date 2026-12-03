@@ -24,6 +24,7 @@ import {
   formatStorePriceForOrder,
   resolveStoreProductPricing,
 } from "@/lib/store/store-pricing";
+import { useCart, type Cart } from "@/lib/store/cart";
 import { StoreCartDrawer } from "@/components/store/StoreCartDrawer";
 import { ProductImageCarousel } from "@/components/store/ProductImageCarousel";
 import {
@@ -33,7 +34,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils/cn";
 
-type CartLine = Record<string, number>;
+type CartLine = Cart;
 
 type StoreCheckoutProps = {
   products: StoreProductRow[];
@@ -331,7 +332,7 @@ export function StoreCheckout({
 }: StoreCheckoutProps) {
   const combos = useMemo(() => allProducts.filter(isCombo), [allProducts]);
   const products = useMemo(() => allProducts.filter((p) => !isCombo(p)), [allProducts]);
-  const [cart, setCart] = useState<CartLine>({});
+  const { cart, add, setQty } = useCart();
   const [cartOpen, setCartOpen] = useState(false);
   const [slideIndex, setSlideIndex] = useState(products.length);
   const [cardsVisible, setCardsVisible] = useState(1);
@@ -488,17 +489,8 @@ export function StoreCheckout({
     return () => window.cancelAnimationFrame(id);
   }, [animateSlide]);
 
-  function setQty(productId: string, qty: number) {
-    setCart((prev) => {
-      const next = { ...prev };
-      if (qty <= 0) delete next[productId];
-      else next[productId] = Math.min(qty, 99);
-      return next;
-    });
-  }
-
   function addToCart(productId: string) {
-    setQty(productId, (cart[productId] ?? 0) + 1);
+    add(productId);
     setCartOpen(true);
   }
 

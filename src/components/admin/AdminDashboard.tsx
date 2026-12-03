@@ -31,6 +31,8 @@ import {
   type AdminDetailTarget,
 } from "@/components/admin/AdminDetailPanel";
 import { AdminLegalPanel } from "@/components/admin/AdminLegalPanel";
+import { AdminOrdersPanel } from "@/components/admin/AdminOrdersPanel";
+import { AdminPaymentsPanel } from "@/components/admin/AdminPaymentsPanel";
 import { AdminMaintenancePanel } from "@/components/admin/AdminMaintenancePanel";
 import { AdminPrintTemplatesPanel } from "@/components/admin/AdminPrintTemplatesPanel";
 import { AdminProductBatchesPanel } from "@/components/admin/AdminProductBatchesPanel";
@@ -156,6 +158,19 @@ export function AdminDashboard() {
   const [profilesRefreshKey, setProfilesRefreshKey] = useState(0);
   const [panelRefreshKey, setPanelRefreshKey] = useState(0);
   const [newTickets, setNewTickets] = useState(0);
+  const [ordersToAttend, setOrdersToAttend] = useState(0);
+
+  const loadOrderCount = useCallback(async () => {
+    const res = await fetch("/api/admin/store-orders?count=1").catch(() => null);
+    if (!res?.ok) return;
+    setOrdersToAttend((await res.json()).attention ?? 0);
+  }, []);
+
+  useEffect(() => {
+    loadOrderCount();
+    const interval = setInterval(loadOrderCount, 60000);
+    return () => clearInterval(interval);
+  }, [loadOrderCount]);
 
   useEffect(() => {
     let cancelled = false;
@@ -236,6 +251,10 @@ export function AdminDashboard() {
       ? "Métricas en tiempo real de usuarios, escaneos, API y alertas."
       : tab === "profiles"
         ? "QRs activos de toda la plataforma: tutor, user, tag, filtros y formato."
+        : tab === "orders"
+          ? "Compras de la tienda web: cotizá envíos, confirmá pagos y seguí cada pedido."
+          : tab === "payments"
+            ? "Datos de transferencia y conexión con Mercado Pago."
         : tab === "tickets"
           ? "Problemas que reportan los tutores desde la app."
           : tab === "sales"
@@ -247,6 +266,8 @@ export function AdminDashboard() {
     tab !== "templates" &&
     tab !== "batches" &&
     tab !== "store" &&
+    tab !== "orders" &&
+    tab !== "payments" &&
     tab !== "tickets" &&
     tab !== "sales" &&
     tab !== "legal" &&
@@ -261,6 +282,7 @@ export function AdminDashboard() {
           setSearch("");
         }}
         newTickets={newTickets}
+        ordersToAttend={ordersToAttend}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
       />
@@ -276,7 +298,7 @@ export function AdminDashboard() {
                 onClick={() => {
                   if (tab === "profiles") {
                     setProfilesRefreshKey((k) => k + 1);
-                  } else if (tab === "tickets" || tab === "sales") {
+                  } else if (tab === "tickets" || tab === "sales" || tab === "orders" || tab === "payments") {
                     setPanelRefreshKey((k) => k + 1);
                   } else {
                     loadTab();
@@ -470,6 +492,10 @@ export function AdminDashboard() {
       )}
 
       {tab === "sales" && <AdminSalesPanel key={panelRefreshKey} />}
+
+      {tab === "orders" && <AdminOrdersPanel key={panelRefreshKey} onChange={loadOrderCount} />}
+
+      {tab === "payments" && <AdminPaymentsPanel key={panelRefreshKey} />}
 
       {tab === "activity" && !loading && (
         <DataTable headers={["Beneficiario", "Tipo", "Tutor", "Ubicación", "Leído", "Fecha", ""]}>
