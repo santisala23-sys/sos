@@ -27,7 +27,7 @@ export function HomeHero() {
               Un QR en la chapita, la credencial o el casco. Quien lo escanea con la cámara ve cómo
               ayudar y te llama o te escribe por WhatsApp con un toque. Sin instalar nada.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 flex flex-wrap gap-3" data-acciones-hero>
               <a href="#catalogo" className={botonPrimario}>Elegí tu QR →</a>
               <Link href="/activar" className={botonContorno}>Ya tengo uno: activarlo</Link>
             </div>

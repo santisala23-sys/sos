@@ -34,7 +34,9 @@ import { AdminLegalPanel } from "@/components/admin/AdminLegalPanel";
 import { AdminMaintenancePanel } from "@/components/admin/AdminMaintenancePanel";
 import { AdminPrintTemplatesPanel } from "@/components/admin/AdminPrintTemplatesPanel";
 import { AdminProductBatchesPanel } from "@/components/admin/AdminProductBatchesPanel";
+import { AdminSalesPanel } from "@/components/admin/AdminSalesPanel";
 import { AdminStorePanel } from "@/components/admin/AdminStorePanel";
+import { AdminTicketsPanel } from "@/components/admin/AdminTicketsPanel";
 import {
   ADMIN_TABS,
   AdminSidebar,
@@ -60,21 +62,21 @@ function MiniBarChart({
     <div className={adminUi.card}>
       <p className={`mb-1 ${adminUi.cardTitle}`}>{label}</p>
       <p className="mb-4 text-xs text-neutral-500">Tendencia reciente</p>
-      <div className="flex h-36 items-end gap-1.5 rounded-xl bg-gradient-to-t from-violet-50/80 to-transparent p-2 pt-4">
+      <div className="flex h-36 items-end gap-1.5 rounded-2xl bg-celeste/40 p-2 pt-4">
         {data.length === 0 ? (
           <p className="text-sm text-neutral-500">Sin datos aún</p>
         ) : (
           data.map((point) => (
             <div
               key={point.bucket}
-              className="group relative flex flex-1 flex-col items-center"
+              className="group relative flex h-full flex-1 flex-col items-center justify-end"
             >
               <div
-                className="w-full min-h-[4px] rounded-t-md bg-gradient-to-t from-violet-600 to-indigo-400 shadow-sm shadow-violet-500/20 transition-all group-hover:from-violet-500 group-hover:to-indigo-300"
-                style={{ height: `${Math.max(6, (point.count / max) * 100)}%` }}
+                className="w-full min-h-[4px] rounded-t-md bg-violeta transition-colors group-hover:bg-petroleo"
+                style={{ height: `${Math.max(4, (point.count / max) * 82)}%` }}
                 title={`${point.bucket}: ${point.count}`}
               />
-              <span className="mt-2 hidden text-[9px] font-medium text-neutral-400 sm:block">
+              <span className="mt-2 hidden text-[9px] font-medium text-neutral-500 sm:block">
                 {point.bucket.slice(-5)}
               </span>
             </div>
@@ -152,6 +154,24 @@ export function AdminDashboard() {
   const [search, setSearch] = useState("");
   const [detail, setDetail] = useState<AdminDetailTarget | null>(null);
   const [profilesRefreshKey, setProfilesRefreshKey] = useState(0);
+  const [panelRefreshKey, setPanelRefreshKey] = useState(0);
+  const [newTickets, setNewTickets] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadTicketCount() {
+      const res = await fetch("/api/admin/tickets?status=nuevo").catch(() => null);
+      if (!res?.ok) return;
+      const data = await res.json();
+      if (!cancelled) setNewTickets(data.counts?.nuevo ?? 0);
+    }
+    loadTicketCount();
+    const interval = setInterval(loadTicketCount, 60000);
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, []);
 
   const loadOverview = useCallback(async () => {
     const res = await fetch("/api/admin/stats");
@@ -216,6 +236,10 @@ export function AdminDashboard() {
       ? "Métricas en tiempo real de usuarios, escaneos, API y alertas."
       : tab === "profiles"
         ? "QRs activos de toda la plataforma: tutor, user, tag, filtros y formato."
+        : tab === "tickets"
+          ? "Problemas que reportan los tutores desde la app."
+          : tab === "sales"
+            ? "Registro de ventas: nombre, producto, precio y cantidad."
         : "Gestioná usuarios, tienda, plantillas, escaneos y auditoría de seguridad.";
   const showSearch =
     tab !== "overview" &&
@@ -223,6 +247,8 @@ export function AdminDashboard() {
     tab !== "templates" &&
     tab !== "batches" &&
     tab !== "store" &&
+    tab !== "tickets" &&
+    tab !== "sales" &&
     tab !== "legal" &&
     tab !== "maintenance";
 
@@ -234,6 +260,7 @@ export function AdminDashboard() {
           setTab(nextTab);
           setSearch("");
         }}
+        newTickets={newTickets}
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
       />
@@ -249,6 +276,8 @@ export function AdminDashboard() {
                 onClick={() => {
                   if (tab === "profiles") {
                     setProfilesRefreshKey((k) => k + 1);
+                  } else if (tab === "tickets" || tab === "sales") {
+                    setPanelRefreshKey((k) => k + 1);
                   } else {
                     loadTab();
                   }
@@ -264,7 +293,7 @@ export function AdminDashboard() {
           {showSearch && (
             <div className={adminUi.toolbar}>
               <div className="relative min-w-[min(100%,20rem)] flex-1">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
                 <input
                   type="search"
                   value={search}
@@ -358,7 +387,7 @@ export function AdminDashboard() {
                     <div className="flex shrink-0 items-center gap-3 tabular-nums">
                       <span className="font-medium text-neutral-800">{ep.count}</span>
                       {ep.error_count > 0 && (
-                        <span className="text-xs text-red-400">
+                        <span className="text-xs text-red-700">
                           {ep.error_count} err
                         </span>
                       )}
@@ -436,6 +465,12 @@ export function AdminDashboard() {
 
       {tab === "store" && <AdminStorePanel />}
 
+      {tab === "tickets" && (
+        <AdminTicketsPanel key={panelRefreshKey} onNewCountChange={setNewTickets} />
+      )}
+
+      {tab === "sales" && <AdminSalesPanel key={panelRefreshKey} />}
+
       {tab === "activity" && !loading && (
         <DataTable headers={["Beneficiario", "Tipo", "Tutor", "Ubicación", "Leído", "Fecha", ""]}>
           {filterRows(scanLogs, search, [
@@ -456,7 +491,7 @@ export function AdminDashboard() {
                   {log.alert_type}
                 </span>
               </td>
-              <td className="px-4 py-3 text-xs text-neutral-400">{log.tutor_email}</td>
+              <td className="px-4 py-3 text-xs text-neutral-500">{log.tutor_email}</td>
               <td className="px-4 py-3 text-xs">
                 {log.latitude != null
                   ? `${Number(log.latitude).toFixed(4)}, ${Number(log.longitude).toFixed(4)}`
@@ -464,7 +499,7 @@ export function AdminDashboard() {
               </td>
               <td className="px-4 py-3">
                 {log.read_at ? (
-                  <span className="text-green-400">✓</span>
+                  <span className="text-green-700">✓</span>
                 ) : (
                   <span className="text-amber-400">●</span>
                 )}
@@ -523,13 +558,13 @@ export function AdminDashboard() {
                   {log.event_type}
                 </span>
               </td>
-              <td className="px-4 py-3 font-mono text-xs text-neutral-400">
+              <td className="px-4 py-3 font-mono text-xs text-neutral-500">
                 {log.user_id?.slice(0, 8) ?? "—"}
               </td>
               <td className="px-4 py-3 font-mono text-xs text-neutral-500">
                 {log.ip_hash?.slice(0, 12) ?? "—"}
               </td>
-              <td className="max-w-xs truncate px-4 py-3 text-xs text-neutral-400">
+              <td className="max-w-xs truncate px-4 py-3 text-xs text-neutral-500">
                 {log.details ? JSON.stringify(log.details) : "—"}
               </td>
               <td className="px-4 py-3 text-xs text-neutral-500">

@@ -122,6 +122,7 @@ const SUITES = [
   "account",
   "store",
   "admin",
+  "support",
   "cron",
   "security",
 ];

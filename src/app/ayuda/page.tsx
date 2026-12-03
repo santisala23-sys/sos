@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { HelpPageContent } from "@/components/help/HelpPageContent";
 import { HomeFooter } from "@/components/landing/HomeClosing";
 import { TemaMarca } from "@/components/landing/TemaMarca";
+import { ReportProblemButton } from "@/components/support/ReportProblemButton";
 import { getSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -16,6 +17,7 @@ export default async function AyudaPage() {
   return (
     <TemaMarca>
       <HelpPageContent loggedIn={Boolean(session)} />
+      {session && <ReportProblemButton />}
       <div className="bg-petroleo pb-16 lg:pb-0">
         <HomeFooter base="/" />
       </div>

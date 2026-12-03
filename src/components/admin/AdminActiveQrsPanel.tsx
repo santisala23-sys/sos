@@ -170,7 +170,7 @@ export function AdminActiveQrsPanel({ onManage }: AdminActiveQrsPanelProps) {
 
       <div className={`${adminUi.toolbar} flex-col items-stretch gap-3 sm:flex-row sm:items-center`}>
         <div className="relative min-w-[min(100%,18rem)] flex-1">
-          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-400" />
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-neutral-500" />
           <input
             type="search"
             value={search}
@@ -252,7 +252,7 @@ export function AdminActiveQrsPanel({ onManage }: AdminActiveQrsPanelProps) {
                       /p/{p.slug.slice(0, 14)}
                       {p.slug.length > 14 ? "…" : ""}
                     </div>
-                    <div className="mt-0.5 text-[11px] text-neutral-400">
+                    <div className="mt-0.5 text-[11px] text-neutral-500">
                       {p.scan_count} escaneos · {formatDateTime(p.created_at)}
                     </div>
                   </td>
@@ -276,7 +276,7 @@ export function AdminActiveQrsPanel({ onManage }: AdminActiveQrsPanelProps) {
                         )}
                       </div>
                     ) : (
-                      <span className="text-xs text-neutral-400">Digital</span>
+                      <span className="text-xs text-neutral-500">Digital</span>
                     )}
                   </td>
                   <td className="px-4 py-3">

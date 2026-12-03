@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   Activity,
@@ -7,6 +8,8 @@ import {
   Clock,
   FileText,
   LayoutTemplate,
+  LifeBuoy,
+  Receipt,
   Package,
   QrCode,
   Server,
@@ -14,12 +17,14 @@ import {
   ShoppingBag,
   Users,
 } from "lucide-react";
-import { BrandLogo } from "@/components/shared/BrandLogo";
+import { SosmeLogo } from "@/components/landing/SosmeLogo";
 import { HamburgerButton } from "@/components/shared/HamburgerButton";
 import { cn } from "@/lib/utils/cn";
 
 export type AdminTab =
   | "overview"
+  | "tickets"
+  | "sales"
   | "users"
   | "profiles"
   | "store"
@@ -42,6 +47,13 @@ const NAV_GROUPS: {
       { id: "users", label: "Usuarios", icon: <Users className="h-4 w-4" /> },
       { id: "profiles", label: "QRs activos", icon: <QrCode className="h-4 w-4" /> },
       { id: "activity", label: "Escaneos", icon: <Activity className="h-4 w-4" /> },
+    ],
+  },
+  {
+    label: "Negocio",
+    items: [
+      { id: "tickets", label: "Tickets", icon: <LifeBuoy className="h-4 w-4" /> },
+      { id: "sales", label: "Ventas", icon: <Receipt className="h-4 w-4" /> },
     ],
   },
   {
@@ -68,6 +80,7 @@ export const ADMIN_TABS = NAV_GROUPS.flatMap((group) => group.items);
 type AdminSidebarProps = {
   tab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
+  newTickets: number;
   mobileOpen: boolean;
   onMobileOpenChange: (open: boolean) => void;
 };
@@ -75,17 +88,19 @@ type AdminSidebarProps = {
 function SidebarNav({
   tab,
   onTabChange,
+  newTickets,
   onNavigate,
 }: {
   tab: AdminTab;
   onTabChange: (tab: AdminTab) => void;
+  newTickets: number;
   onNavigate?: () => void;
 }) {
   return (
     <nav className="space-y-6 px-3 py-4" aria-label="Administración">
       {NAV_GROUPS.map((group) => (
         <div key={group.label}>
-          <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300/70">
+          <p className="mb-2 px-3 text-[10px] font-medium uppercase tracking-[0.2em] text-menta/80">
             {group.label}
           </p>
           <div className="space-y-1">
@@ -100,23 +115,29 @@ function SidebarNav({
                     onNavigate?.();
                   }}
                   className={cn(
-                    "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition-all",
+                    "flex w-full items-center gap-3 rounded-full px-2 py-1.5 text-left text-[15px] transition-colors",
                     active
-                      ? "bg-white/15 text-white shadow-inner shadow-white/5 ring-1 ring-white/20"
-                      : "text-violet-100/75 hover:bg-white/10 hover:text-white",
+                      ? "bg-amarillo font-medium text-petroleo"
+                      : "text-crema/90 hover:bg-white/10 hover:text-crema",
                   )}
                 >
                   <span
                     className={cn(
-                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-colors",
-                      active
-                        ? "bg-gradient-to-br from-violet-400 to-indigo-500 text-white shadow-md shadow-violet-900/40"
-                        : "bg-white/5 text-violet-200",
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
+                      active ? "bg-petroleo text-amarillo" : "bg-white/10 text-menta",
                     )}
                   >
                     {item.icon}
                   </span>
                   {item.label}
+                  {item.id === "tickets" && newTickets > 0 && (
+                    <span
+                      className="ml-auto mr-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1.5 text-[11px] font-medium text-white"
+                      aria-label={`${newTickets} tickets nuevos`}
+                    >
+                      {newTickets > 99 ? "99+" : newTickets}
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -129,10 +150,12 @@ function SidebarNav({
 
 function SidebarPanel({ children }: { children: ReactNode }) {
   return (
-    <aside className="flex h-full w-[17.5rem] flex-col border-r border-violet-900/50 bg-gradient-to-b from-[#1e1145] via-[#251656] to-[#1a1038] text-white shadow-[4px_0_32px_rgba(30,17,69,0.35)]">
+    <aside id="admin-sidebar" className="flex h-full w-[17.5rem] flex-col bg-petroleo text-crema">
       <div className="border-b border-white/10 px-5 py-5">
-        <BrandLogo size="md" showMark tone="dark" />
-        <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-500/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-violet-200">
+        <Link href="/" className="inline-block text-crema" aria-label="Ir al inicio">
+          <SosmeLogo className="h-10 w-auto" />
+        </Link>
+        <p className="mt-3 block w-fit rounded-full bg-menta px-3 py-1 text-[10px] font-medium uppercase tracking-[0.18em] text-petroleo">
           Panel Administración
         </p>
       </div>
@@ -144,6 +167,7 @@ function SidebarPanel({ children }: { children: ReactNode }) {
 export function AdminSidebar({
   tab,
   onTabChange,
+  newTickets,
   mobileOpen,
   onMobileOpenChange,
 }: AdminSidebarProps) {
@@ -154,7 +178,7 @@ export function AdminSidebar({
         aria-hidden={!mobileOpen}
         tabIndex={mobileOpen ? 0 : -1}
         className={cn(
-          "fixed inset-0 z-40 bg-neutral-950/55 transition-opacity duration-150 lg:hidden",
+          "fixed inset-0 z-40 bg-petroleo/60 transition-opacity duration-150 lg:hidden",
           mobileOpen ? "pointer-events-auto opacity-100" : "pointer-events-none opacity-0",
         )}
         onClick={() => onMobileOpenChange(false)}
@@ -171,19 +195,20 @@ export function AdminSidebar({
           <SidebarNav
             tab={tab}
             onTabChange={onTabChange}
+            newTickets={newTickets}
             onNavigate={() => onMobileOpenChange(false)}
           />
         </SidebarPanel>
       </div>
 
-      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-violet-200/60 bg-white/90 px-4 py-3 backdrop-blur-md lg:hidden">
+      <div className="sticky top-0 z-30 flex items-center justify-between border-b border-petroleo/10 bg-crema/95 px-4 py-3 backdrop-blur-md lg:hidden">
         <div className="flex items-center gap-3">
           <HamburgerButton
             open={mobileOpen}
             controls="admin-sidebar"
             onClick={() => onMobileOpenChange(!mobileOpen)}
           />
-          <span className="text-sm font-bold text-neutral-900">
+          <span className="text-base font-medium text-petroleo">
             {ADMIN_TABS.find((item) => item.id === tab)?.label ?? "Admin"}
           </span>
         </div>

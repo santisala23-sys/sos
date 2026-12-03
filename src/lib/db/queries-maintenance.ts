@@ -1,4 +1,5 @@
 import { getSql } from "@/lib/db/index";
+import { deleteSupportTicketsByUser } from "@/lib/db/queries-support";
 
 export type DeletionRequestRow = {
   id: string;
@@ -57,6 +58,7 @@ export async function anonymizeAccountNow(userId: string): Promise<boolean> {
   // Eliminar datos operativos.
   await sql`DELETE FROM qr_profiles WHERE tutor_id = ${userId}`;
   await sql`DELETE FROM push_subscriptions WHERE user_id = ${userId}`;
+  await deleteSupportTicketsByUser(userId);
   return true;
 }
 

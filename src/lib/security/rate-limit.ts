@@ -8,7 +8,8 @@ export type RateLimitPreset =
   | "admin"
   | "public"
   | "contact"
-  | "scanPush";
+  | "scanPush"
+  | "tickets";
 
 const PRESETS: Record<
   RateLimitPreset,
@@ -26,6 +27,8 @@ const PRESETS: Record<
   contact: { limit: 10, windowMs: 60 * 1000 },
   /** Push por apertura de un QR: uno por perfil cada 5 minutos */
   scanPush: { limit: 1, windowMs: 5 * 60 * 1000 },
+  /** Reportes de problemas por cuenta */
+  tickets: { limit: 5, windowMs: 60 * 60 * 1000 },
 };
 
 export type RateLimitResult =

@@ -14,6 +14,8 @@ const ADMIN_GETS = [
   "/api/admin/store-orders",
   "/api/admin/product-batches",
   "/api/admin/print-templates",
+  "/api/admin/tickets",
+  "/api/admin/sales",
 ];
 
 export default async function adminSuite(ctx) {

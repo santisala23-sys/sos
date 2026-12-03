@@ -136,8 +136,13 @@ body {
 }
 
 /* Donde hay barra fija en celular, los botones flotantes suben para no taparla. */
+/* En la ayuda con sesión, el botón de reportar un problema reemplaza al de WhatsApp. */
+body:has(.boton-reporte) .boton-whatsapp {
+  display: none;
+}
+
 @media (max-width: 1023px) {
-  body:has(.barra-movil) .sobre-barra {
+  body:has(.barra-movil[data-visible="true"]) .sobre-barra {
     bottom: calc(5.75rem + env(safe-area-inset-bottom));
   }
 }

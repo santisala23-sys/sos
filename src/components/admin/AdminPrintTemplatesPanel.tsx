@@ -573,7 +573,7 @@ export function AdminPrintTemplatesPanel() {
         <AdminLoading label="Cargando plantillas..." />
       ) : templates.length === 0 ? (
         <AdminEmptyState>
-          <LayoutTemplate className="mx-auto h-10 w-10 text-violet-400" />
+          <LayoutTemplate className="mx-auto h-10 w-10 text-violet-600" />
           <p className="mt-3 font-medium text-neutral-700">Todavía no hay plantillas.</p>
           <button type="button" onClick={startNew} className={`mt-4 ${adminUi.primaryBtn}`}>
             Crear la primera
@@ -602,7 +602,7 @@ export function AdminPrintTemplatesPanel() {
                     {template.cut_layer_enabled ? (
                       <span className="text-fuchsia-700">Sí</span>
                     ) : (
-                      <span className="text-neutral-400">No</span>
+                      <span className="text-neutral-500">No</span>
                     )}
                   </td>
                   <td className="px-4 py-3">

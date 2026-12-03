@@ -51,21 +51,21 @@ export function AdminStatCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-2xl border p-5 shadow-lg transition-all hover:-translate-y-0.5 hover:shadow-xl",
+        "relative overflow-hidden rounded-[22px] border p-5",
         styles.card,
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] opacity-65">
+          <p className="text-[11px] font-medium uppercase tracking-[0.16em]">
             {label}
           </p>
-          <p className="mt-2 text-3xl font-black tabular-nums tracking-tight">{value}</p>
-          {sub && <p className="mt-1 text-xs font-medium opacity-70">{sub}</p>}
+          <p className="mt-2 text-3xl font-medium tabular-nums tracking-tight">{value}</p>
+          {sub && <p className="mt-1 text-xs font-medium opacity-85">{sub}</p>}
         </div>
         <span
           className={cn(
-            "flex h-11 w-11 shrink-0 items-center justify-center rounded-xl shadow-lg transition-transform group-hover:scale-105",
+            "flex h-11 w-11 shrink-0 items-center justify-center rounded-full",
             styles.icon,
           )}
         >

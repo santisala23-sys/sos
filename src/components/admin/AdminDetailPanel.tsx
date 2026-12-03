@@ -300,7 +300,7 @@ export function AdminDetailPanel({
             </p>
           )}
           {success && (
-            <p className="mb-4 rounded-lg bg-green-950/60 px-4 py-3 text-sm text-green-300">
+            <p className="mb-4 rounded-lg bg-green-50 px-4 py-3 text-sm text-green-800">
               {success}
             </p>
           )}
@@ -308,7 +308,7 @@ export function AdminDetailPanel({
           {!loading && target.type === "user" && user && (
             <div className="space-y-5">
               <div className={adminUi.panelSection}>
-                <p className="font-mono text-violet-300">{user.email}</p>
+                <p className="font-mono text-violet-700">{user.email}</p>
                 <p className="mt-1 text-neutral-500">
                   ID: <span className="font-mono">{user.id}</span>
                 </p>
@@ -342,7 +342,7 @@ export function AdminDetailPanel({
                   }
                   className="rounded border-neutral-600"
                 />
-                <span className="text-sm text-neutral-200">Acceso administrador</span>
+                <span className="text-sm text-neutral-800">Acceso administrador</span>
               </label>
 
               <Button onClick={saveUser} disabled={saving} className="w-full">
@@ -351,7 +351,7 @@ export function AdminDetailPanel({
 
               {userProfiles.length > 0 && (
                 <div>
-                  <p className="mb-2 text-sm font-semibold text-neutral-300">
+                  <p className="mb-2 text-sm font-semibold text-neutral-700">
                     Perfiles ({userProfiles.length})
                   </p>
                   <ul className="space-y-2">
@@ -365,7 +365,7 @@ export function AdminDetailPanel({
                           href={getPublicProfileUrl(p.slug)}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-violet-400 hover:underline"
+                          className="text-violet-600 hover:underline"
                         >
                           /p/{p.slug}
                         </a>
@@ -384,7 +384,7 @@ export function AdminDetailPanel({
                   href={getPublicProfileUrl(profile.slug)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 rounded-lg bg-violet-900/50 px-3 py-1.5 text-xs text-violet-200 hover:bg-violet-900"
+                  className="inline-flex items-center gap-1 rounded-lg bg-violet-100 px-3 py-1.5 text-xs text-violet-800 hover:bg-violet-200"
                 >
                   <ExternalLink className="h-3 w-3" />
                   Abrir perfil público
@@ -573,7 +573,7 @@ export function AdminDetailPanel({
               <div
                 className={`rounded-xl border px-4 py-3 text-sm font-bold uppercase ${
                   scan.alert_type === "sos"
-                    ? "border-red-800 bg-red-950/60 text-red-300"
+                    ? "border-red-200 bg-red-50 text-red-800"
                     : "border-neutral-200 bg-neutral-50 text-neutral-700"
                 }`}
               >
@@ -663,12 +663,12 @@ export function AdminDetailPanel({
               {scan.scanner_note && (
                 <div className="rounded-lg bg-white px-4 py-3 text-sm shadow-sm">
                   <p className="text-xs text-neutral-500">Nota del escaneo</p>
-                  <p className="mt-1 text-neutral-200">{scan.scanner_note}</p>
+                  <p className="mt-1 text-neutral-800">{scan.scanner_note}</p>
                 </div>
               )}
 
               <div>
-                <p className="mb-2 text-sm font-semibold text-neutral-300">
+                <p className="mb-2 text-sm font-semibold text-neutral-700">
                   Mensajes ({scan.messages.length})
                 </p>
                 {scan.messages.length === 0 ? (
@@ -680,7 +680,7 @@ export function AdminDetailPanel({
                         key={msg.id}
                         className={`rounded-lg px-3 py-2 text-sm ${
                           msg.sender === "tutor"
-                            ? "bg-violet-950/60 text-violet-100"
+                            ? "bg-violet-100 text-violet-900"
                             : "bg-neutral-100 text-neutral-800"
                         }`}
                       >

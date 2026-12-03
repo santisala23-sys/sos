@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { clash, pramukh } from "@/components/landing/fonts";
-import { Closing, HomeFooter, MobileBar } from "@/components/landing/HomeClosing";
+import { Closing, HomeFooter } from "@/components/landing/HomeClosing";
+import { MobileBar } from "@/components/landing/MobileBar";
 import { HomeNav } from "@/components/landing/HomeNav";
 import { botonContorno, botonPrimario, eyebrow, h2, lead, section, wrap } from "@/components/landing/ui";
 import { ScrollToHashOnLoad } from "@/components/shared/ScrollToHashOnLoad";
@@ -74,7 +75,7 @@ export function ServiceLanding({
                 {look.headline[0]} <span className="subrayado-marca">{look.headline[1]}</span>
               </h1>
               <p className={lead}>{service.heroSupport}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap gap-3" data-acciones-hero>
                 <a href="#catalogo" className={botonPrimario}>Elegí tu QR →</a>
                 <Link href="/activar" className={botonContorno}>Ya tengo uno: activarlo</Link>
               </div>

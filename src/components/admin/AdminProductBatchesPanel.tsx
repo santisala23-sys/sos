@@ -37,7 +37,7 @@ function ActivationProgress({
   return (
     <div className="min-w-[120px]">
       <div className="mb-1 flex items-center justify-between text-xs tabular-nums">
-        <span className="text-green-400">{claimed} activos</span>
+        <span className="text-green-700">{claimed} activos</span>
         <span className="text-neutral-500">{pct}%</span>
       </div>
       <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
@@ -281,16 +281,16 @@ export function AdminProductBatchesPanel() {
         className={adminUi.formCard}
       >
         <div className="flex items-center gap-2 text-neutral-900">
-          <Plus className="h-5 w-5 text-violet-400" aria-hidden />
+          <Plus className="h-5 w-5 text-violet-600" aria-hidden />
           <h2 className="text-lg font-bold">Nuevo lote de activación</h2>
         </div>
-        <p className="mt-1 text-sm text-neutral-400">
+        <p className="mt-1 text-sm text-neutral-500">
           Genera códigos únicos y URLs para imprenta. La categoría define el
           formulario que ve quien activa el QR (persona, mascota u objeto).
         </p>
 
         <fieldset className="mt-6">
-          <legend className="text-sm font-medium text-neutral-300">
+          <legend className="text-sm font-medium text-neutral-700">
             Categoría del QR *
           </legend>
           <div className="mt-2 grid gap-2 sm:grid-cols-3">
@@ -307,15 +307,15 @@ export function AdminProductBatchesPanel() {
                   key={option.value}
                   className={`flex cursor-pointer flex-col gap-1 rounded-xl border px-3 py-3 transition-colors ${
                     selected
-                      ? "border-violet-500 bg-violet-950/40 text-white"
-                      : "border-neutral-700 bg-neutral-900/40 text-neutral-300 hover:border-violet-700"
+                      ? "border-violet-600 bg-violet-100 text-neutral-900"
+                      : "border-neutral-200 bg-white text-neutral-800 hover:border-violet-400"
                   }`}
                 >
                   <span className="flex items-center gap-2 text-sm font-semibold">
                     <Icon className="h-4 w-4" aria-hidden />
                     {option.label}
                   </span>
-                  <span className="text-xs leading-snug text-neutral-400">
+                  <span className="text-xs leading-snug text-neutral-500">
                     {option.value === "pet"
                       ? "Chapita, collar o libreta de mascota"
                       : option.value === "object"
@@ -337,7 +337,7 @@ export function AdminProductBatchesPanel() {
         </fieldset>
 
         <div className="mt-6 grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm text-neutral-300">
+          <label className="block text-sm text-neutral-700">
             Partner / marca *
             <input
               required
@@ -347,7 +347,7 @@ export function AdminProductBatchesPanel() {
               className={`mt-1 w-full ${adminUi.inputPlain}`}
             />
           </label>
-          <label className="block text-sm text-neutral-300">
+          <label className="block text-sm text-neutral-700">
             Producto / etiqueta
             <input
               value={productLabel}
@@ -356,7 +356,7 @@ export function AdminProductBatchesPanel() {
               className={`mt-1 w-full ${adminUi.inputPlain}`}
             />
           </label>
-          <label className="block text-sm text-neutral-300">
+          <label className="block text-sm text-neutral-700">
             Cantidad (máx. 500)
             <input
               type="number"
@@ -367,7 +367,7 @@ export function AdminProductBatchesPanel() {
               className={`mt-1 w-full ${adminUi.inputPlain}`}
             />
           </label>
-          <label className="block text-sm text-neutral-300">
+          <label className="block text-sm text-neutral-700">
             Plantilla de imprenta
             <select
               value={templateId}
@@ -385,7 +385,7 @@ export function AdminProductBatchesPanel() {
               )}
             </select>
           </label>
-          <label className="block text-sm text-neutral-300 sm:col-span-2">
+          <label className="block text-sm text-neutral-700 sm:col-span-2">
             Notas internas
             <input
               value={notes}
@@ -397,7 +397,7 @@ export function AdminProductBatchesPanel() {
         </div>
 
         {error && (
-          <p className="mt-4 text-sm text-red-400" role="alert">
+          <p className="mt-4 text-sm text-red-700" role="alert">
             {error}
           </p>
         )}
@@ -413,7 +413,7 @@ export function AdminProductBatchesPanel() {
 
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-neutral-300">
+          <div className="flex items-center gap-2 text-neutral-700">
             <Package className="h-5 w-5" aria-hidden />
             <h2 className="font-semibold">Lotes existentes</h2>
           </div>
@@ -469,13 +469,13 @@ export function AdminProductBatchesPanel() {
                           )}
                         </td>
                         <td className="px-4 py-3 font-medium">{batch.partner_name}</td>
-                        <td className="px-4 py-3 text-neutral-400">
+                        <td className="px-4 py-3 text-neutral-500">
                           {batch.product_label ?? "—"}
                         </td>
                         <td className="px-4 py-3">
                           <BatchCategoryBadge type={batch.profile_type} />
                         </td>
-                        <td className="px-4 py-3 text-neutral-400">
+                        <td className="px-4 py-3 text-neutral-500">
                           {batch.template_name ?? "Default"}
                         </td>
                         <td className="px-4 py-3 tabular-nums">{batch.quantity}</td>
@@ -485,7 +485,7 @@ export function AdminProductBatchesPanel() {
                             total={batch.quantity}
                           />
                         </td>
-                        <td className="px-4 py-3 tabular-nums text-amber-300">
+                        <td className="px-4 py-3 tabular-nums text-amber-800">
                           {batch.unclaimed_count}
                           {batch.disabled_count > 0 && (
                             <span className="ml-1 text-xs text-neutral-500">
@@ -493,10 +493,10 @@ export function AdminProductBatchesPanel() {
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 tabular-nums text-green-400">
+                        <td className="px-4 py-3 tabular-nums text-green-700">
                           {batch.claimed_count}
                         </td>
-                        <td className="px-4 py-3 text-neutral-400">
+                        <td className="px-4 py-3 text-neutral-500">
                           {formatDateTime(batch.created_at)}
                         </td>
                         <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
@@ -510,7 +510,7 @@ export function AdminProductBatchesPanel() {
                             </a>
                             <a
                               href={`/api/admin/product-batches/${batch.id}?format=zip`}
-                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-violet-700/60 px-2.5 py-1.5 text-xs font-semibold text-violet-200 hover:bg-violet-950/40"
+                              className="inline-flex items-center justify-center gap-1 rounded-lg border border-violet-300 px-2.5 py-1.5 text-xs font-semibold text-violet-800 hover:bg-violet-100"
                             >
                               <Download className="h-3 w-3" aria-hidden />
                               ZIP
@@ -613,14 +613,14 @@ export function AdminProductBatchesPanel() {
                                   </thead>
                                   <tbody className="divide-y divide-neutral-100">
                                     {activations.map((activation) => (
-                                      <tr key={activation.id} className="text-neutral-300">
+                                      <tr key={activation.id} className="text-neutral-700">
                                         <td className="px-3 py-2 font-mono font-medium">
                                           {activation.activation_code}
                                         </td>
                                         <td className="px-3 py-2">
                                           <StatusBadge status={activation.status} />
                                         </td>
-                                        <td className="px-3 py-2 text-neutral-400">
+                                        <td className="px-3 py-2 text-neutral-500">
                                           {activation.claimed_at
                                             ? formatDateTime(activation.claimed_at)
                                             : "—"}

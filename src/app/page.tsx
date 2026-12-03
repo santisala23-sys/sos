@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { clash, pramukh } from "@/components/landing/fonts";
-import { Closing, Faq, HomeFooter, MobileBar } from "@/components/landing/HomeClosing";
+import { Closing, Faq, HomeFooter } from "@/components/landing/HomeClosing";
+import { MobileBar } from "@/components/landing/MobileBar";
 import { HomeHero } from "@/components/landing/HomeHero";
 import { HomeNav } from "@/components/landing/HomeNav";
 import { ForWhom, HealthBookSection, HowItWorks } from "@/components/landing/HomeSections";

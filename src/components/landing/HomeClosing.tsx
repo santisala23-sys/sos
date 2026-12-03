@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SosmeLogo } from "@/components/landing/SosmeLogo";
-import { botonAmarillo, botonContorno, botonPrimario, eyebrow, h2, lead, section, wrap } from "@/components/landing/ui";
+import { botonAmarillo, botonContorno, eyebrow, h2, lead, section, wrap } from "@/components/landing/ui";
 import { getContactMailtoUrl, getInstagramUrl, getTikTokUrl } from "@/lib/utils/brand";
 import { cn } from "@/lib/utils/cn";
 import { buildWhatsAppUrl } from "@/lib/utils/contact";
@@ -101,11 +101,3 @@ export function HomeFooter({ base = "" }: { base?: string }) {
 }
 
 /** En celular la acción principal queda siempre a mano. */
-export function MobileBar() {
-  return (
-    <div className="barra-movil fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-petroleo/10 bg-crema px-3 pb-[calc(10px+env(safe-area-inset-bottom))] pt-2.5 lg:hidden">
-      <Link href="/activar" className={cn(botonContorno, "flex-1 !text-base")}>Activar</Link>
-      <a href="#catalogo" className={cn(botonPrimario, "flex-1 !text-base")}>Elegí tu QR</a>
-    </div>
-  );
-}

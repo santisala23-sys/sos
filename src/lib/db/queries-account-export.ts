@@ -1,4 +1,5 @@
 import { getSql } from "@/lib/db/index";
+import { listSupportTicketsByUser } from "@/lib/db/queries-support";
 
 export async function getAccountExport(userId: string) {
   const sql = getSql();
@@ -16,7 +17,7 @@ export async function getAccountExport(userId: string) {
   `;
   const user = userRows[0] as Record<string, unknown> | undefined;
   if (!user) {
-    return { user: null, profiles: [], scans: [], messages: [], pushSubscriptions: [] };
+    return { user: null, profiles: [], scans: [], messages: [], pushSubscriptions: [], supportTickets: [] };
   }
 
   const profiles = (await sql`
@@ -69,6 +70,7 @@ export async function getAccountExport(userId: string) {
     scans,
     messages,
     pushSubscriptions,
+    supportTickets: await listSupportTicketsByUser(userId),
   };
 }
 
