@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { MailCheck, Loader2 } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { botonPrimario } from "@/components/landing/ui";
 import { safeRedirectPath, withRedirect } from "@/lib/utils/safe-redirect";
 
 export function VerifyEmailView({ redirectTo = null }: { redirectTo?: string | null }) {
@@ -114,7 +114,7 @@ export function VerifyEmailView({ redirectTo = null }: { redirectTo?: string | n
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col items-center text-center">
-        <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+        <span className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 text-violet-700">
           <MailCheck className="h-7 w-7" aria-hidden />
         </span>
         <p className="text-sm text-neutral-600">
@@ -140,30 +140,29 @@ export function VerifyEmailView({ redirectTo = null }: { redirectTo?: string | n
           onChange={(e) => onCodeChange(e.target.value)}
           disabled={loading}
           placeholder="______"
-          className="w-full rounded-xl border border-neutral-300 bg-white py-4 text-center font-mono text-3xl font-bold tracking-[0.5em] text-neutral-900 transition-colors placeholder:text-neutral-300 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200 disabled:opacity-60"
+          className="w-full rounded-2xl border border-neutral-300 bg-white py-4 text-center font-mono text-3xl font-bold tracking-[0.5em] text-neutral-900 transition-colors placeholder:text-neutral-300 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200 disabled:opacity-60"
         />
       </div>
 
       {error && (
         <p
-          className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800"
+          className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800"
           role="alert"
         >
           {error}
         </p>
       )}
       {info && !error && (
-        <p className="rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <p className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           {info}
         </p>
       )}
 
-      <Button
+      <button
         type="button"
-        size="lg"
         disabled={loading || code.length !== 6}
         onClick={() => void handleVerify(code)}
-        className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"
+        className={`${botonPrimario} w-full disabled:pointer-events-none disabled:opacity-50`}
       >
         {loading ? (
           <span className="flex items-center gap-2">
@@ -173,7 +172,7 @@ export function VerifyEmailView({ redirectTo = null }: { redirectTo?: string | n
         ) : (
           "Verificar y entrar"
         )}
-      </Button>
+      </button>
 
       <div className="flex flex-col items-center gap-1 text-center text-sm">
         <button

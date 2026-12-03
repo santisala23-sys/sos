@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, KeyRound } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { botonPrimario } from "@/components/landing/ui";
 
 type ResetPasswordFormProps = {
   token: string;
@@ -19,7 +19,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   const [done, setDone] = useState(false);
 
   const inputClass =
-    "w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base transition-colors focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200";
+    "w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-base transition-colors focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -61,12 +61,12 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
   if (!token) {
     return (
       <div className="flex flex-col items-center gap-4 text-center">
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+        <p className="rounded-2xl bg-red-50 px-4 py-3 text-sm text-red-800">
           El enlace no es válido o expiró. Pedí uno nuevo.
         </p>
         <Link
           href="/recuperar-contrasena"
-          className="inline-flex w-full items-center justify-center rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-800 transition hover:bg-violet-100"
+          className="inline-flex w-full items-center justify-center rounded-full border-2 border-violet-600 px-4 py-3 text-sm font-semibold text-violet-600 transition hover:bg-violet-100"
         >
           Recuperar contraseña
         </Link>
@@ -92,7 +92,7 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <div className="flex items-center justify-center gap-2 rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-900">
+      <div className="flex items-center justify-center gap-2 rounded-2xl bg-violet-100 px-4 py-3 text-sm text-violet-900">
         <KeyRound className="h-4 w-4 shrink-0" aria-hidden />
         <span>Mín. 8 caracteres, con letra y número</span>
       </div>
@@ -130,19 +130,18 @@ export function ResetPasswordForm({ token }: ResetPasswordFormProps) {
       </label>
 
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-800" role="alert">
+        <p className="rounded-2xl bg-red-50 px-4 py-3 text-center text-sm text-red-800" role="alert">
           {error}
         </p>
       )}
 
-      <Button
+      <button
         type="submit"
-        size="lg"
         disabled={loading}
-        className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"
+        className={`${botonPrimario} w-full disabled:pointer-events-none disabled:opacity-50`}
       >
         {loading ? "Guardando..." : "Guardar contraseña"}
-      </Button>
+      </button>
     </form>
   );
 }

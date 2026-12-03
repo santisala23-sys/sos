@@ -38,12 +38,6 @@ const NAV_LINKS = [
   },
 ] as const;
 
-type ProfileLimitStatus = {
-  maxProfiles: number;
-  currentCount: number;
-  activeCount?: number;
-};
-
 type TutorAccount = {
   fullName: string | null;
   email: string;
@@ -134,7 +128,6 @@ export function DashboardNavbar() {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [profileLimit, setProfileLimit] = useState<ProfileLimitStatus | null>(null);
   const [tutorAccount, setTutorAccount] = useState<TutorAccount | null>(null);
   const [unreadCount, setUnreadCount] = useState(0);
   const [profiles, setProfiles] = useState<QrProfile[]>([]);
@@ -150,7 +143,6 @@ export function DashboardNavbar() {
     fetch("/api/auth/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((d) => {
-        if (d?.plan) setProfileLimit(d.plan);
         if (d?.user) {
           setTutorAccount({
             fullName: d.user.fullName ?? null,
@@ -160,7 +152,6 @@ export function DashboardNavbar() {
         }
       })
       .catch(() => {
-        setProfileLimit(null);
         setTutorAccount(null);
       });
   }, []);
@@ -253,9 +244,6 @@ export function DashboardNavbar() {
     );
   }
 
-  const qrCount = profileLimit
-    ? `${profileLimit.activeCount ?? profileLimit.currentCount}/${profileLimit.maxProfiles} QR activos`
-    : null;
   const desktopLinks = [
     ...NAV_LINKS.map(({ href, label, id }) => ({ href, label, id: id as string, active: isActive(id) })),
     { href: "/dashboard/ayuda", label: "Ayuda", id: "ayuda", active: isAyuda },
@@ -293,7 +281,6 @@ export function DashboardNavbar() {
               <span className="block truncate text-[15px] font-medium">
                 {tutorAccount?.fullName?.trim() || tutorAccount?.email || "Panel del tutor"}
               </span>
-              {qrCount && <span className="block text-xs opacity-70">{qrCount}</span>}
             </span>
           </Link>
           <span className="hidden lg:block">
@@ -333,12 +320,6 @@ export function DashboardNavbar() {
             <p className="truncate text-[15px] font-medium">
               {tutorAccount?.fullName?.trim() || "Panel del tutor"}
             </p>
-            {profileLimit && (
-              <p className="text-xs opacity-75">
-                {(profileLimit.activeCount ?? profileLimit.currentCount)}/
-                {profileLimit.maxProfiles} QR activos
-              </p>
-            )}
           </div>
         </Link>
 

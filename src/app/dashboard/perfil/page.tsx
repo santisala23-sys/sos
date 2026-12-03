@@ -22,9 +22,10 @@ import {
 } from "lucide-react";
 import type { QrProfile } from "@/types/database";
 import type { PlanTier } from "@/lib/billing/plans";
-import { PLANS } from "@/lib/billing/plans";
 import { formatDateTime } from "@/lib/utils/format";
 import { Button } from "@/components/ui/Button";
+import { botonAmarillo, botonContorno } from "@/components/landing/ui";
+import { cn } from "@/lib/utils/cn";
 import { SetPasswordForm } from "@/components/dashboard/SetPasswordForm";
 
 type AuthMethod = "google" | "email" | "google_and_email";
@@ -107,12 +108,11 @@ function StatCard({
   label: string;
   value: string | number;
   hint?: string;
-  accent: "violet" | "teal" | "amber" | "rose";
+  accent: "violet" | "teal" | "rose";
 }) {
   const styles = {
     violet: "border-violet-100 bg-violet-50 text-violet-700",
     teal: "border-teal-100 bg-teal-50 text-teal-700",
-    amber: "border-amber-100 bg-amber-50 text-amber-700",
     rose: "border-rose-100 bg-rose-50 text-rose-700",
   }[accent];
 
@@ -229,15 +229,13 @@ export default function PerfilPage() {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() ?? "")
     .join("");
-  const planDescription =
-    PLANS[account?.plan.planTier ?? "free"]?.description ?? PLANS.free.description;
 
   if (loading) {
     return (
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
         <div className="h-48 animate-pulse rounded-3xl bg-violet-100" />
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((i) => (
+        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+          {[1, 2, 3].map((i) => (
             <div key={i} className="h-32 animate-pulse rounded-2xl bg-neutral-100" />
           ))}
         </div>
@@ -281,7 +279,7 @@ export default function PerfilPage() {
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {account?.user.emailVerified ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-bold text-emerald-100">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-3 py-1 text-xs font-bold text-emerald-800">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
                     Correo verificado
                   </span>
@@ -301,25 +299,14 @@ export default function PerfilPage() {
               </div>
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link href="/activar">
-              <Button
-                type="button"
-                className="gap-2 bg-white text-violet-800 hover:bg-violet-50"
-              >
-                <QrCode className="h-4 w-4" aria-hidden />
-                Activar producto
-              </Button>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/activar" className={botonAmarillo}>
+              <QrCode className="h-4 w-4" aria-hidden />
+              Activar producto
             </Link>
-            <Link href="/contacto">
-              <Button
-                type="button"
-                variant="secondary"
-                className="gap-2 border-white/30 bg-white/10 text-white hover:bg-white/20"
-              >
-                <MessageCircle className="h-4 w-4" aria-hidden />
-                Contacto
-              </Button>
+            <Link href="/contacto" className={cn(botonContorno, "text-white")}>
+              <MessageCircle className="h-4 w-4" aria-hidden />
+              Contacto
             </Link>
           </div>
         </div>
@@ -336,7 +323,7 @@ export default function PerfilPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-3">
         <StatCard
           icon={QrCode}
           label="Perfiles QR"
@@ -357,13 +344,6 @@ export default function PerfilPage() {
           value={account?.pushDeviceCount ?? 0}
           hint="Notificaciones push activas"
           accent="teal"
-        />
-        <StatCard
-          icon={Shield}
-          label="Capacidad del plan"
-          value={`${account?.plan.activeCount ?? activeProfiles}/${account?.plan.maxProfiles ?? 1}`}
-          hint={planDescription}
-          accent="amber"
         />
       </div>
 
@@ -426,10 +406,6 @@ export default function PerfilPage() {
           </h2>
           <dl className="mt-4">
             <InfoRow label="Plan actual" value={account?.plan.planName ?? "Inicial"} />
-            <InfoRow
-              label="Perfiles en uso"
-              value={`${account?.plan.currentCount ?? 0} de ${account?.plan.maxProfiles ?? 1}`}
-            />
             <InfoRow
               label="Perfiles activos"
               value={String(account?.plan.activeCount ?? activeProfiles)}

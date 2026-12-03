@@ -18,7 +18,8 @@ import {
   UserCircle2,
 } from "lucide-react";
 import { DashboardNavbar } from "@/components/dashboard/DashboardNavbar";
-import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
+import { HomeNav } from "@/components/landing/HomeNav";
+import { botonAmarillo, botonContorno } from "@/components/landing/ui";
 import { Button } from "@/components/ui/Button";
 import { HELP_FAQ, HELP_MANUAL } from "@/lib/help/content";
 import { cn } from "@/lib/utils/cn";
@@ -489,7 +490,7 @@ export function HelpPageContent({
       {dashboard ? null : loggedIn ? (
         <DashboardNavbar />
       ) : (
-        <MarketingNavbar variant="subpage" />
+        <HomeNav base="/" comprarHref="/#catalogo" loginHref="/login?redirect=%2Fayuda" />
       )}
 
       <main className="mx-auto w-full max-w-[88rem] px-4 pb-24 pt-10 sm:px-6 lg:px-8">
@@ -628,36 +629,13 @@ export function HelpPageContent({
             la configuración de perfiles.
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/contacto">
-              <Button
-                size="lg"
-                className="gap-2 bg-white text-violet-700 hover:bg-violet-50"
-              >
-                Ir a contacto
-                <ExternalLink className="h-4 w-4" aria-hidden />
-              </Button>
+            <Link href="/contacto" className={botonAmarillo}>
+              Ir a contacto
+              <ExternalLink className="h-4 w-4" aria-hidden />
             </Link>
-            {loggedIn ? (
-              <Link href="/dashboard">
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  className="border-white/30 bg-white/10 text-white hover:bg-white/20"
-                >
-                  Volver al panel
-                </Button>
-              </Link>
-            ) : (
-              <Link href="/login?redirect=%2Fayuda">
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  className="border-white/30 bg-white/10 text-white hover:bg-white/20"
-                >
-                  Iniciar sesión
-                </Button>
-              </Link>
-            )}
+            <Link href={loggedIn ? "/dashboard" : "/login?redirect=%2Fayuda"} className={cn(botonContorno, "text-white")}>
+              {loggedIn ? "Volver al panel" : "Iniciar sesión"}
+            </Link>
           </div>
         </section>
       </main>

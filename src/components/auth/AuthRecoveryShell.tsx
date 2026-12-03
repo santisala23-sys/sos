@@ -1,7 +1,11 @@
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import { AuthNavbar } from "@/components/auth/AuthNavbar";
-import { LegalFooter } from "@/components/legal/LegalFooter";
+import { BrandPage } from "@/components/landing/BrandPage";
+import { TemaMarca } from "@/components/landing/TemaMarca";
+import { eyebrow as eyebrowClass, wrap } from "@/components/landing/ui";
+import { cn } from "@/lib/utils/cn";
+
 type AuthRecoveryShellProps = {
   icon: LucideIcon;
   eyebrow: string;
@@ -20,44 +24,33 @@ export function AuthRecoveryShell({
   footer,
 }: AuthRecoveryShellProps) {
   return (
-    <>
-      <AuthNavbar />
+    <BrandPage nav={<AuthNavbar />}>
+      <TemaMarca>
+        <section className={cn(wrap, "pb-16 pt-9 lg:pb-24 lg:pt-16")}>
+          <div className="mx-auto w-full max-w-[480px]">
+            <div className="mb-8 text-center">
+              <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-violeta text-crema">
+                <Icon className="h-7 w-7" aria-hidden />
+              </span>
+              <p className={cn(eyebrowClass, "mt-5 text-violeta")}>{eyebrow}</p>
+              <h1 className="mt-4">{title}</h1>
+              <p className="mx-auto mt-4 max-w-sm font-light leading-relaxed">{description}</p>
+            </div>
 
-      <main className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 sm:py-14">
-        <div className="w-full max-w-md">
-          <div className="mb-8 text-center">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 to-indigo-600 text-white shadow-lg shadow-violet-500/30">
-              <Icon className="h-7 w-7" aria-hidden />
-            </span>
-            <p className="mt-5 inline-flex items-center gap-2 rounded-full border border-violet-200/80 bg-white/90 px-4 py-1.5 text-sm font-semibold text-violet-800 shadow-sm">
-              {eyebrow}
-            </p>
-            <h1 className="mt-4 text-3xl font-black tracking-tight text-neutral-900 sm:text-4xl">
-              {title}
-            </h1>
-            <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-neutral-600">
-              {description}
-            </p>
+            <div className="rounded-[28px] border border-petroleo/10 bg-white p-5 shadow-[0_18px_40px_rgba(33,80,90,.10)] sm:p-8">
+              {children}
+            </div>
+
+            {footer ?? (
+              <p className="mt-6 text-center text-[15px]">
+                <Link href="/login" className="font-medium text-violeta underline-offset-4 hover:underline">
+                  Volver a iniciar sesión
+                </Link>
+              </p>
+            )}
           </div>
-
-          <div className="rounded-[1.75rem] border border-white/90 bg-white/95 p-6 shadow-2xl shadow-violet-500/15 backdrop-blur-sm sm:p-8">
-            {children}
-          </div>
-
-          {footer ?? (
-            <p className="mt-6 text-center text-sm text-neutral-600">
-              <Link
-                href="/login"
-                className="font-semibold text-violet-700 underline-offset-2 hover:underline"
-              >
-                Volver a iniciar sesión
-              </Link>
-            </p>
-          )}
-        </div>
-      </main>
-
-      <LegalFooter compact />
-    </>
+        </section>
+      </TemaMarca>
+    </BrandPage>
   );
 }

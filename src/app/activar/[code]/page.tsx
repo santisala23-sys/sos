@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Package, PawPrint, User } from "lucide-react";
 import { ActivarMarketingLayout } from "@/components/activation/ActivarMarketingLayout";
+import { TemaMarca } from "@/components/landing/TemaMarca";
 import { ActivationClaimView } from "@/components/activation/ActivationClaimView";
 import { getSession } from "@/lib/auth/session";
 import {
@@ -59,58 +60,60 @@ export default async function ActivarPage({ params }: ActivarPageProps) {
 
   return (
     <ActivarMarketingLayout redirectPath={redirectPath}>
-      <section className="mx-auto max-w-[88rem] px-3 pb-20 pt-8 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
-        <div className="mx-auto max-w-xl">
-          <div className="text-center">
-            <div
-              className={`mx-auto h-14 w-14 items-center justify-center rounded-full bg-violeta text-crema ${compactOnMobile ? "hidden sm:flex" : "flex"}`}
-            >
-              <HeaderIcon className="h-7 w-7" aria-hidden />
-            </div>
-            <p
-              className={`text-xs font-medium uppercase tracking-[0.14em] text-violeta ${compactOnMobile ? "sm:mt-5" : "mt-5"}`}
-            >
-              Activar código
-            </p>
-            <h1 className="titulo-marca mt-2 text-[34px] sm:text-5xl">
-              {copy.title}
-            </h1>
-            {(activation.partnerName || activation.productLabel) && (
-              <p className="mt-2">
-                {activation.partnerName}
-                {activation.productLabel ? ` · ${activation.productLabel}` : ""}
+      <TemaMarca>
+        <section className="mx-auto max-w-[88rem] px-3 pb-20 pt-8 sm:px-6 sm:pb-24 sm:pt-14 lg:px-8">
+          <div className="mx-auto max-w-xl">
+            <div className="text-center">
+              <div
+                className={`mx-auto h-14 w-14 items-center justify-center rounded-full bg-violeta text-crema ${compactOnMobile ? "hidden sm:flex" : "flex"}`}
+              >
+                <HeaderIcon className="h-7 w-7" aria-hidden />
+              </div>
+              <p
+                className={`text-xs font-medium uppercase tracking-[0.14em] text-violeta ${compactOnMobile ? "sm:mt-5" : "mt-5"}`}
+              >
+                Activar código
               </p>
-            )}
-            <p
-              className={`mt-3 text-[15px] font-light leading-relaxed ${compactOnMobile ? "hidden sm:block" : ""}`}
-            >
-              {copy.subtitle}
-            </p>
-            <p className="mt-2 inline-block rounded-full bg-celeste px-3 py-1 font-mono text-xs">
-              {code}
+              <h1 className="titulo-marca mt-2 text-[34px] sm:text-5xl">
+                {copy.title}
+              </h1>
+              {(activation.partnerName || activation.productLabel) && (
+                <p className="mt-2">
+                  {activation.partnerName}
+                  {activation.productLabel ? ` · ${activation.productLabel}` : ""}
+                </p>
+              )}
+              <p
+                className={`mt-3 text-[15px] font-light leading-relaxed ${compactOnMobile ? "hidden sm:block" : ""}`}
+              >
+                {copy.subtitle}
+              </p>
+              <p className="mt-2 inline-block rounded-full bg-celeste px-3 py-1 font-mono text-xs">
+                {code}
+              </p>
+            </div>
+
+            <div className="mt-6 rounded-[28px] bg-celeste p-2 sm:mt-8 sm:p-8">
+              <ActivationClaimView
+                code={code}
+                activation={activation}
+                isLoggedIn={Boolean(session)}
+                redirectPath={redirectPath}
+                linkableProfiles={linkableProfiles}
+              />
+            </div>
+
+            <p className="mt-8 text-center text-sm">
+              <Link
+                href="/activar"
+                className="font-medium text-violeta underline-offset-4 hover:underline"
+              >
+                ← Cómo escanear con la cámara
+              </Link>
             </p>
           </div>
-
-          <div className="mt-6 rounded-[28px] bg-celeste p-2 sm:mt-8 sm:p-8">
-            <ActivationClaimView
-              code={code}
-              activation={activation}
-              isLoggedIn={Boolean(session)}
-              redirectPath={redirectPath}
-              linkableProfiles={linkableProfiles}
-            />
-          </div>
-
-          <p className="mt-8 text-center text-sm">
-            <Link
-              href="/activar"
-              className="font-medium text-violeta underline-offset-4 hover:underline"
-            >
-              ← Cómo escanear con la cámara
-            </Link>
-          </p>
-        </div>
-      </section>
+        </section>
+      </TemaMarca>
     </ActivarMarketingLayout>
   );
 }

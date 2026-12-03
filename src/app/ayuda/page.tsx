@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { HelpPageContent } from "@/components/help/HelpPageContent";
-import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { HomeFooter } from "@/components/landing/HomeClosing";
+import { TemaMarca } from "@/components/landing/TemaMarca";
 import { getSession } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
@@ -13,9 +14,11 @@ export default async function AyudaPage() {
   const session = await getSession();
 
   return (
-    <>
+    <TemaMarca>
       <HelpPageContent loggedIn={Boolean(session)} />
-      <MarketingFooter />
-    </>
+      <div className="bg-petroleo pb-16 lg:pb-0">
+        <HomeFooter base="/" />
+      </div>
+    </TemaMarca>
   );
 }

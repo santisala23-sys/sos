@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Mail } from "lucide-react";
-import { Button } from "@/components/ui/Button";
+import { botonPrimario } from "@/components/landing/ui";
 
 export function ForgotPasswordForm() {
   const [email, setEmail] = useState("");
@@ -11,7 +11,7 @@ export function ForgotPasswordForm() {
   const [sent, setSent] = useState(false);
 
   const inputClass =
-    "w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-base transition-colors focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200";
+    "w-full rounded-2xl border border-neutral-300 bg-white px-4 py-3 text-base transition-colors focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200";
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -43,7 +43,7 @@ export function ForgotPasswordForm() {
   if (sent) {
     return (
       <div className="flex flex-col items-center gap-5 text-center">
-        <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-100 text-violet-700">
+        <span className="flex h-14 w-14 items-center justify-center rounded-full bg-violet-100 text-violet-700">
           <Mail className="h-7 w-7" aria-hidden />
         </span>
         <div>
@@ -77,19 +77,18 @@ export function ForgotPasswordForm() {
       </label>
 
       {error && (
-        <p className="rounded-xl bg-red-50 px-4 py-3 text-center text-sm text-red-800" role="alert">
+        <p className="rounded-2xl bg-red-50 px-4 py-3 text-center text-sm text-red-800" role="alert">
           {error}
         </p>
       )}
 
-      <Button
+      <button
         type="submit"
-        size="lg"
         disabled={loading}
-        className="w-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-700 hover:to-indigo-700"
+        className={`${botonPrimario} w-full disabled:pointer-events-none disabled:opacity-50`}
       >
         {loading ? "Enviando..." : "Enviar enlace por email"}
-      </Button>
+      </button>
     </form>
   );
 }

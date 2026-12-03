@@ -551,7 +551,6 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "cuenta-limites",
         title: "Límite de perfiles",
         paragraphs: [
-          "El contador X/Y QR activos en el menú indica cuántos perfiles tenés respecto al plan.",
           "Si intentás crear más y llegaste al tope, aparece un aviso con enlace a contacto para ampliar.",
           "Con el Plan Base tenés las funciones esenciales de emergencia. El Plan Pro amplía capacidades (ver capítulo 13).",
         ],

@@ -141,3 +141,102 @@ body {
     bottom: calc(5.75rem + env(safe-area-inset-bottom));
   }
 }
+
+/* Pantallas con la paleta de la marca: se redefinen los colores genéricos mientras haya un .tema-marca. */
+body:has(.tema-marca) {
+  --background: #fffff5;
+  --foreground: #21505a;
+  --color-violet-50: #f0f6ff;
+  --color-violet-100: #d1e7ff;
+  --color-violet-200: #bdd5ff;
+  --color-violet-300: #a2b8ff;
+  --color-violet-400: #8586fe;
+  --color-violet-500: #7576fe;
+  --color-violet-600: #6465fe;
+  --color-violet-700: #5455e0;
+  --color-violet-800: #3d3fae;
+  --color-violet-900: #21505a;
+  --color-violet-950: #14343c;
+  --color-purple-50: #f0f6ff;
+  --color-purple-100: #d1e7ff;
+  --color-purple-200: #bdd5ff;
+  --color-purple-300: #a2b8ff;
+  --color-purple-400: #8586fe;
+  --color-purple-500: #7576fe;
+  --color-purple-600: #6465fe;
+  --color-purple-700: #5455e0;
+  --color-purple-800: #3d3fae;
+  --color-purple-900: #21505a;
+  --color-purple-950: #14343c;
+  --color-indigo-50: #f0f6ff;
+  --color-indigo-100: #d1e7ff;
+  --color-indigo-200: #bdd5ff;
+  --color-indigo-300: #a2b8ff;
+  --color-indigo-400: #8586fe;
+  --color-indigo-500: #7576fe;
+  --color-indigo-600: #6465fe;
+  --color-indigo-700: #6465fe;
+  --color-indigo-800: #5a5bf0;
+  --color-indigo-900: #5455e0;
+  --color-indigo-950: #14343c;
+  --color-neutral-50: #f8faf3;
+  --color-neutral-100: #eef3ec;
+  --color-neutral-200: #e0e9e5;
+  --color-neutral-300: #c6d5d4;
+  --color-neutral-400: #8fa8ac;
+  --color-neutral-500: #5f7f86;
+  --color-neutral-600: #47696f;
+  --color-neutral-700: #34606a;
+  --color-neutral-800: #285660;
+  --color-neutral-900: #21505a;
+  --color-neutral-950: #12323a;
+  --color-teal-50: #e9fbf3;
+  --color-teal-100: #bef3df;
+  --color-teal-200: #a3e6d0;
+  --color-teal-300: #7cd1bc;
+  --color-teal-400: #4cb3a2;
+  --color-teal-500: #2f8f85;
+  --color-teal-600: #2a747a;
+  --color-teal-700: #26626b;
+  --color-teal-800: #21505a;
+  --color-teal-900: #1a404a;
+  --color-teal-950: #102a31;
+  --color-emerald-50: #e9fbf3;
+  --color-emerald-100: #bef3df;
+  --color-emerald-200: #a3e6d0;
+  --color-emerald-300: #7cd1bc;
+  --color-emerald-400: #4cb3a2;
+  --color-emerald-500: #2f8f85;
+  --color-emerald-600: #2a747a;
+  --color-emerald-700: #26626b;
+  --color-emerald-800: #21505a;
+  --color-emerald-900: #1a404a;
+  --color-emerald-950: #102a31;
+  --color-sky-50: #eaf4ff;
+  --color-sky-100: #d1e7ff;
+  --color-sky-200: #b5d6fb;
+  --color-sky-300: #8dbbee;
+  --color-sky-400: #6a9fdc;
+  --color-sky-500: #4a82c2;
+  --color-sky-600: #3a6aa6;
+  --color-sky-700: #2f5b82;
+  --color-sky-800: #21505a;
+  --color-sky-900: #1a404a;
+  --color-sky-950: #102a31;
+}
+
+body:has(.tema-marca) .fondo-decorativo {
+  display: none;
+}
+
+.tema-marca {
+  font-family: var(--font-clash), system-ui, sans-serif;
+}
+
+.tema-marca h1 {
+  font-family: var(--font-pramukh), system-ui, sans-serif;
+  font-size: clamp(38px, 5vw, 56px);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
