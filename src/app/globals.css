@@ -143,7 +143,7 @@ body {
 }
 
 /* Pantallas con la paleta de la marca: se redefinen los colores genéricos mientras haya un .tema-marca. */
-body:has(.tema-marca) {
+body:has(.tema-marca):not(:has(.sin-tema)) {
   --background: #fffff5;
   --foreground: #21505a;
   --color-violet-50: #f0f6ff;
@@ -223,19 +223,41 @@ body:has(.tema-marca) {
   --color-sky-800: #21505a;
   --color-sky-900: #1a404a;
   --color-sky-950: #102a31;
+  --color-blue-50: #eaf4ff;
+  --color-blue-100: #d1e7ff;
+  --color-blue-200: #b5d6fb;
+  --color-blue-300: #8dbbee;
+  --color-blue-400: #6a9fdc;
+  --color-blue-500: #4a82c2;
+  --color-blue-600: #3a6aa6;
+  --color-blue-700: #2f5b82;
+  --color-blue-800: #21505a;
+  --color-blue-900: #1a404a;
+  --color-blue-950: #102a31;
+  --color-pink-50: #f0f6ff;
+  --color-pink-100: #d1e7ff;
+  --color-pink-200: #bdd5ff;
+  --color-pink-300: #a2b8ff;
+  --color-pink-400: #8586fe;
+  --color-pink-500: #7576fe;
+  --color-pink-600: #6465fe;
+  --color-pink-700: #5455e0;
+  --color-pink-800: #3d3fae;
+  --color-pink-900: #21505a;
+  --color-pink-950: #14343c;
 }
 
-body:has(.tema-marca) .fondo-decorativo {
+body:has(.tema-marca):not(:has(.sin-tema)) .fondo-decorativo {
   display: none;
 }
 
-.tema-marca {
+.tema-marca:not(:has(.sin-tema)) {
   font-family: var(--font-clash), system-ui, sans-serif;
 }
 
-.tema-marca h1 {
+.tema-marca:not(:has(.sin-tema)) h1 {
   font-family: var(--font-pramukh), system-ui, sans-serif;
-  font-size: clamp(38px, 5vw, 56px);
+  font-size: clamp(34px, 4.4vw, 52px);
   font-weight: 700;
   line-height: 0.95;
   letter-spacing: -0.02em;

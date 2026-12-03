@@ -639,7 +639,7 @@ export function PushDevicesSection({ push }: PushProps) {
                 size="sm"
                 disabled={push.loading || !canSubscribe}
                 onClick={push.testPush}
-                className="gap-1.5 border-0 bg-white text-violet-800 shadow-md hover:bg-violet-50"
+                className="gap-1.5 border-0 !bg-amarillo !bg-none text-petroleo shadow-md"
               >
                 <Bell className="h-4 w-4" aria-hidden />
                 {push.loading ? "Enviando..." : "Probar alerta"}

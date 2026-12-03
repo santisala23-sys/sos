@@ -25,14 +25,14 @@ const ACCENTS: Record<
     badge: "bg-violet-100 text-violet-800",
     chevron: "border-violet-100 bg-violet-50/80 text-violet-700",
   },
-  /** Personas — landing rose/orange */
+  /** Personas — violeta de la marca */
   rose: {
-    card: "border-rose-100/90 bg-gradient-to-br from-white via-white to-rose-50/60",
-    shadow: "shadow-rose-500/10",
-    icon: "from-rose-600 to-orange-600",
-    iconShadow: "shadow-rose-500/25",
-    badge: "bg-rose-100 text-rose-800",
-    chevron: "border-rose-100 bg-rose-50/80 text-rose-700",
+    card: "border-violet-100/90 bg-gradient-to-br from-white via-white to-violet-50/60",
+    shadow: "shadow-violet-500/10",
+    icon: "from-violet-600 to-indigo-600",
+    iconShadow: "shadow-violet-500/25",
+    badge: "bg-violet-100 text-violet-800",
+    chevron: "border-violet-100 bg-violet-50/80 text-violet-700",
   },
   /** Mascotas — landing teal/emerald */
   teal: {

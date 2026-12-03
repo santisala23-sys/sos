@@ -1,4 +1,5 @@
 import { DashboardNavbar } from "@/components/dashboard/DashboardNavbar";
+import { TemaMarca } from "@/components/landing/TemaMarca";
 
 export default function DashboardLayout({
   children,
@@ -8,7 +9,7 @@ export default function DashboardLayout({
   return (
     <>
       <DashboardNavbar />
-      {children}
+      <TemaMarca>{children}</TemaMarca>
     </>
   );
 }

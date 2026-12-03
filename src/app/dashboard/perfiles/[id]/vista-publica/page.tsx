@@ -43,9 +43,9 @@ export default async function TutorPublicPreviewPage({ params }: PageProps) {
   }
 
   return (
-    <EmergencyProfileView
-      profile={profile}
-      previewMode
-    />
+    // La vista previa mantiene los colores de la página pública, no los del panel.
+    <div className="sin-tema flex flex-1 flex-col">
+      <EmergencyProfileView profile={profile} previewMode />
+    </div>
   );
 }
