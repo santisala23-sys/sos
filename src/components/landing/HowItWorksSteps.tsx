@@ -44,11 +44,11 @@ function StepCard({ paso, index }: { paso: HowItWorksPaso; index: number }) {
         "transform-gpu transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform]",
         visible
           ? "translate-x-0 translate-y-0 opacity-100"
-          : [
+          : cn(
               "opacity-0 translate-y-8",
               fromLeft ? "max-lg:-translate-x-14" : "max-lg:translate-x-14",
               "max-lg:translate-y-3",
-            ],
+            ),
       )}
       style={{ transitionDelay: visible ? `${index * 100}ms` : "0ms" }}
     >
