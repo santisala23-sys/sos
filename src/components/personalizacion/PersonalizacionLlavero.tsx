@@ -2,10 +2,18 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { Montserrat } from "next/font/google";
 import { useMemo, useState } from "react";
 import { ArrowLeft, Minus, PawPrint, Plus, Sparkles } from "lucide-react";
 import { botonContorno, botonPrimario, wrap } from "@/components/landing/ui";
 import { cn } from "@/lib/utils/cn";
+
+/** Misma familia que «ESCANÉAME» en el llavero (geométrica, palo seco). */
+const montserratGrabado = Montserrat({
+  subsets: ["latin", "latin-ext"],
+  weight: "700",
+  display: "swap",
+});
 
 const PREVIEW_SRC = "/images/personalizacion/llavero-mascota-preview.jpg";
 const MAX_NAME_LENGTH = 14;
@@ -14,7 +22,7 @@ const LETTER_SIZE_MAX = 135;
 const LETTER_SIZE_STEP = 5;
 
 /** Zona inferior del disco (foto llavero de pie, sin texto de marca). */
-const NAME_TOP_PERCENT = 64.35;
+const NAME_TOP_PERCENT = 65.45;
 
 /** Blanco grabado suave (no #fff puro). */
 const ENGRAVED_NAME_COLOR = "#d4e6f0";
@@ -186,7 +194,8 @@ function LlaveroPreviewPanel({
           />
           <p
             className={cn(
-              "pointer-events-none absolute left-1/2 w-[30%] -translate-x-1/2 text-center font-extrabold leading-none tracking-tight",
+              montserratGrabado.className,
+              "pointer-events-none absolute left-1/2 w-[30%] -translate-x-1/2 text-center font-bold leading-none tracking-normal",
               !displayName && "opacity-35",
             )}
             style={{
@@ -202,7 +211,8 @@ function LlaveroPreviewPanel({
           </p>
         </div>
         <p className="border-t border-violet-100 bg-white/90 px-4 py-3 text-center text-xs text-neutral-600">
-          Vista previa ilustrativa. El grabado real puede variar levemente en tamaño y tipografía.
+          Vista previa con Montserrat Bold (misma línea que «ESCANÉAME»). El grabado real puede variar
+          levemente.
         </p>
       </div>
     </div>
