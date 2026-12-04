@@ -1,26 +1,48 @@
 import type { StoreOrderRow, StoreSettings } from "@/lib/db/queries-orders";
 import { sendEmail } from "@/lib/email/send-email";
+import {
+  sosmeBulletList,
+  sosmeEmailLayout,
+  sosmeHighlightPanel,
+  sosmeLinesBody,
+} from "@/lib/email/sosme-layout";
 import { formatOrderNumber, getDeliveryMethod } from "@/lib/store/checkout";
 import { formatCentsAsPesos } from "@/lib/store/store-pricing";
 import { getAppUrl } from "@/lib/utils/app-url";
-
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-}
 
 function adminEmails(): string[] {
   return (process.env.ADMIN_EMAILS ?? "").split(",").map((e) => e.trim()).filter(Boolean);
 }
 
-async function send(to: string, subject: string, lines: string[], link?: { url: string; label: string }) {
-  const html = `<div style="font-family:Arial,sans-serif;color:#21505a;font-size:15px;line-height:1.5">${lines
-    .map((line) => `<p>${escapeHtml(line)}</p>`)
-    .join("")}${
-    link
-      ? `<p><a href="${link.url}" style="display:inline-block;background:#6465fe;color:#fffff5;padding:12px 22px;border-radius:999px;text-decoration:none">${escapeHtml(link.label)}</a></p>`
-      : ""
-  }</div>`;
-  await sendEmail({ to, subject, html, text: [...lines, ...(link ? [link.url] : [])].join("\n") });
+type SendEmailContent = {
+  eyebrow: string;
+  preheader?: string;
+  lines: string[];
+  bullets?: string[];
+  highlight?: { label: string; text: string };
+  link?: { url: string; label: string };
+};
+
+async function sendBranded(to: string, subject: string, content: SendEmailContent) {
+  const bodyParts = [sosmeLinesBody(content.lines)];
+  if (content.bullets?.length) bodyParts.push(sosmeBulletList(content.bullets));
+  if (content.highlight) bodyParts.push(sosmeHighlightPanel(content.highlight.label, content.highlight.text));
+
+  const html = sosmeEmailLayout({
+    preheader: content.preheader ?? content.lines[0],
+    eyebrow: content.eyebrow,
+    bodyHtml: bodyParts.join(""),
+    cta: content.link ? { href: content.link.url, label: content.link.label } : undefined,
+  });
+
+  const text = [
+    ...content.lines,
+    ...(content.bullets ?? []),
+    ...(content.highlight ? [`${content.highlight.label}: ${content.highlight.text}`] : []),
+    ...(content.link ? [content.link.url] : []),
+  ].join("\n");
+
+  await sendEmail({ to, subject, html, text });
 }
 
 function itemLines(order: StoreOrderRow): string[] {
@@ -53,63 +75,66 @@ function paymentLines(order: StoreOrderRow, settings: StoreSettings): string[] {
 export async function sendOrderCreatedEmails(order: StoreOrderRow, settings: StoreSettings) {
   const number = formatOrderNumber(order.order_number);
   const delivery = getDeliveryMethod(order.delivery_method)?.label ?? "";
+
   await Promise.all([
-    send(
-      order.customer_email,
-      `Recibimos tu pedido ${number} — SOSme`,
-      [
+    sendBranded(order.customer_email, `Recibimos tu pedido ${number} — SOSme`, {
+      eyebrow: "Tu pedido",
+      preheader: `Pedido ${number} recibido.`,
+      lines: [
         `Hola ${order.customer_name}, recibimos tu pedido ${number}.`,
-        ...itemLines(order),
         `Entrega: ${delivery}`,
         totalLine(order),
         ...(order.status === "quoting"
           ? ["Estamos cotizando el envío: te avisamos el total para que puedas pagar."]
           : paymentLines(order, settings)),
       ],
-      orderLink(order),
-    ),
+      bullets: itemLines(order),
+      link: orderLink(order),
+    }),
     ...adminEmails().map((to) =>
-      send(
-        to,
-        `Pedido nuevo ${number}${order.status === "quoting" ? " (cotizar envío)" : ""}`,
-        [
+      sendBranded(to, `Pedido nuevo ${number}${order.status === "quoting" ? " (cotizar envío)" : ""}`, {
+        eyebrow: "Nuevo pedido",
+        lines: [
           `${order.customer_name} · ${order.customer_email} · ${order.customer_phone}`,
-          ...itemLines(order),
           `Entrega: ${delivery}${order.shipping_address ? ` — ${order.shipping_address}` : ""}`,
           totalLine(order),
         ],
-        { url: `${getAppUrl()}/admin`, label: "Abrir el panel" },
-      ),
+        bullets: itemLines(order),
+        link: { url: `${getAppUrl()}/admin?tab=orders`, label: "Abrir pedidos" },
+      }),
     ),
   ]);
 }
 
 export async function sendOrderQuotedEmail(order: StoreOrderRow, settings: StoreSettings) {
   const number = formatOrderNumber(order.order_number);
-  await send(
-    order.customer_email,
-    `Tu pedido ${number} ya tiene el envío cotizado — SOSme`,
-    [
+  await sendBranded(order.customer_email, `Tu pedido ${number} ya tiene el envío cotizado — SOSme`, {
+    eyebrow: "Envío cotizado",
+    lines: [
       `Hola ${order.customer_name}, el envío sale ${formatCentsAsPesos(order.shipping_cents ?? 0)}.`,
       totalLine(order),
       ...paymentLines(order, settings),
     ],
-    orderLink(order),
-  );
+    highlight: { label: "Listo para pagar", text: "Cuando transfieras o pagues, actualizamos el estado del pedido." },
+    link: orderLink(order),
+  });
 }
 
 export async function sendOrderPaidEmails(order: StoreOrderRow) {
   const number = formatOrderNumber(order.order_number);
   await Promise.all([
-    send(
-      order.customer_email,
-      `Confirmamos el pago de tu pedido ${number} — SOSme`,
-      [`Hola ${order.customer_name}, ya registramos tu pago. Vamos a preparar tu pedido y te avisamos.`],
-      orderLink(order),
-    ),
+    sendBranded(order.customer_email, `Confirmamos el pago de tu pedido ${number} — SOSme`, {
+      eyebrow: "Pago confirmado",
+      lines: [`Hola ${order.customer_name}, ya registramos tu pago. Vamos a preparar tu pedido y te avisamos.`],
+      link: orderLink(order),
+    }),
     ...(order.mp_payment_id
       ? adminEmails().map((to) =>
-          send(to, `Pago aprobado: pedido ${number}`, [`${order.customer_name} pagó por Mercado Pago.`, totalLine(order)]),
+          sendBranded(to, `Pago aprobado: pedido ${number}`, {
+            eyebrow: "Mercado Pago",
+            lines: [`${order.customer_name} pagó por Mercado Pago.`, totalLine(order)],
+            link: { url: `${getAppUrl()}/admin?tab=orders`, label: "Ver pedidos" },
+          }),
         )
       : []),
   ]);
@@ -117,26 +142,38 @@ export async function sendOrderPaidEmails(order: StoreOrderRow) {
 
 export async function sendOrderShippedEmail(order: StoreOrderRow) {
   const number = formatOrderNumber(order.order_number);
-  await send(
-    order.customer_email,
-    `Tu pedido ${number} está en camino — SOSme`,
-    [`Hola ${order.customer_name}, ya despachamos tu pedido.`],
-    orderLink(order),
-  );
+  await sendBranded(order.customer_email, `Tu pedido ${number} está en camino — SOSme`, {
+    eyebrow: "En camino",
+    lines: [`Hola ${order.customer_name}, ya despachamos tu pedido.`],
+    link: orderLink(order),
+  });
 }
 
-export async function sendWithdrawalEmails(input: { code: string; name: string; email: string; orderReference: string; message: string }) {
+export async function sendWithdrawalEmails(input: {
+  code: string;
+  name: string;
+  email: string;
+  orderReference: string;
+  message: string;
+}) {
   await Promise.all([
-    send(input.email, `Recibimos tu arrepentimiento (${input.code}) — SOSme`, [
-      `Hola ${input.name}, registramos tu solicitud con el código ${input.code}.`,
-      "Nos vamos a contactar para coordinar la devolución.",
-    ]),
+    sendBranded(input.email, `Recibimos tu arrepentimiento (${input.code}) — SOSme`, {
+      eyebrow: "Arrepentimiento de compra",
+      lines: [
+        `Hola ${input.name}, registramos tu solicitud con el código ${input.code}.`,
+        "Nos vamos a contactar para coordinar la devolución.",
+      ],
+    }),
     ...adminEmails().map((to) =>
-      send(to, `Arrepentimiento de compra ${input.code}`, [
-        `${input.name} · ${input.email}`,
-        `Pedido: ${input.orderReference || "sin indicar"}`,
-        input.message || "(sin comentario)",
-      ]),
+      sendBranded(to, `Arrepentimiento de compra ${input.code}`, {
+        eyebrow: "Atención requerida",
+        lines: [
+          `${input.name} · ${input.email}`,
+          `Pedido: ${input.orderReference || "sin indicar"}`,
+          input.message || "(sin comentario)",
+        ],
+        highlight: { label: "Código", text: input.code },
+      }),
     ),
   ]);
 }
