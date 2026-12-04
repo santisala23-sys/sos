@@ -10,6 +10,7 @@ import {
   type CmPieceData,
 } from "@/lib/cm/types";
 import type { SyncPayload } from "@/lib/cm/validate";
+import { argentinaToday } from "@/lib/cm/dates";
 
 export class CmError extends Error {
   constructor(message: string, public status = 400) {
@@ -36,9 +37,7 @@ function toPiece(row: Row): CmPiece {
 
 const SYNC_STALE_MS = 10 * 60_000;
 
-export type CmMonth = { month: string; total: number; pending: number };
-
-export async function getCmOverview(month: string | null) {
+export async function getCmOverview() {
   const sql = await db();
   const rows = (await sql`SELECT id, month, data, media, pending, rev FROM cm_pieces`) as Row[];
   const [state] = (await sql`
@@ -46,22 +45,11 @@ export async function getCmOverview(month: string | null) {
   `) as { connected: boolean; guiones: Record<string, string>; last_sync_at: string | null }[];
 
   const pieces = rows.map(toPiece).sort((a, b) => a.fecha.localeCompare(b.fecha) || a.id.localeCompare(b.id));
-  const months: CmMonth[] = [...new Set(pieces.map((p) => p.month))].sort().reverse().map((m) => {
-    const own = pieces.filter((p) => p.month === m);
-    return { month: m, total: own.length, pending: own.filter((p) => p.estado === "pendiente").length };
-  });
-  const today = new Date().toISOString().slice(0, 7);
-  const selected = months.find((m) => m.month === month)?.month
-    ?? months.find((m) => m.month === today)?.month
-    ?? months[0]?.month
-    ?? null;
 
   return {
-    months,
-    month: selected,
-    pieces: pieces.filter((p) => p.month === selected),
-    highlights: pieces.filter((p) => p.destacada),
-    guiones: selected ? (state?.guiones?.[selected] ?? "") : "",
+    pieces,
+    guiones: state?.guiones ?? {},
+    today: argentinaToday(),
     connected: Boolean(state?.connected),
     lastSyncAt: state?.last_sync_at ?? null,
     stale: Boolean(state?.connected) && (!state?.last_sync_at || Date.now() - new Date(state.last_sync_at).getTime() > SYNC_STALE_MS),

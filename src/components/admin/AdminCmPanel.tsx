@@ -2,27 +2,26 @@
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Copy, Download, Play } from "lucide-react";
-import type { CmMonth } from "@/lib/db/queries-cm";
+import { isInPeriod, weekStart, type CmPeriod } from "@/lib/cm/dates";
 import {
-  CM_STATES,
-  CM_STATE_LABELS,
+  CM_STATUSES,
+  CM_STATUS_LABELS,
+  cmStatus,
   driveDownloadUrl,
   driveImageUrl,
   drivePreviewUrl,
   isLockedByInstagram,
   type CmPiece,
-  type CmState,
+  type CmStatus,
 } from "@/lib/cm/types";
 import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
 import { AdminBadge, AdminEmptyState, AdminLoading, AdminSubTabs } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
 
 type Overview = {
-  months: CmMonth[];
-  month: string | null;
   pieces: CmPiece[];
-  highlights: CmPiece[];
-  guiones: string;
+  guiones: Record<string, string>;
+  today: string;
   connected: boolean;
   lastSyncAt: string | null;
   stale: boolean;
@@ -30,7 +29,7 @@ type Overview = {
 };
 
 type View = "piezas" | "guiones" | "destacadas" | "conexion";
-type Filter = CmState | "todas";
+type Filter = CmStatus | "todas";
 
 const TYPES: Record<string, string> = { post: "Post", carrusel: "Carrusel", story: "Story", reel: "Reel" };
 const PILLARS: Record<string, string> = {
@@ -40,7 +39,7 @@ const PILLARS: Record<string, string> = {
   producto: "Producto",
   prevencion: "Prevención",
 };
-const STATE_TONE = { pendiente: "amber", aprobada: "green", cambios: "violet", rechazada: "red" } as const;
+const STATUS_TONE = { pendiente: "amber", aprobada: "violet", publicada: "green", cambios: "amber", rechazada: "red" } as const;
 
 /** Las fechas de las piezas están en hora de Argentina. */
 const toDate = (fecha: string) => new Date(`${fecha.replace(" ", "T")}:00-03:00`);
@@ -59,8 +58,7 @@ function monthLabel(month: string): string {
 
 function weekLabel(fecha: string): string {
   if (!fecha) return "Sin fecha";
-  const day = new Date(`${fecha.split(" ")[0]}T12:00:00`);
-  day.setDate(day.getDate() - ((day.getDay() + 6) % 7));
+  const day = new Date(`${weekStart(fecha.slice(0, 10))}T12:00:00`);
   return `Semana del ${day.toLocaleDateString("es-AR", { day: "numeric", month: "long" })}`;
 }
 
@@ -207,7 +205,7 @@ function PieceCard({ piece, onSave }: { piece: CmPiece; onSave: (id: string, bod
     <article className={`${adminUi.card} space-y-4`} aria-label={piece.idea || piece.id}>
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-base font-medium first-letter:uppercase">{dateLabel(piece.fecha)}</h3>
-        <AdminBadge tone={STATE_TONE[piece.estado]}>{CM_STATE_LABELS[piece.estado]}</AdminBadge>
+        <AdminBadge tone={STATUS_TONE[cmStatus(piece)]}>{CM_STATUS_LABELS[cmStatus(piece)]}</AdminBadge>
         <AdminBadge>{TYPES[piece.tipo] ?? "Pieza"}</AdminBadge>
         <AdminBadge>{PILLARS[piece.pilar] ?? piece.tema}</AdminBadge>
         {piece.destacada && <AdminBadge>Destacada: {piece.destacada}</AdminBadge>}
@@ -421,7 +419,7 @@ function Highlights({ pieces }: { pieces: CmPiece[] }) {
                 <span>
                   <span className="block font-medium">{p.alt || p.idea || p.id}</span>
                   <span className="text-neutral-500">
-                    {dateLabel(p.fecha)} · {p.publicacion.destacada?.agregada ? "Agregada" : p.publicacion.instagram?.estado === "publicada" ? "Publicada: agregala" : CM_STATE_LABELS[p.estado]}
+                    {dateLabel(p.fecha)} · {p.publicacion.destacada?.agregada ? "Agregada" : p.publicacion.instagram?.estado === "publicada" ? "Publicada: agregala" : CM_STATUS_LABELS[cmStatus(p)]}
                   </span>
                 </span>
               </li>
@@ -435,17 +433,18 @@ function Highlights({ pieces }: { pieces: CmPiece[] }) {
 
 export function AdminCmPanel() {
   const [data, setData] = useState<Overview | null>(null);
-  const [month, setMonth] = useState<string | null>(null);
+  const [period, setPeriod] = useState<CmPeriod>({ kind: "proximas" });
+  const [scriptMonth, setScriptMonth] = useState<string | null>(null);
   const [view, setView] = useState<View>("piezas");
   const [filter, setFilter] = useState<Filter>("todas");
   const [error, setError] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    const res = await fetch(`/api/admin/cm${month ? `?month=${month}` : ""}`).catch(() => null);
+    const res = await fetch("/api/admin/cm").catch(() => null);
     if (!res?.ok) return setError("No se pudieron cargar las piezas");
     setError(null);
     setData(await res.json());
-  }, [month]);
+  }, []);
 
   useEffect(() => {
     const first = setTimeout(load, 0);
@@ -472,7 +471,23 @@ export function AdminCmPanel() {
 
   const lastSync = data.lastSyncAt ? new Date(data.lastSyncAt) : null;
   const { stale } = data;
-  const list = data.pieces.filter((p) => filter === "todas" || p.estado === filter);
+  const months = [...new Set(data.pieces.map((p) => p.month))].sort().reverse();
+  const scriptMonths = Object.keys(data.guiones).filter((m) => data.guiones[m]).sort().reverse();
+  const currentScripts = scriptMonth ?? scriptMonths.find((m) => m === data.today.slice(0, 7)) ?? scriptMonths[0] ?? null;
+  const inPeriod = data.pieces.filter((p) => isInPeriod(p.fecha, period, data.today));
+  const count = (status: CmStatus) => inPeriod.filter((p) => cmStatus(p) === status).length;
+  const list = inPeriod.filter((p) => filter === "todas" || cmStatus(p) === filter);
+  // Lo que quedó atrás sin salir no se ve en «De hoy en adelante»: se avisa para que no se pierda.
+  const overdue = period.kind === "proximas"
+    ? data.pieces.filter((p) => p.fecha && p.fecha.slice(0, 10) < data.today && ["pendiente", "aprobada", "cambios"].includes(cmStatus(p))).length
+    : 0;
+  const periodValue = period.kind === "mes" ? period.month : period.kind;
+
+  function changePeriod(value: string) {
+    if (value === "rango") return setPeriod({ kind: "rango", from: data?.today ?? "", to: "" });
+    if (/^\d{4}-\d{2}$/.test(value)) return setPeriod({ kind: "mes", month: value });
+    setPeriod({ kind: value as "proximas" | "hoy" | "semana" | "todas" });
+  }
 
   return (
     <div className="space-y-4">
@@ -482,9 +497,9 @@ export function AdminCmPanel() {
           active={view}
           onChange={(id) => setView(id as View)}
         />
-        {data.month && (view === "piezas" || view === "guiones") && (
-          <select aria-label="Mes" value={data.month} onChange={(e) => setMonth(e.target.value)} className={adminUi.inputPlain}>
-            {data.months.map((m) => <option key={m.month} value={m.month}>{monthLabel(m.month)} · {m.pending} pendientes</option>)}
+        {view === "guiones" && currentScripts && (
+          <select aria-label="Mes" value={currentScripts} onChange={(e) => setScriptMonth(e.target.value)} className={adminUi.inputPlain}>
+            {scriptMonths.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
           </select>
         )}
       </div>
@@ -502,16 +517,44 @@ export function AdminCmPanel() {
       {error && <p role="alert" className={adminUi.alertError}>{error}</p>}
 
       {view === "conexion" && <Connection connected={data.connected} onChange={load} />}
-      {view === "guiones" && (data.guiones ? <Scripts markdown={data.guiones} /> : <AdminEmptyState>Este mes no tiene guiones para grabar.</AdminEmptyState>)}
-      {view === "destacadas" && <Highlights pieces={data.highlights} />}
+      {view === "guiones" && (currentScripts ? <Scripts markdown={data.guiones[currentScripts]} /> : <AdminEmptyState>Todavía no hay guiones para grabar.</AdminEmptyState>)}
+      {view === "destacadas" && <Highlights pieces={data.pieces.filter((p) => p.destacada)} />}
       {view === "piezas" && (
         <>
-          <AdminSubTabs
-            tabs={[{ id: "todas", label: `Todas (${data.pieces.length})` }, ...CM_STATES.map((s) => ({ id: s, label: `${CM_STATE_LABELS[s]} (${data.pieces.filter((p) => p.estado === s).length})` }))]}
-            active={filter}
-            onChange={(id) => setFilter(id as Filter)}
-          />
-          {!list.length && <AdminEmptyState>{data.pieces.length ? "No hay piezas con este filtro." : "Todavía no llegaron piezas desde la Mac."}</AdminEmptyState>}
+          <div className={`${adminUi.toolbar} !justify-start`}>
+            <label className={`flex items-center gap-2 ${adminUi.label}`}>
+              Fecha
+              <select value={periodValue} onChange={(e) => changePeriod(e.target.value)} className={adminUi.inputPlain}>
+                <option value="proximas">De hoy en adelante</option>
+                <option value="hoy">Hoy</option>
+                <option value="semana">Esta semana</option>
+                {months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+                <option value="rango">Entre dos fechas</option>
+                <option value="todas">Todas las fechas</option>
+              </select>
+            </label>
+            {period.kind === "rango" && (
+              <div className="flex flex-wrap items-center gap-2">
+                <input type="date" aria-label="Desde" value={period.from} onChange={(e) => setPeriod({ ...period, from: e.target.value })} className={adminUi.inputPlain} />
+                <span className="text-sm text-neutral-500">hasta</span>
+                <input type="date" aria-label="Hasta" value={period.to} onChange={(e) => setPeriod({ ...period, to: e.target.value })} className={adminUi.inputPlain} />
+              </div>
+            )}
+            <label className={`flex items-center gap-2 ${adminUi.label}`}>
+              Estado
+              <select value={filter} onChange={(e) => setFilter(e.target.value as Filter)} className={adminUi.inputPlain}>
+                <option value="todas">Todos ({inPeriod.length})</option>
+                {CM_STATUSES.map((s) => <option key={s} value={s}>{CM_STATUS_LABELS[s]} ({count(s)})</option>)}
+              </select>
+            </label>
+          </div>
+          {overdue > 0 && (
+            <p className={adminUi.alertWarning}>
+              Hay {overdue} {overdue === 1 ? "pieza" : "piezas"} con fecha anterior a hoy sin publicar.{" "}
+              <button type="button" onClick={() => setPeriod({ kind: "todas" })} className="font-medium underline">Ver todas las fechas</button>
+            </p>
+          )}
+          {!list.length && <AdminEmptyState>{data.pieces.length ? "No hay piezas con estos filtros." : "Todavía no llegaron piezas desde la Mac."}</AdminEmptyState>}
           {list.map((piece, i) => (
             <div key={piece.id} className="space-y-3">
               {(i === 0 || weekLabel(list[i - 1].fecha) !== weekLabel(piece.fecha)) && <h2 className={`pt-2 ${adminUi.sectionTitle}`}>{weekLabel(piece.fecha)}</h2>}

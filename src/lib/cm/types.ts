@@ -6,9 +6,14 @@
 export const CM_STATES = ["pendiente", "aprobada", "cambios", "rechazada"] as const;
 export type CmState = (typeof CM_STATES)[number];
 
-export const CM_STATE_LABELS: Record<CmState, string> = {
+/** Lo que se muestra y filtra: una pieza ya subida es «Publicada», aunque siga marcada como aprobada. */
+export const CM_STATUSES = ["pendiente", "aprobada", "publicada", "cambios", "rechazada"] as const;
+export type CmStatus = (typeof CM_STATUSES)[number];
+
+export const CM_STATUS_LABELS: Record<CmStatus, string> = {
   pendiente: "Pendiente",
-  aprobada: "Aprobada",
+  aprobada: "Por publicar",
+  publicada: "Publicada",
   cambios: "Con cambios pedidos",
   rechazada: "Rechazada",
 };
@@ -72,6 +77,13 @@ export function buildCaption(copy: string, hashtags: string[]): string {
   return [copy.trim(), hashtags.map((h) => `#${h.replace(/^#/, "")}`).join(" ")]
     .filter(Boolean)
     .join("\n\n");
+}
+
+export function cmStatus(data: CmPieceData): CmStatus {
+  const published = data.red.includes("instagram")
+    ? data.publicacion.instagram?.estado === "publicada"
+    : data.publicacion.tiktok?.estado === "subida";
+  return published ? "publicada" : data.estado;
 }
 
 export function isLockedByInstagram(data: CmPieceData): boolean {

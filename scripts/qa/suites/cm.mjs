@@ -19,7 +19,7 @@ export default async function cmSuite(ctx) {
     pull: (headers = auth) => ctx.client().get("/api/cm/sync", { headers }),
     push: (body, headers = auth) => ctx.client().post("/api/cm/sync", body, { headers }),
   };
-  const overview = async () => (await a.client.get("/api/admin/cm?month=2099-12")).json;
+  const overview = async () => (await a.client.get("/api/admin/cm")).json;
   const find = async (id) => (await overview()).pieces.find((p) => p.id === id);
   const change = (id, body) => a.client.patch(`/api/admin/cm/pieces/${id}`, body);
   const published = { estado: "aprobada", publicacion: { instagram: { estado: "publicada", link: "https://www.instagram.com/p/x/" } } };
@@ -46,7 +46,7 @@ export default async function cmSuite(ctx) {
   await ctx.check("CM: la Mac manda las piezas y se ven en el admin", async () => {
     ctx.expectStatus(await mac.push({ pieces: list(), guiones: { "2099-12": "# Guion" }, applied: [] }), 200);
     const data = await overview();
-    ctx.expect(data.pieces.length === 2 && data.guiones === "# Guion" && data.connected && data.lastSyncAt, JSON.stringify(data).slice(0, 300));
+    ctx.expect(data.pieces.length === 2 && data.guiones["2099-12"] === "# Guion" && data.connected && data.lastSyncAt, JSON.stringify(data).slice(0, 300));
     ctx.expectStatus(await mac.push({ pieces: [{ id: "../x", month: "2099-12" }] }), 400, "id inválido");
     const links = piece("qa-uno", { publicacion: { instagram: { estado: "publicada", link: "javascript:alert(1)" } } });
     await mac.push({ pieces: [links, list()[1]] });
