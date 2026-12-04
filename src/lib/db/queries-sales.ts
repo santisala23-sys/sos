@@ -75,3 +75,29 @@ export async function deleteManualSale(id: string): Promise<boolean> {
   const rows = await sql`DELETE FROM manual_sales WHERE id = ${id} RETURNING id`;
   return rows.length > 0;
 }
+
+export async function updateManualSale(
+  id: string,
+  input: {
+    customerName: string;
+    productName: string;
+    unitPriceCents: number;
+    quantity: number;
+  },
+): Promise<ManualSaleRow | null> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE manual_sales
+    SET
+      customer_name = ${input.customerName},
+      product_name = ${input.productName},
+      unit_price_cents = ${input.unitPriceCents},
+      quantity = ${input.quantity}
+    WHERE id = ${id}
+    RETURNING id, customer_name, product_name, unit_price_cents, quantity, created_at
+  `;
+  if (rows.length === 0) return null;
+  const row = rows[0] as ManualSaleRow;
+  return { ...row, unit_price_cents: Number(row.unit_price_cents) };
+}

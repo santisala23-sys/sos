@@ -1,12 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { DollarSign, Package, Plus, Receipt, Trash2 } from "lucide-react";
+import { DollarSign, Package, Pencil, Plus, Receipt, Trash2 } from "lucide-react";
 import type { ManualSaleRow, SalesSummary } from "@/lib/db/queries-sales";
 import type { StoreProductRow } from "@/lib/db/queries-store";
 import { centsToPesosInput, formatCentsAsPesos, pesosInputToCents, resolveStoreProductPricing } from "@/lib/store/store-pricing";
 import { formatDateTime } from "@/lib/utils/format";
 import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
+import { AdminSaleEditDialog } from "@/components/admin/AdminSaleEditDialog";
 import { AdminEmptyState, AdminLoading, AdminStatCard } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
 
@@ -21,6 +22,7 @@ export function AdminSalesPanel() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saleToDelete, setSaleToDelete] = useState<ManualSaleRow | null>(null);
+  const [saleToEdit, setSaleToEdit] = useState<ManualSaleRow | null>(null);
   const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
@@ -170,9 +172,24 @@ export function AdminSalesPanel() {
                   <td className="px-4 py-3 tabular-nums">{sale.quantity}</td>
                   <td className="px-4 py-3 font-medium tabular-nums">{formatCentsAsPesos(sale.unit_price_cents * sale.quantity)}</td>
                   <td className="px-4 py-3">
-                    <button type="button" onClick={() => setSaleToDelete(sale)} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-red-700 hover:bg-red-50" aria-label={`Borrar venta de ${sale.customer_name}`}>
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                    </button>
+                    <div className="flex items-center justify-end gap-1">
+                      <button
+                        type="button"
+                        onClick={() => setSaleToEdit(sale)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-petroleo hover:bg-celeste"
+                        aria-label={`Editar venta de ${sale.customer_name}`}
+                      >
+                        <Pencil className="h-4 w-4" aria-hidden />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSaleToDelete(sale)}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-full text-red-700 hover:bg-red-50"
+                        aria-label={`Borrar venta de ${sale.customer_name}`}
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -180,6 +197,12 @@ export function AdminSalesPanel() {
           </table>
         </div>
       )}
+      <AdminSaleEditDialog
+        sale={saleToEdit}
+        products={products}
+        onClose={() => setSaleToEdit(null)}
+        onSaved={load}
+      />
       <AdminConfirmDialog
         open={saleToDelete != null}
         title="¿Borrar esta venta?"
