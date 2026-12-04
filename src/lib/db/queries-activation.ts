@@ -48,8 +48,6 @@ export type QrActivationRow = {
 export type ActivationPublicView = {
   code: string;
   status: QrActivationRow["status"];
-  partnerName: string | null;
-  productLabel: string | null;
   profileType: ProfileType;
   publicSlug: string | null;
   profileId: string | null;
@@ -103,6 +101,7 @@ export async function findActivationByCode(
   return { ...row, profile_type: resolveProfileType(row.profile_type) };
 }
 
+/** El nombre del lote y su etiqueta son datos internos: no van al comprador. */
 export function toActivationPublicView(
   row: QrActivationRow,
   currentUserId?: string | null,
@@ -110,8 +109,6 @@ export function toActivationPublicView(
   return {
     code: row.activation_code,
     status: row.status,
-    partnerName: row.partner_name,
-    productLabel: row.product_label,
     profileType: resolveProfileType(row.profile_type),
     publicSlug: row.public_slug,
     profileId: row.profile_id,

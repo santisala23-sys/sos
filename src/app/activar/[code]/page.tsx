@@ -77,12 +77,6 @@ export default async function ActivarPage({ params }: ActivarPageProps) {
               <h1 className="titulo-marca mt-2 text-[34px] sm:text-5xl">
                 {copy.title}
               </h1>
-              {(activation.partnerName || activation.productLabel) && (
-                <p className="mt-2">
-                  {activation.partnerName}
-                  {activation.productLabel ? ` · ${activation.productLabel}` : ""}
-                </p>
-              )}
               <p
                 className={`mt-3 text-[15px] font-light leading-relaxed ${compactOnMobile ? "hidden sm:block" : ""}`}
               >

@@ -16,6 +16,7 @@ export default async function activation(ctx) {
     const res = await ctx.client().get(`/api/activar/${c1.code}`);
     ctx.expectStatus(res, 200);
     ctx.expect(res.json?.activation?.status === "unclaimed", JSON.stringify(res.json));
+    ctx.expect(!("partnerName" in res.json.activation) && !("productLabel" in res.json.activation), "expone datos del lote");
   }, { severity: "high" });
 
   await ctx.check("Página /activar/:code abre sin sesión", async () => {
