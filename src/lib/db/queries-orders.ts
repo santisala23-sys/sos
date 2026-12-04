@@ -294,7 +294,7 @@ export async function countOrdersToAttend(): Promise<number> {
   const sql = getSql();
   const rows = await sql`
     SELECT
-      (SELECT COUNT(*) FROM store_orders WHERE status IN ('quoting', 'paid', 'pending'))
+      (SELECT COUNT(*) FROM store_orders WHERE status IN ('quoting', 'pending', 'awaiting_payment', 'paid', 'preparing'))
       + (SELECT COUNT(*) FROM store_withdrawals WHERE NOT resolved) AS count
   `;
   return Number((rows[0] as { count: string | number }).count);
