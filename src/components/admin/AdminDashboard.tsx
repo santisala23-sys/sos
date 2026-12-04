@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
@@ -145,6 +145,7 @@ function isAdminTab(value: string): value is AdminTab {
 }
 
 export function AdminDashboard() {
+  const router = useRouter();
   const searchParams = useSearchParams();
   const [tab, setTab] = useState<AdminTab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -169,6 +170,7 @@ export function AdminDashboard() {
   useEffect(() => {
     const fromUrl = searchParams.get("tab");
     if (fromUrl && isAdminTab(fromUrl)) setTab(fromUrl);
+    else if (!fromUrl) setTab("overview");
   }, [searchParams]);
 
   const loadOrderCount = useCallback(async () => {
@@ -291,6 +293,7 @@ export function AdminDashboard() {
         onTabChange={(nextTab) => {
           setTab(nextTab);
           setSearch("");
+          router.push(nextTab === "overview" ? "/admin" : `/admin?tab=${nextTab}`);
         }}
         newTickets={newTickets}
         ordersToAttend={ordersToAttend}

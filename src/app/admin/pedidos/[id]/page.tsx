@@ -2,10 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { AdminChrome } from "@/components/admin/AdminChrome";
 import { AdminOrderDetail } from "@/components/admin/AdminOrderDetail";
-import { AdminLoading } from "@/components/admin/AdminUiParts";
+import { AdminLoading, AdminPageHeader } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
 import type { StoreOrderRow } from "@/lib/db/queries-orders";
+import { formatOrderNumber } from "@/lib/store/checkout";
+import { getStoreOrderStatusLabel } from "@/lib/store/product-types";
 
 export default function AdminOrderDetailPage() {
   const params = useParams();
@@ -53,27 +56,23 @@ export default function AdminOrderDetailPage() {
     }
   }
 
-  if (loading) {
-    return (
-      <div className={`${adminUi.main} ${adminUi.shell}`}>
+  return (
+    <AdminChrome activeTab="orders">
+      {loading ? (
         <AdminLoading label="Cargando pedido..." />
-      </div>
-    );
-  }
-
-  if (!order) {
-    return (
-      <div className={`${adminUi.main} ${adminUi.shell}`}>
+      ) : !order ? (
         <p role="alert" className={adminUi.alertError}>
           {error ?? "Pedido no encontrado."}
         </p>
-      </div>
-    );
-  }
-
-  return (
-    <div className={`${adminUi.main} ${adminUi.shell}`}>
-      <AdminOrderDetail key={`${order.id}-${order.status}-${order.shipping_cents}`} order={order} onSave={save} />
-    </div>
+      ) : (
+        <>
+          <AdminPageHeader
+            title={`${formatOrderNumber(order.order_number)} · ${order.customer_name}`}
+            description={getStoreOrderStatusLabel(order.status)}
+          />
+          <AdminOrderDetail key={`${order.id}-${order.status}-${order.shipping_cents}`} order={order} onSave={save} />
+        </>
+      )}
+    </AdminChrome>
   );
 }

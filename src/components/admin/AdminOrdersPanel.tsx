@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Eye } from "lucide-react";
+import { Eye, GripVertical, ShoppingBag } from "lucide-react";
+import { getStoreOrderStatusLabel, type StoreOrderStatus } from "@/lib/store/product-types";
 import { AdminEmptyState, AdminLoading } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
 import type { StoreOrderRow, WithdrawalRow } from "@/lib/db/queries-orders";
@@ -19,6 +20,16 @@ import { formatDateTime } from "@/lib/utils/format";
 
 const DRAG_MIME = "application/x-sosme-order-id";
 
+const CARD_STATUS_ACCENT: Partial<Record<StoreOrderStatus, string>> = {
+  quoting: "from-amarillo/80",
+  pending: "from-amarillo/80",
+  awaiting_payment: "from-celeste",
+  paid: "from-menta",
+  preparing: "from-menta",
+  shipped: "from-violeta/40",
+  delivered: "from-violeta/40",
+};
+
 function OrderKanbanCard({
   order,
   dragging,
@@ -33,6 +44,8 @@ function OrderKanbanCard({
   const number = formatOrderNumber(order.order_number);
   const freeCaba = orderQualifiesFreeCabaShipping(order.subtotal_cents, order.delivery_method);
 
+  const accent = CARD_STATUS_ACCENT[order.status] ?? "from-celeste/60";
+
   return (
     <article
       draggable
@@ -43,37 +56,71 @@ function OrderKanbanCard({
       }}
       onDragEnd={onDragEnd}
       className={cn(
-        "rounded-2xl border border-petroleo/10 bg-white p-3 shadow-sm transition-shadow",
-        "cursor-grab active:cursor-grabbing active:shadow-md",
-        dragging && "opacity-45",
+        "group relative overflow-hidden rounded-[20px] border border-petroleo/10 bg-white shadow-[0_8px_24px_rgba(33,80,90,0.08)] transition-all",
+        "cursor-grab active:cursor-grabbing hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(33,80,90,0.12)]",
+        dragging && "opacity-50 ring-2 ring-violeta/30",
       )}
     >
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1 select-none">
-          <p className="truncate text-sm font-medium text-petroleo">
-            {number} · {order.customer_name}
-          </p>
-          <p className="mt-0.5 text-xs text-neutral-500">{formatDateTime(order.created_at)}</p>
-          {order.total_cents != null && (
-            <p className="mt-1 text-sm font-medium text-petroleo">{formatCentsAsPesos(order.total_cents)}</p>
-          )}
-          {freeCaba && order.shipping_cents !== 0 && (
-            <p className="mt-1 text-xs font-medium text-amber-800">Revisar envío (gratis CABA)</p>
-          )}
+      <div className={cn("h-1.5 bg-gradient-to-r to-transparent", accent)} aria-hidden />
+      <div className="p-3.5 pt-3">
+        <div className="flex items-start gap-2">
+          <span
+            className="mt-0.5 flex h-8 w-5 shrink-0 items-center justify-center text-petroleo/35 transition-colors group-hover:text-petroleo/55"
+            aria-hidden
+          >
+            <GripVertical className="h-4 w-4" />
+          </span>
+          <div className="min-w-0 flex-1 select-none">
+            <div className="flex flex-wrap items-center gap-1.5">
+              <span className="rounded-full bg-petroleo px-2 py-0.5 font-mono text-[11px] font-semibold text-crema">
+                {number}
+              </span>
+              <span className="truncate text-sm font-medium text-petroleo">{order.customer_name}</span>
+            </div>
+            <p className="mt-2 text-[11px] uppercase tracking-wide text-neutral-400">{formatDateTime(order.created_at)}</p>
+            {order.total_cents != null && (
+              <p className="mt-2 font-titulo text-xl font-bold tabular-nums text-petroleo">
+                {formatCentsAsPesos(order.total_cents)}
+              </p>
+            )}
+          </div>
+          <Link
+            href={`/admin/pedidos/${order.id}`}
+            draggable={false}
+            onDragStart={(e) => e.preventDefault()}
+            className="shrink-0 rounded-full bg-violeta p-2.5 text-crema shadow-md shadow-violeta/25 transition-transform hover:scale-105 hover:bg-petroleo"
+            aria-label={`Ver detalle del pedido ${number}`}
+          >
+            <Eye className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
-        <Link
-          href={`/admin/pedidos/${order.id}`}
-          draggable={false}
-          onDragStart={(e) => e.preventDefault()}
-          className="shrink-0 rounded-full border border-petroleo/15 bg-celeste/60 p-2 text-petroleo transition-colors hover:bg-celeste"
-          aria-label={`Ver detalle del pedido ${number}`}
-        >
-          <Eye className="h-4 w-4" aria-hidden />
-        </Link>
+
+        <div className="mt-3 flex flex-wrap gap-1">
+          {order.items.slice(0, 2).map((i) => (
+            <span
+              key={i.id}
+              className="inline-flex max-w-full items-center gap-1 truncate rounded-full bg-celeste/50 px-2.5 py-1 text-[11px] font-medium text-petroleo"
+            >
+              <ShoppingBag className="h-3 w-3 shrink-0 opacity-70" aria-hidden />
+              {i.quantity}× {i.product_name}
+            </span>
+          ))}
+          {order.items.length > 2 ? (
+            <span className="rounded-full bg-neutral-100 px-2 py-1 text-[11px] text-neutral-600">
+              +{order.items.length - 2}
+            </span>
+          ) : null}
+        </div>
+
+        <p className="mt-2.5 text-[10px] font-medium uppercase tracking-[0.12em] text-neutral-400">
+          {getStoreOrderStatusLabel(order.status)}
+        </p>
+        {freeCaba && order.shipping_cents !== 0 && (
+          <p className="mt-1 rounded-lg bg-amber-100 px-2 py-1 text-[11px] font-medium text-amber-900">
+            Revisar envío gratis CABA
+          </p>
+        )}
       </div>
-      <p className="mt-2 line-clamp-2 select-none text-xs text-neutral-600">
-        {order.items.map((i) => `${i.quantity}× ${i.product_name}`).join(" · ")}
-      </p>
     </article>
   );
 }
@@ -198,8 +245,8 @@ export function AdminOrdersPanel({ onChange }: { onChange: () => void }) {
             <section
               key={col.id}
               className={cn(
-                "flex w-[min(100%,18rem)] shrink-0 flex-col rounded-[22px] border border-petroleo/10 bg-celeste/35 transition-colors lg:w-auto",
-                isDropTarget && "ring-2 ring-violeta ring-offset-2",
+                "flex w-[min(100%,19rem)] shrink-0 flex-col rounded-[24px] border border-petroleo/10 bg-gradient-to-b from-celeste/50 to-white/60 transition-colors lg:w-auto",
+                isDropTarget && "ring-2 ring-violeta ring-offset-2 ring-offset-crema",
               )}
               aria-label={col.label}
               onDragOver={(e) => {
@@ -219,13 +266,15 @@ export function AdminOrdersPanel({ onChange }: { onChange: () => void }) {
                 if (orderId) void moveOrderToColumn(orderId, col.id);
               }}
             >
-              <header className="border-b border-petroleo/10 px-4 py-3">
-                <h2 className="text-sm font-medium text-petroleo">
+              <header className="border-b border-petroleo/10 px-4 py-3.5">
+                <h2 className="text-sm font-semibold text-petroleo">
                   {col.label}
-                  <span className="ml-1.5 text-neutral-500">({columnOrders.length})</span>
+                  <span className="ml-2 inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-white px-2 text-xs font-bold text-petroleo shadow-sm">
+                    {columnOrders.length}
+                  </span>
                 </h2>
               </header>
-              <div className="flex min-h-[12rem] flex-1 flex-col gap-2 p-3">
+              <div className="flex min-h-[14rem] flex-1 flex-col gap-3 p-3">
                 {columnOrders.length === 0 ? (
                   <p className="py-6 text-center text-xs text-neutral-500">Sin pedidos</p>
                 ) : (

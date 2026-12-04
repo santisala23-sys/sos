@@ -2,7 +2,18 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, MessageCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Banknote,
+  Calendar,
+  ExternalLink,
+  Mail,
+  MapPin,
+  MessageCircle,
+  Package,
+  Phone,
+  Truck,
+} from "lucide-react";
 import { adminUi } from "@/components/admin/adminUi";
 import type { StoreOrderRow } from "@/lib/db/queries-orders";
 import {
@@ -40,6 +51,28 @@ function suggestedShippingPesos(order: StoreOrderRow): string {
   return "";
 }
 
+function InfoTile({
+  icon,
+  label,
+  children,
+}: {
+  icon: React.ReactNode;
+  label: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex gap-3 rounded-2xl border border-petroleo/8 bg-white p-4 shadow-sm">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-celeste text-petroleo">
+        {icon}
+      </span>
+      <div className="min-w-0">
+        <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-500">{label}</p>
+        <div className="mt-1 text-sm font-medium text-petroleo">{children}</div>
+      </div>
+    </div>
+  );
+}
+
 export function AdminOrderDetail({
   order,
   onSave,
@@ -66,180 +99,242 @@ export function AdminOrderDetail({
     setSaving(false);
   }
 
-  return (
-    <div className="space-y-6">
-      <Link href={backHref} className={cn(adminUi.editBtn, "inline-flex")}>
-        <ArrowLeft className="h-4 w-4" aria-hidden /> Volver a pedidos
-      </Link>
+  const subtotal = order.subtotal_cents;
 
-      <header className={adminUi.pageHeader}>
-        <p className={adminUi.pageEyebrow}>Pedido</p>
-        <h1 className={adminUi.pageTitle}>
-          {number} · {order.customer_name}
-        </h1>
+  return (
+    <div className="mt-6 space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Link href={backHref} className={cn(adminUi.editBtn, "inline-flex")}>
+          <ArrowLeft className="h-4 w-4" aria-hidden /> Volver al tablero
+        </Link>
         <span
           className={cn(
-            "mt-3 inline-block rounded-full px-3 py-1 text-xs font-medium",
+            "rounded-full px-4 py-1.5 text-sm font-medium",
             STATUS_TONE[order.status] ?? "bg-neutral-100 text-neutral-700",
           )}
         >
           {getStoreOrderStatusLabel(order.status)}
         </span>
-      </header>
+      </div>
 
-      <article className={adminUi.card}>
-        <div className="space-y-1 text-sm text-neutral-600">
-          <p className="break-all">{order.customer_email} · {order.customer_phone}</p>
-          <p className="text-xs text-neutral-500">
-            {formatDateTime(order.created_at)}
-            {order.user_email ? ` · cuenta: ${order.user_email}` : ""}
-          </p>
-        </div>
-
-        <ul className="mt-4 space-y-1 text-sm text-neutral-700">
-          {order.items.map((item) => (
-            <li key={item.id}>
-              {item.quantity} × {item.product_name}{" "}
-              <span className="text-neutral-500">({item.unit_price_label})</span>
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-3 space-y-1 text-sm text-neutral-600">
-          {delivery && (
-            <p>
-              <span className="font-medium">Entrega:</span> {delivery.label}
-            </p>
-          )}
-          {order.shipping_address && (
-            <p className="break-words">
-              <span className="font-medium">Dirección:</span> {order.shipping_address}
-            </p>
-          )}
-          {order.payment_method && (
-            <p>
-              <span className="font-medium">Pago:</span> {PAYMENT_METHOD_LABELS[order.payment_method]}
-              {order.mp_payment_id ? ` · operación ${order.mp_payment_id}` : ""}
-            </p>
-          )}
-          {order.customer_notes && (
-            <p className="break-words">
-              <span className="font-medium">Notas:</span> {order.customer_notes}
-            </p>
-          )}
-        </div>
-
-        {order.total_cents != null && (
-          <p className="mt-3 text-lg font-medium text-petroleo">
-            {order.shipping_cents == null ? "Total sin envío" : "Total"}: {formatCentsAsPesos(order.total_cents)}
-            <span className="ml-2 text-sm font-normal text-neutral-500">
-              {order.discount_cents > 0 ? `descuento ${formatCentsAsPesos(order.discount_cents)}` : ""}
-              {order.shipping_cents != null && order.shipping_cents > 0
-                ? ` · envío ${formatCentsAsPesos(order.shipping_cents)}`
-                : order.shipping_cents === 0
-                  ? " · envío sin cargo"
-                  : ""}
-            </span>
-          </p>
-        )}
-
-        {freeCaba && order.shipping_cents !== 0 && (
-          <div className={`mt-3 ${adminUi.alertWarning}`}>
-            <p>
-              Este pedido califica para <strong>envío gratis en CABA</strong> (como en el carrito). El envío debería ser $0.
-            </p>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => save({ shipping_pesos: "0" })}
-              className={`mt-3 ${adminUi.primaryBtn}`}
-            >
-              Corregir envío a $0
-            </button>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:items-start">
+        <div className="space-y-4">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <InfoTile icon={<Mail className="h-4 w-4" />} label="Email">
+              <a href={`mailto:${order.customer_email}`} className="break-all font-normal hover:underline">
+                {order.customer_email}
+              </a>
+            </InfoTile>
+            <InfoTile icon={<Phone className="h-4 w-4" />} label="WhatsApp / teléfono">
+              <span className="font-normal">{order.customer_phone}</span>
+            </InfoTile>
+            <InfoTile icon={<Calendar className="h-4 w-4" />} label="Fecha del pedido">
+              <span className="font-normal">{formatDateTime(order.created_at)}</span>
+              {order.user_email ? (
+                <span className="mt-1 block text-xs font-normal text-neutral-500">Cuenta: {order.user_email}</span>
+              ) : null}
+            </InfoTile>
+            {delivery ? (
+              <InfoTile icon={<Truck className="h-4 w-4" />} label="Entrega">
+                <span className="font-normal">{delivery.label}</span>
+              </InfoTile>
+            ) : null}
           </div>
-        )}
 
-        {canQuote && freeCaba && order.shipping_cents == null && (
-          <div className="mt-3 rounded-2xl bg-menta/80 p-4 text-sm text-petroleo">
-            <p className="font-medium">Envío gratis en CABA</p>
-            <p className="mt-1 font-light">El subtotal supera el mínimo; mismo criterio que en la tienda.</p>
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => save({ shipping_pesos: "0" })}
-              className={`mt-3 ${adminUi.primaryBtn}`}
-            >
-              Confirmar envío $0 y avisar al cliente
-            </button>
-          </div>
-        )}
+          {order.shipping_address ? (
+            <InfoTile icon={<MapPin className="h-4 w-4" />} label="Dirección de envío">
+              <span className="font-normal leading-relaxed">{order.shipping_address}</span>
+            </InfoTile>
+          ) : null}
 
-        {canQuote && !freeCaba && (
-          <form
-            className="mt-3 flex flex-wrap items-end gap-2 rounded-2xl bg-celeste/60 p-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              save({ shipping_pesos: shipping });
-            }}
-          >
-            <label className={adminUi.label}>
-              Costo de envío en pesos
-              <input
-                inputMode="decimal"
-                required
-                value={shipping}
-                onChange={(e) => setShipping(e.target.value)}
-                placeholder="Ej. 6.500"
-                className={`mt-1.5 block w-40 ${adminUi.inputPlain}`}
-              />
-            </label>
-            <button type="submit" disabled={saving} className={adminUi.primaryBtn}>
-              {order.status === "quoting" ? "Cotizar y avisar" : "Actualizar y avisar"}
-            </button>
-          </form>
-        )}
+          {order.payment_method ? (
+            <InfoTile icon={<Banknote className="h-4 w-4" />} label="Forma de pago">
+              <span className="font-normal">{PAYMENT_METHOD_LABELS[order.payment_method]}</span>
+              {order.mp_payment_id ? (
+                <span className="mt-1 block text-xs font-normal text-neutral-500">Op. {order.mp_payment_id}</span>
+              ) : null}
+            </InfoTile>
+          ) : null}
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {order.status === "awaiting_payment" && (
-            <button type="button" disabled={saving} onClick={() => save({ status: "paid" })} className={adminUi.primaryBtn}>
-              Marcar como pagado
-            </button>
-          )}
-          <label className="flex items-center gap-2 text-sm text-neutral-600">
-            Estado
-            <select
-              value={order.status}
-              disabled={saving}
-              onChange={(e) => save({ status: e.target.value })}
-              className={adminUi.inputPlain}
-            >
-              {STORE_ORDER_STATUSES.filter((s) => !s.label.includes("anterior") || s.value === order.status).map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
+          <section className="overflow-hidden rounded-[22px] border border-petroleo/10 bg-white shadow-sm">
+            <div className="flex items-center gap-2 border-b border-petroleo/8 bg-celeste/40 px-5 py-4">
+              <Package className="h-5 w-5 text-petroleo" aria-hidden />
+              <h2 className="font-medium text-petroleo">Productos</h2>
+            </div>
+            <ul className="divide-y divide-petroleo/8">
+              {order.items.map((item) => (
+                <li key={item.id} className="px-5 py-4">
+                  <p className="flex items-start gap-3 font-medium text-petroleo">
+                    <span className="inline-flex h-8 min-w-8 shrink-0 items-center justify-center rounded-full bg-violeta/15 text-sm font-semibold text-violeta tabular-nums">
+                      {item.quantity}
+                    </span>
+                    <span className="pt-0.5">{item.product_name}</span>
+                  </p>
+                  <p className="mt-1.5 pl-11 text-sm text-neutral-500">{item.unit_price_label}</p>
+                </li>
               ))}
-            </select>
-          </label>
-          <a
-            href={whatsappLink(order.customer_phone, `Hola ${order.customer_name}, te escribimos de SOSme por tu pedido ${number}.`)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={adminUi.editBtn}
-          >
-            <MessageCircle className="h-3.5 w-3.5" aria-hidden /> WhatsApp
-          </a>
-          {order.public_token && (
-            <a href={`/pedido/${order.public_token}`} target="_blank" rel="noopener noreferrer" className={adminUi.editBtn}>
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden /> Ver como cliente
-            </a>
-          )}
+            </ul>
+          </section>
+
+          {order.customer_notes ? (
+            <div className="rounded-2xl border border-petroleo/10 bg-amarillo/30 px-5 py-4 text-sm text-petroleo">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-petroleo/70">Aclaraciones</p>
+              <p className="mt-2 leading-relaxed">{order.customer_notes}</p>
+            </div>
+          ) : null}
+
+          {freeCaba && order.shipping_cents !== 0 ? (
+            <div className={adminUi.alertWarning}>
+              <p>
+                Califica para <strong>envío gratis en CABA</strong> (como en el carrito). Debería ser $0.
+              </p>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => save({ shipping_pesos: "0" })}
+                className={`mt-3 ${adminUi.primaryBtn}`}
+              >
+                Corregir envío a $0
+              </button>
+            </div>
+          ) : null}
+
+          {canQuote && freeCaba && order.shipping_cents == null ? (
+            <div className="rounded-[22px] border border-menta bg-menta/50 p-5 text-sm text-petroleo">
+              <p className="font-medium">Envío gratis en CABA</p>
+              <p className="mt-1 font-light">El subtotal supera el mínimo de la tienda.</p>
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => save({ shipping_pesos: "0" })}
+                className={`mt-3 ${adminUi.primaryBtn}`}
+              >
+                Confirmar envío $0 y avisar al cliente
+              </button>
+            </div>
+          ) : null}
+
+          {canQuote && !freeCaba ? (
+            <form
+              className="flex flex-wrap items-end gap-3 rounded-[22px] border border-celeste bg-celeste/40 p-5"
+              onSubmit={(e) => {
+                e.preventDefault();
+                save({ shipping_pesos: shipping });
+              }}
+            >
+              <label className={adminUi.label}>
+                Costo de envío en pesos
+                <input
+                  inputMode="decimal"
+                  required
+                  value={shipping}
+                  onChange={(e) => setShipping(e.target.value)}
+                  placeholder="Ej. 6.500"
+                  className={`mt-1.5 block w-44 ${adminUi.inputPlain}`}
+                />
+              </label>
+              <button type="submit" disabled={saving} className={adminUi.primaryBtn}>
+                {order.status === "quoting" ? "Cotizar y avisar" : "Actualizar y avisar"}
+              </button>
+            </form>
+          ) : null}
         </div>
-        {error && (
-          <p role="alert" className={`mt-3 ${adminUi.alertError}`}>
-            {error}
-          </p>
-        )}
-      </article>
+
+        <aside className="space-y-5 lg:sticky lg:top-6">
+          <div className="overflow-hidden rounded-[22px] border border-petroleo/10 bg-petroleo text-crema shadow-lg">
+            <div className="border-b border-white/10 px-5 py-4">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-menta">Resumen</p>
+              <p className="mt-1 font-titulo text-3xl font-bold tabular-nums">
+                {order.total_cents != null ? formatCentsAsPesos(order.total_cents) : "—"}
+              </p>
+              <p className="mt-0.5 text-sm text-crema/75">{number}</p>
+            </div>
+            <dl className="space-y-2.5 px-5 py-4 text-sm">
+              {subtotal != null ? (
+                <div className="flex justify-between gap-4">
+                  <dt className="text-crema/80">Productos</dt>
+                  <dd className="font-medium tabular-nums">{formatCentsAsPesos(subtotal)}</dd>
+                </div>
+              ) : null}
+              {order.discount_cents > 0 ? (
+                <div className="flex justify-between gap-4 text-menta">
+                  <dt>Descuento transferencia</dt>
+                  <dd className="font-medium tabular-nums">−{formatCentsAsPesos(order.discount_cents)}</dd>
+                </div>
+              ) : null}
+              <div className="flex justify-between gap-4">
+                <dt className="text-crema/80">Envío</dt>
+                <dd className="font-medium">
+                  {order.shipping_cents == null
+                    ? "A cotizar"
+                    : order.shipping_cents === 0
+                      ? "Sin cargo"
+                      : formatCentsAsPesos(order.shipping_cents)}
+                </dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="rounded-[22px] border border-petroleo/10 bg-white p-5 shadow-sm">
+            <label className="block text-sm font-medium text-petroleo">
+              Estado del pedido
+              <select
+                value={order.status}
+                disabled={saving}
+                onChange={(e) => save({ status: e.target.value })}
+                className={cn(adminUi.inputPlain, "mt-2 w-full")}
+              >
+                {STORE_ORDER_STATUSES.filter((s) => !s.label.includes("anterior") || s.value === order.status).map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            {order.status === "awaiting_payment" ? (
+              <button
+                type="button"
+                disabled={saving}
+                onClick={() => save({ status: "paid" })}
+                className={cn(adminUi.primaryBtn, "mt-4 w-full")}
+              >
+                Marcar como pagado
+              </button>
+            ) : null}
+
+            <div className="mt-4 grid gap-2">
+              <a
+                href={whatsappLink(
+                  order.customer_phone,
+                  `Hola ${order.customer_name}, te escribimos de SOSme por tu pedido ${number}.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(adminUi.secondaryBtn, "w-full justify-center")}
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden /> WhatsApp
+              </a>
+              {order.public_token ? (
+                <a
+                  href={`/pedido/${order.public_token}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cn(adminUi.editBtn, "w-full justify-center py-2.5")}
+                >
+                  <ExternalLink className="h-4 w-4" aria-hidden /> Ver como cliente
+                </a>
+              ) : null}
+            </div>
+          </div>
+
+          {error ? (
+            <p role="alert" className={adminUi.alertError}>
+              {error}
+            </p>
+          ) : null}
+        </aside>
+      </div>
     </div>
   );
 }
