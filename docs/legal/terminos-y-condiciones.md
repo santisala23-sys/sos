@@ -1,8 +1,8 @@
 # Términos y Condiciones de Uso — SOSme
 
-**Versión:** 1.6  
-**Fecha de vigencia:** 3 de noviembre de 2026  
-**Última actualización:** 3 de noviembre de 2026
+**Versión:** 1.7  
+**Fecha de vigencia:** 4 de diciembre de 2026  
+**Última actualización:** 4 de diciembre de 2026
 
 ## Índice
 
@@ -24,7 +24,8 @@
 16. [Suspensión y terminación](#16-suspensión-y-terminación)
 17. [Modificaciones y cese del servicio](#17-modificaciones-y-cese-del-servicio)
 18. [Ley aplicable y jurisdicción](#18-ley-aplicable-y-jurisdicción)
-19. [Contacto](#19-contacto)
+19. [Compras en la tienda online: pago, envío, cambios y devoluciones](#19-compras-en-la-tienda-online)
+20. [Contacto](#20-contacto)
 
 ---
 
@@ -189,9 +190,9 @@ El **Plan Base no tiene costo de mantenimiento mensual** y **permanece disponibl
 
 Incluye las funcionalidades del Plan Base más capacidades ampliadas, entre ellas —según el tipo de producto y la versión del Servicio— **co-tutoría**, **libreta sanitaria** (mascotas) y otras funciones indicadas en el sitio o en la activación del producto.
 
-### Bonificación de seis (6) meses
+### Bonificación de doce (12) meses
 
-La compra y activación de un **producto físico SOSme** (chapita, collar, sticker u otro identificado por el Operador) incluye **seis (6) meses de Plan Pro sin cargo adicional**, contados desde la activación del producto en la cuenta del Tutor, salvo que en la compra o promoción se indique otro plazo.
+La compra y activación de un **producto físico SOSme** (chapita, collar, sticker u otro identificado por el Operador) incluye **doce (12) meses de Plan Pro sin cargo adicional**, contados desde la activación del producto en la cuenta del Tutor, salvo que en la compra o promoción se indique otro plazo.
 
 ### Fin del período bonificado y renovación
 
@@ -201,7 +202,7 @@ La **renovación del Plan Pro** es **opcional**. El Operador podrá ofrecerla al
 
 ### Producto físico vs servicio digital
 
-El pago inicial por el producto físico corresponde a la adquisición del bien material (chapita, credencial, sticker, etc.). El acceso al Plan Base se bonifica sin costo de mantenimiento. El Plan Pro bonificado por seis meses es un beneficio digital adicional; su vencimiento no genera obligación de pago ni afecta el funcionamiento del Plan Base.
+El pago inicial por el producto físico corresponde a la adquisición del bien material (chapita, credencial, sticker, etc.). El acceso al Plan Base se bonifica sin costo de mantenimiento. El Plan Pro bonificado por doce meses es un beneficio digital adicional; su vencimiento no genera obligación de pago ni afecta el funcionamiento del Plan Base.
 
 ### Planes pagos adicionales
 
@@ -281,7 +282,54 @@ Para controversias, las partes se someten a los tribunales ordinarios de **{{jur
 
 Si tenés domicilio en la Ciudad Autónoma de Buenos Aires o en otra jurisdicción con normativa de defensa del consumidor, conservás los derechos que no puedan ser limitados por acuerdo.
 
-## 19. Contacto
+## 19. Compras en la tienda online
+
+Esta sección se aplica a la compra de productos físicos en la tienda de {{website_url}}. No hace falta tener una cuenta para comprar.
+
+### Precios y pedido
+
+- Los precios están expresados en **pesos argentinos**. El detalle del pedido, los descuentos y el costo de envío (o la indicación de que está a cotizar) se muestran antes de confirmar.
+- Al confirmar, recibís un número de pedido y un enlace para seguir su estado.
+
+### Medios de pago
+
+- **Transferencia bancaria**, con el descuento que se indique al momento de la compra, calculado sobre los productos y no sobre el envío. Los datos para transferir se muestran con el pedido y el pago se confirma cuando lo verificamos.
+- **Mercado Pago**, cuando esté disponible en la tienda. El pago se procesa en la plataforma de Mercado Pago, bajo sus propias condiciones.
+
+### Envío y retiro
+
+- **Retiro sin cargo** en CABA o en Valentín Alsina (provincia de Buenos Aires). El lugar y el horario se coordinan con vos.
+- **Envío en CABA:** sin cargo en compras desde **$25.000** en productos. Por debajo de ese monto, se cotiza.
+- **Envío fuera de CABA:** se cotiza según el destino.
+- Cuando el envío está **a cotizar**, te informamos su costo y el total antes de que pagues. Si no te conviene, podés no continuar con el pedido, sin costo.
+- **Plazo de entrega:** hasta **7 días hábiles** en CABA y hasta **21 días hábiles** fuera de CABA, contados desde que se confirma el pago.
+- Para el retiro, te avisamos cuando el pedido está listo y coordinamos día y horario.
+- Es importante que la dirección y los datos de contacto estén completos y sean correctos.
+
+### Arrepentimiento de compra
+
+- Tenés **diez (10) días corridos**, contados desde que recibís el producto o desde que hacés la compra (lo que ocurra último), para arrepentirte **sin dar motivos** (artículo 34 de la Ley 24.240 y artículos 1110 y siguientes del Código Civil y Comercial).
+- Podés pedirlo con el [Botón de arrepentimiento](/arrepentimiento), sin necesidad de tener cuenta. Al enviarlo recibís un código de solicitud.
+- Ejercer este derecho **no tiene costo para vos**: los gastos de devolución corren por cuenta del Operador. Coordinamos con vos cómo devolver el producto.
+- Te reintegramos lo que hayas pagado, incluido el envío.
+- El producto tiene que devolverse en las condiciones en que lo recibiste, salvo el uso necesario para revisarlo.
+- Conforme al artículo 1116 del Código Civil y Comercial, salvo pacto en contrario, este derecho no se aplica a productos **confeccionados según tus especificaciones o claramente personalizados** (por ejemplo, una chapita grabada con un nombre). La garantía legal se mantiene.
+
+### Productos fallados, dañados o equivocados
+
+- Si el producto llega dañado, con fallas o no es el que pediste, escribinos a **{{privacy_email}}** o desde [Contacto](/contacto) con tu número de pedido y, si podés, una foto. Lo resolvemos sin costo para vos.
+
+### Garantía legal
+
+- Los productos nuevos tienen una **garantía legal de seis (6) meses** desde la entrega (artículo 11 de la Ley 24.240), por defectos o vicios que afecten su funcionamiento.
+- Los gastos de traslado necesarios para la reparación corren por cuenta del responsable de la garantía. Si la reparación no resulta satisfactoria, podés elegir las opciones del artículo 17 de la Ley 24.240: cambio por un producto nuevo, devolución con reintegro del importe o reducción proporcional del precio.
+- La garantía no cubre el desgaste normal por el uso ni los daños causados por golpes, mordeduras, modificaciones o un uso distinto del previsto, salvo que se deban a un defecto del producto.
+
+### Reclamos y jurisdicción
+
+Además de nuestros canales de contacto, podés presentar un reclamo ante la autoridad de **Defensa del Consumidor** que corresponda a tu domicilio. En las controversias derivadas de una compra son competentes los tribunales que correspondan según la Ley 24.240, sin que la sección 18 limite ese derecho.
+
+## 20. Contacto
 
 Consultas sobre estos Términos: **somososme@gmail.com**
 
