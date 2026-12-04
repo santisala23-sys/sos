@@ -34,6 +34,12 @@ export async function StoreCatalogSection() {
             <p className="mt-3 text-sm leading-relaxed text-neutral-600 sm:text-base">
               Agregá al carrito y comprá online.
             </p>
+            <Link
+              href="/personalizacion"
+              className="mt-4 inline-flex items-center rounded-full bg-violet-100 px-4 py-2 text-sm font-semibold text-violet-900 transition hover:bg-violet-200"
+            >
+              Personalizá tu llavero con el nombre de tu mascota →
+            </Link>
           </div>
           <Link
             href={activateHref}
