@@ -15,6 +15,16 @@ import { pesosInputToCents } from "@/lib/store/store-pricing";
 
 const MAX_SHIPPING_CENTS = 100_000_000;
 
+export const GET = withApi(
+  { requireAdmin: true, rateLimit: "admin" },
+  async (_request, context) => {
+    const id = (await context.params)?.id ?? "";
+    const order = await findStoreOrderById(id);
+    if (!order) return NextResponse.json({ error: "Pedido no encontrado" }, { status: 404 });
+    return NextResponse.json({ order });
+  },
+);
+
 export const PATCH = withApi(
   { requireAdmin: true, rateLimit: "admin" },
   async (request, context) => {

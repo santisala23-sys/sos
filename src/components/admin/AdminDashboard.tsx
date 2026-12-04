@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Activity,
   AlertTriangle,
@@ -139,7 +140,12 @@ function filterRows<T>(rows: T[], query: string, keys: (keyof T)[]): T[] {
   );
 }
 
+function isAdminTab(value: string): value is AdminTab {
+  return ADMIN_TABS.some((item) => item.id === value);
+}
+
 export function AdminDashboard() {
+  const searchParams = useSearchParams();
   const [tab, setTab] = useState<AdminTab>("overview");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -159,6 +165,11 @@ export function AdminDashboard() {
   const [panelRefreshKey, setPanelRefreshKey] = useState(0);
   const [newTickets, setNewTickets] = useState(0);
   const [ordersToAttend, setOrdersToAttend] = useState(0);
+
+  useEffect(() => {
+    const fromUrl = searchParams.get("tab");
+    if (fromUrl && isAdminTab(fromUrl)) setTab(fromUrl);
+  }, [searchParams]);
 
   const loadOrderCount = useCallback(async () => {
     const res = await fetch("/api/admin/store-orders?count=1").catch(() => null);
