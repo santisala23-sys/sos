@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState, type ReactNode } from "react";
-import { Copy, Download, Play } from "lucide-react";
+import { createPortal } from "react-dom";
+import { Copy, Download, Play, X } from "lucide-react";
 import { isInPeriod, weekStart, type CmPeriod } from "@/lib/cm/dates";
 import {
   CM_STATUSES,
@@ -62,21 +63,49 @@ function weekLabel(fecha: string): string {
   return `Semana del ${day.toLocaleDateString("es-AR", { day: "numeric", month: "long" })}`;
 }
 
-function VideoFrame({ id, title }: { id: string; title: string }) {
+/** El reproductor de Drive necesita unos 360 px de ancho: se abre grande, encima de la pantalla. */
+function VideoViewer({ id, title, onClose }: { id: string; title: string; onClose: () => void }) {
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [onClose]);
+
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[80] flex flex-col items-center justify-center gap-3 bg-petroleo/90 p-2" onClick={onClose}>
+      <button type="button" autoFocus onClick={onClose} className="inline-flex items-center gap-2 rounded-full bg-crema px-4 py-2 text-sm font-medium text-petroleo">
+        <X className="h-4 w-4" aria-hidden />
+        Cerrar
+      </button>
+      <div className="h-[min(82dvh,720px)] w-[min(100%,405px)] overflow-hidden rounded-2xl bg-black" onClick={(e) => e.stopPropagation()}>
+        <iframe src={drivePreviewUrl(id)} title={title} allow="autoplay; fullscreen" allowFullScreen className="h-full w-full" />
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+function VideoThumb({ id, title, poster }: { id: string; title: string; poster?: string }) {
   const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
   return (
     <figure className="w-44 shrink-0">
-      <div className="relative aspect-[9/16] overflow-hidden rounded-2xl bg-petroleo">
-        {open ? (
-          <iframe src={drivePreviewUrl(id)} title={title} allow="autoplay; fullscreen" allowFullScreen className="h-full w-full" />
-        ) : (
-          <button type="button" onClick={() => setOpen(true)} className="flex h-full w-full items-center justify-center text-crema">
-            <Play className="h-10 w-10" aria-hidden />
-            <span className="sr-only">Ver {title}</span>
-          </button>
+      <button type="button" onClick={() => setOpen(true)} aria-label={`Ver video de ${title}`} className="relative flex aspect-[9/16] w-full items-center justify-center overflow-hidden rounded-2xl bg-petroleo text-crema">
+        {poster && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={driveImageUrl(poster, 500)} alt="" loading="lazy" referrerPolicy="no-referrer" className="absolute inset-0 h-full w-full object-cover" />
         )}
-      </div>
+        <span className="relative flex h-14 w-14 items-center justify-center rounded-full bg-petroleo/80">
+          <Play className="h-7 w-7" aria-hidden />
+        </span>
+      </button>
       <figcaption className="mt-1 text-center text-xs text-neutral-500">{title}</figcaption>
+      {open && <VideoViewer id={id} title={title} onClose={close} />}
     </figure>
   );
 }
@@ -87,8 +116,8 @@ function Media({ piece }: { piece: CmPiece }) {
     if (!media.reel && !media.tiktok) return <p className="text-sm text-neutral-500">Sin video todavía</p>;
     return (
       <div className="flex gap-3 overflow-x-auto pb-1">
-        {media.reel && <VideoFrame id={media.reel} title="Instagram" />}
-        {media.tiktok && <VideoFrame id={media.tiktok} title="TikTok" />}
+        {media.reel && <VideoThumb id={media.reel} title="Instagram" poster={media.images[0]} />}
+        {media.tiktok && <VideoThumb id={media.tiktok} title="TikTok" poster={media.images[0]} />}
       </div>
     );
   }
