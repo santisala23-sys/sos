@@ -6,6 +6,7 @@ import type { ManualSaleRow, SalesSummary } from "@/lib/db/queries-sales";
 import type { StoreProductRow } from "@/lib/db/queries-store";
 import { centsToPesosInput, formatCentsAsPesos, pesosInputToCents, resolveStoreProductPricing } from "@/lib/store/store-pricing";
 import { formatDateTime } from "@/lib/utils/format";
+import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
 import { AdminEmptyState, AdminLoading, AdminStatCard } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
 
@@ -19,6 +20,8 @@ export function AdminSalesPanel() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [saleToDelete, setSaleToDelete] = useState<ManualSaleRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   const load = useCallback(async () => {
     try {
@@ -79,14 +82,18 @@ export function AdminSalesPanel() {
     }
   }
 
-  async function handleDelete(sale: ManualSaleRow) {
-    if (!window.confirm(`¿Borrar la venta de ${sale.product_name} a ${sale.customer_name}?`)) return;
+  async function confirmDelete() {
+    if (!saleToDelete) return;
+    setDeleting(true);
     setError(null);
-    const res = await fetch(`/api/admin/sales/${sale.id}`, { method: "DELETE" }).catch(() => null);
+    const res = await fetch(`/api/admin/sales/${saleToDelete.id}`, { method: "DELETE" }).catch(() => null);
     if (!res?.ok) {
       setError("No se pudo borrar la venta");
+      setDeleting(false);
       return;
     }
+    setSaleToDelete(null);
+    setDeleting(false);
     await load();
   }
 
@@ -163,7 +170,7 @@ export function AdminSalesPanel() {
                   <td className="px-4 py-3 tabular-nums">{sale.quantity}</td>
                   <td className="px-4 py-3 font-medium tabular-nums">{formatCentsAsPesos(sale.unit_price_cents * sale.quantity)}</td>
                   <td className="px-4 py-3">
-                    <button type="button" onClick={() => handleDelete(sale)} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-red-700 hover:bg-red-50" aria-label={`Borrar venta de ${sale.customer_name}`}>
+                    <button type="button" onClick={() => setSaleToDelete(sale)} className="inline-flex h-9 w-9 items-center justify-center rounded-full text-red-700 hover:bg-red-50" aria-label={`Borrar venta de ${sale.customer_name}`}>
                       <Trash2 className="h-4 w-4" aria-hidden />
                     </button>
                   </td>
@@ -173,6 +180,26 @@ export function AdminSalesPanel() {
           </table>
         </div>
       )}
+      <AdminConfirmDialog
+        open={saleToDelete != null}
+        title="¿Borrar esta venta?"
+        description={
+          saleToDelete ? (
+            <>
+              Se va a eliminar la venta de <strong>{saleToDelete.product_name}</strong> a{" "}
+              <strong>{saleToDelete.customer_name}</strong>. Esta acción no se puede deshacer.
+            </>
+          ) : null
+        }
+        confirmLabel="Borrar venta"
+        cancelLabel="Cancelar"
+        destructive
+        loading={deleting}
+        onConfirm={() => void confirmDelete()}
+        onCancel={() => {
+          if (!deleting) setSaleToDelete(null);
+        }}
+      />
     </div>
   );
 }
