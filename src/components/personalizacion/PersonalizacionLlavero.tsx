@@ -3,32 +3,50 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { ArrowLeft, PawPrint, Sparkles } from "lucide-react";
+import { ArrowLeft, Minus, PawPrint, Plus, Sparkles } from "lucide-react";
 import { botonContorno, botonPrimario, wrap } from "@/components/landing/ui";
 import { cn } from "@/lib/utils/cn";
 
 const PREVIEW_SRC = "/images/personalizacion/llavero-mascota-preview.jpg";
 const MAX_NAME_LENGTH = 14;
+const LETTER_SIZE_MIN = 75;
+const LETTER_SIZE_MAX = 135;
+const LETTER_SIZE_STEP = 5;
 
 /** Zona inferior del disco (foto llavero de pie, sin texto de marca). */
-const NAME_TOP_PERCENT = 62.8;
+const NAME_TOP_PERCENT = 64.35;
+
+/** Blanco grabado suave (no #fff puro). */
+const ENGRAVED_NAME_COLOR = "#d4e6f0";
 
 function normalizePetName(value: string) {
   return value.replace(/\s+/g, " ").trimStart().slice(0, MAX_NAME_LENGTH);
 }
 
+function baseLetterPx(charCount: number) {
+  const len = charCount || 6;
+  if (len <= 5) return 26;
+  if (len <= 9) return 21;
+  return 16;
+}
+
 export function PersonalizacionLlavero() {
   const [name, setName] = useState("");
+  const [letterSize, setLetterSize] = useState(100);
 
   const displayName = useMemo(() => normalizePetName(name), [name]);
   const previewLabel = displayName || "Nombre";
 
   const nameFontSize = useMemo(() => {
-    const len = displayName.length || 6;
-    if (len <= 5) return "clamp(14px, 4.8vw, 26px)";
-    if (len <= 9) return "clamp(12px, 4.1vw, 22px)";
-    return "clamp(10px, 3.4vw, 17px)";
-  }, [displayName.length]);
+    const scaled = (baseLetterPx(displayName.length) * letterSize) / 100;
+    return `clamp(${Math.round(scaled * 0.42)}px, ${(scaled * 0.165).toFixed(2)}vw, ${scaled.toFixed(1)}px)`;
+  }, [displayName.length, letterSize]);
+
+  const bumpLetterSize = (delta: number) => {
+    setLetterSize((current) =>
+      Math.min(LETTER_SIZE_MAX, Math.max(LETTER_SIZE_MIN, current + delta)),
+    );
+  };
 
   return (
     <div className="flex-1 bg-crema pb-20 pt-6 text-petroleo sm:pt-10">
@@ -74,6 +92,45 @@ export function PersonalizacionLlavero() {
               <p className="mt-2 text-xs text-neutral-500">
                 Hasta {MAX_NAME_LENGTH} caracteres · Sin emojis por ahora
               </p>
+
+              <div className="mt-5 border-t border-violet-100 pt-5">
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-sm font-semibold text-petroleo">Tamaño de la letra</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-violet-200 bg-white text-violet-800 transition hover:border-violet-400 hover:bg-violet-50 disabled:opacity-40"
+                      onClick={() => bumpLetterSize(-LETTER_SIZE_STEP)}
+                      disabled={letterSize <= LETTER_SIZE_MIN}
+                      aria-label="Achicar letra"
+                    >
+                      <Minus className="h-4 w-4" aria-hidden />
+                    </button>
+                    <span className="min-w-[3.25rem] text-center text-sm font-semibold tabular-nums text-petroleo">
+                      {letterSize}%
+                    </span>
+                    <button
+                      type="button"
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border-2 border-violet-200 bg-white text-violet-800 transition hover:border-violet-400 hover:bg-violet-50 disabled:opacity-40"
+                      onClick={() => bumpLetterSize(LETTER_SIZE_STEP)}
+                      disabled={letterSize >= LETTER_SIZE_MAX}
+                      aria-label="Agrandar letra"
+                    >
+                      <Plus className="h-4 w-4" aria-hidden />
+                    </button>
+                  </div>
+                </div>
+                <input
+                  type="range"
+                  min={LETTER_SIZE_MIN}
+                  max={LETTER_SIZE_MAX}
+                  step={LETTER_SIZE_STEP}
+                  value={letterSize}
+                  onChange={(event) => setLetterSize(Number(event.target.value))}
+                  className="mt-3 h-2 w-full cursor-pointer accent-violet-600"
+                  aria-label="Tamaño de la letra en la vista previa"
+                />
+              </div>
             </div>
 
             <p className="mt-6 text-sm leading-relaxed text-neutral-600">
@@ -129,14 +186,15 @@ function LlaveroPreviewPanel({
           />
           <p
             className={cn(
-              "pointer-events-none absolute left-1/2 w-[30%] -translate-x-1/2 text-center font-black leading-none tracking-tight text-white",
+              "pointer-events-none absolute left-1/2 w-[30%] -translate-x-1/2 text-center font-extrabold leading-none tracking-tight",
               !displayName && "opacity-35",
             )}
             style={{
               top: `${NAME_TOP_PERCENT}%`,
               fontSize: nameFontSize,
+              color: ENGRAVED_NAME_COLOR,
               textShadow:
-                "0 1px 0 rgba(255,255,255,0.5), 0 -1px 2px rgba(30,80,110,0.4), 0 2px 5px rgba(30,80,110,0.25)",
+                "0 1px 0 rgba(255,255,255,0.18), 0 -1px 2px rgba(40,90,120,0.28), 0 1px 3px rgba(40,90,120,0.15)",
             }}
             aria-live="polite"
           >
