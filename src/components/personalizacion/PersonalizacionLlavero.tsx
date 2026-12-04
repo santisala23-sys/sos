@@ -10,9 +10,8 @@ import { cn } from "@/lib/utils/cn";
 const PREVIEW_SRC = "/images/personalizacion/llavero-mascota-preview.jpg";
 const MAX_NAME_LENGTH = 14;
 
-/** Zona inferior del disco donde va el grabado (porcentaje del alto del arte). */
-const NAME_TOP_PERCENT = 37.1;
-const NAME_WIDTH_PERCENT = 34;
+/** Zona inferior del disco (foto llavero de pie, sin texto de marca). */
+const NAME_TOP_PERCENT = 62.8;
 
 function normalizePetName(value: string) {
   return value.replace(/\s+/g, " ").trimStart().slice(0, MAX_NAME_LENGTH);
@@ -128,28 +127,16 @@ function LlaveroPreviewPanel({
             className="h-auto w-full select-none"
             sizes="(max-width: 1024px) 90vw, 380px"
           />
-          {/* Tapamos el grabado «SOSme» del foto stock */}
-          <div
-            className="pointer-events-none absolute left-1/2 -translate-x-1/2 rounded-sm"
-            style={{
-              top: `${NAME_TOP_PERCENT - 0.35}%`,
-              width: `${NAME_WIDTH_PERCENT + 4}%`,
-              height: "3.8%",
-              background: "linear-gradient(180deg, #a4cce0 0%, #8fbdd6 52%, #7eb3cf 100%)",
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35)",
-            }}
-            aria-hidden
-          />
           <p
             className={cn(
-              "pointer-events-none absolute left-1/2 w-[34%] -translate-x-1/2 text-center font-black leading-none tracking-tight text-white",
-              !displayName && "opacity-40",
+              "pointer-events-none absolute left-1/2 w-[30%] -translate-x-1/2 text-center font-black leading-none tracking-tight text-white",
+              !displayName && "opacity-35",
             )}
             style={{
               top: `${NAME_TOP_PERCENT}%`,
               fontSize: nameFontSize,
               textShadow:
-                "0 1px 0 rgba(255,255,255,0.45), 0 -1px 2px rgba(30,80,110,0.35), 0 2px 4px rgba(30,80,110,0.2)",
+                "0 1px 0 rgba(255,255,255,0.5), 0 -1px 2px rgba(30,80,110,0.4), 0 2px 5px rgba(30,80,110,0.25)",
             }}
             aria-live="polite"
           >
