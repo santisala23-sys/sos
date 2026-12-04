@@ -41,7 +41,7 @@ function StepCard({ paso, index }: { paso: HowItWorksPaso; index: number }) {
       ref={ref}
       className={cn(
         "flex flex-col gap-3 overflow-hidden rounded-[28px] bg-crema px-7 pt-[30px]",
-        "transform-gpu transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform]",
+        "transform-gpu transition-[opacity,transform] duration-[1.35s] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[opacity,transform]",
         visible
           ? "translate-x-0 translate-y-0 opacity-100"
           : cn(
@@ -50,7 +50,7 @@ function StepCard({ paso, index }: { paso: HowItWorksPaso; index: number }) {
               "max-lg:translate-y-3",
             ),
       )}
-      style={{ transitionDelay: visible ? `${index * 100}ms` : "0ms" }}
+      style={{ transitionDelay: visible ? `${index * 220}ms` : "0ms" }}
     >
       <span
         className="grid h-10 w-10 place-items-center rounded-full bg-violeta font-titulo text-lg font-semibold text-crema"
