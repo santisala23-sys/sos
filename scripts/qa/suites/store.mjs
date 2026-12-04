@@ -24,6 +24,13 @@ export default async function store(ctx) {
     return { note: products.map((p) => `${p.name} (${p.price_label ?? p.price_cents ?? "s/p"})`).join(", ").slice(0, 250) };
   }, { severity: "high" });
 
+  await ctx.check("Las sugerencias de dirección ignoran textos sin altura y rechazan textos enormes", async () => {
+    const short = await anon.post("/api/store/addresses", { q: "calle", zone: "caba" });
+    ctx.expectStatus(short, 200, "sin altura");
+    ctx.expect(Array.isArray(short.json?.suggestions) && short.json.suggestions.length === 0, JSON.stringify(short.json));
+    ctx.expectStatus(await anon.post("/api/store/addresses", { q: "a".repeat(300), zone: "caba" }), 400, "enorme");
+  });
+
   await ctx.check("La home muestra el catálogo", async () => {
     const res = await anon.get("/");
     const shown = products.filter((p) => res.text.includes(p.name));

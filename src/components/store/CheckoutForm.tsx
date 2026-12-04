@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Minus, Plus, Trash2 } from "lucide-react";
+import { AddressField } from "@/components/store/AddressField";
 import { campoTienda, tarjetaTienda } from "@/components/store/StoreShell";
 import { botonPrimario } from "@/components/landing/ui";
 import type { StoreProductRow } from "@/lib/db/queries-store";
@@ -62,6 +63,7 @@ export function CheckoutForm({ products, transferDiscountPercent, mercadoPagoEna
   const [phone, setPhone] = useState("");
   const [delivery, setDelivery] = useState<DeliveryMethod>("envio_caba");
   const [address, setAddress] = useState("");
+  const [unit, setUnit] = useState("");
   const [notes, setNotes] = useState("");
   const [payment, setPayment] = useState<PaymentMethod>("transferencia");
   const [sending, setSending] = useState(false);
@@ -100,7 +102,7 @@ export function CheckoutForm({ products, transferDiscountPercent, mercadoPagoEna
           customer_email: email,
           customer_phone: phone,
           delivery_method: delivery,
-          shipping_address: pickup ? "" : address,
+          shipping_address: pickup ? "" : [address.trim(), unit.trim()].filter(Boolean).join(" · "),
           customer_notes: notes,
           payment_method: payment,
           items: lines.map((l) => ({ product_id: l.product.id, quantity: l.quantity })),
@@ -162,10 +164,13 @@ export function CheckoutForm({ products, transferDiscountPercent, mercadoPagoEna
             ))}
           </div>
           {!pickup && (
-            <label className="mt-4 block text-sm font-medium">
-              Dirección de envío
-              <input required minLength={6} maxLength={300} autoComplete="street-address" placeholder="Calle, número, piso, localidad y código postal" value={address} onChange={(e) => setAddress(e.target.value)} className={campoTienda} />
-            </label>
+            <div className="mt-4 space-y-4">
+              <AddressField zone={delivery === "envio_caba" ? "caba" : "resto"} value={address} onChange={setAddress} />
+              <label className="block text-sm font-medium">
+                Piso, depto o referencia <span className="font-light">(opcional)</span>
+                <input maxLength={70} autoComplete="address-line2" value={unit} onChange={(e) => setUnit(e.target.value)} className={campoTienda} />
+              </label>
+            </div>
           )}
           <label className="mt-4 block text-sm font-medium">
             Aclaraciones <span className="font-light">(colores, horarios…)</span>
