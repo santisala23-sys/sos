@@ -1,3 +1,5 @@
+import { getAppUrl } from "@/lib/utils/app-url";
+
 /** Colores y layout transaccional SOSme (inline styles para clientes de correo). */
 
 export const C = {
@@ -24,7 +26,8 @@ export function escapeHtml(value: string): string {
 }
 
 function brandLogo(): string {
-  return `<span style="display:inline-block;font-size:30px;font-weight:800;letter-spacing:-0.04em;color:${C.petroleo};line-height:1;">SOS<span style="color:${C.violeta}">me</span></span>`;
+  const iconUrl = `${getAppUrl()}/apple-icon.png`;
+  return `<img src="${iconUrl}" width="80" height="80" alt="SOSme" style="display:block;margin:0 auto;border:0;outline:none;text-decoration:none;width:80px;height:80px;border-radius:20px;" />`;
 }
 
 export type SosmeEmailLayoutOptions = {
