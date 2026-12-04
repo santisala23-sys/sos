@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HowItWorksSteps } from "@/components/landing/HowItWorksSteps";
 import { botonPrimario, eyebrow, h2, lead, section, wrap } from "@/components/landing/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -39,24 +40,7 @@ export function HowItWorks() {
             Lo activás una vez y queda listo. El día que alguien lo escanea, ya sabe qué hacer.
           </p>
         </div>
-        <ol className="grid gap-6 lg:grid-cols-3">
-          {PASOS.map((paso, i) => (
-            <li key={paso.title} className="flex flex-col gap-3 overflow-hidden rounded-[28px] bg-crema px-7 pt-[30px]">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-violeta font-titulo text-lg font-semibold text-crema" aria-hidden>
-                {i + 1}
-              </span>
-              <h3 className="text-[22px] font-medium leading-tight">{paso.title}</h3>
-              <p className="text-[17px] font-light">{paso.text}</p>
-              <Image
-                src={`${IMG}/${paso.image}`}
-                alt={paso.alt}
-                width={429}
-                height={900}
-                className="mx-auto -mb-[90px] mt-auto h-auto w-[62%] max-w-[260px] pt-4 drop-shadow-[0_18px_24px_rgba(33,80,90,.18)] lg:w-[78%]"
-              />
-            </li>
-          ))}
-        </ol>
+        <HowItWorksSteps pasos={PASOS} />
         <p className="mt-7 flex max-w-[60em] items-start gap-2.5 text-[15px]">
           <span className="mt-px grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-[1.5px] border-current font-titulo text-[13px] font-semibold" aria-hidden>
             i
