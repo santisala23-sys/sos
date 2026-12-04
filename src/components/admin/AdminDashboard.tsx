@@ -27,6 +27,7 @@ import type {
 } from "@/lib/db/queries";
 import { formatDateTime } from "@/lib/utils/format";
 import { AdminActiveQrsPanel } from "@/components/admin/AdminActiveQrsPanel";
+import { AdminCmPanel } from "@/components/admin/AdminCmPanel";
 import {
   AdminDetailPanel,
   type AdminDetailTarget,
@@ -272,6 +273,8 @@ export function AdminDashboard() {
           ? "Problemas que reportan los tutores desde la app."
           : tab === "sales"
             ? "Registro de ventas: nombre, producto, precio y cantidad."
+          : tab === "cm"
+            ? "Contenido para redes: revisá, aprobá y seguí lo que se publica."
         : "Gestioná usuarios, tienda, plantillas, escaneos y auditoría de seguridad.";
   const showSearch =
     tab !== "overview" &&
@@ -283,6 +286,7 @@ export function AdminDashboard() {
     tab !== "payments" &&
     tab !== "tickets" &&
     tab !== "sales" &&
+    tab !== "cm" &&
     tab !== "legal" &&
     tab !== "maintenance";
 
@@ -312,7 +316,7 @@ export function AdminDashboard() {
                 onClick={() => {
                   if (tab === "profiles") {
                     setProfilesRefreshKey((k) => k + 1);
-                  } else if (tab === "tickets" || tab === "sales" || tab === "orders" || tab === "payments") {
+                  } else if (tab === "tickets" || tab === "sales" || tab === "orders" || tab === "payments" || tab === "cm") {
                     setPanelRefreshKey((k) => k + 1);
                   } else {
                     loadTab();
@@ -506,6 +510,8 @@ export function AdminDashboard() {
       )}
 
       {tab === "sales" && <AdminSalesPanel key={panelRefreshKey} />}
+
+      {tab === "cm" && <AdminCmPanel key={panelRefreshKey} />}
 
       {tab === "orders" && <AdminOrdersPanel key={panelRefreshKey} onChange={loadOrderCount} />}
 

@@ -7,5 +7,5 @@
     "**/*.mts",
     ".next-qa/types/**/*.ts"
   ],
-  "exclude": ["node_modules", ".next", ".next-qa/dev"]
+  "exclude": ["node_modules", "sosme-cm", ".next", ".next-qa/dev"]
 }

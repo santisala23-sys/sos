@@ -217,6 +217,7 @@ async function applyDeferredMigrations(): Promise<void> {
   await applySupportAndSales();
   await applyStoreCombos();
   await applyStoreCheckout();
+  await applyContentManager();
 }
 
 /** Plan Pro por perfil (migración 047). */
@@ -464,5 +465,39 @@ async function applyStoreCheckout(): Promise<void> {
       resolved BOOLEAN NOT NULL DEFAULT FALSE,
       created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
     )
+  `;
+}
+
+/** CM: piezas de redes sincronizadas desde la Mac (migración 051). */
+async function applyContentManager(): Promise<void> {
+  const sql = getSql();
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS cm_pieces (
+      id TEXT PRIMARY KEY,
+      month TEXT NOT NULL,
+      data JSONB NOT NULL,
+      media JSONB NOT NULL,
+      pending JSONB,
+      rev INT NOT NULL DEFAULT 0,
+      synced_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS cm_pieces_month_idx ON cm_pieces (month)
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS cm_state (
+      id INT PRIMARY KEY CHECK (id = 1),
+      token_hash TEXT,
+      guiones JSONB NOT NULL DEFAULT '{}'::jsonb,
+      last_sync_at TIMESTAMPTZ
+    )
+  `;
+
+  await sql`
+    INSERT INTO cm_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING
   `;
 }

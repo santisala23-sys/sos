@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Material y programa local de contenido: tiene su propio proyecto y no se publica en el repo.
+    "sosme-cm/**",
   ]),
 ]);
 

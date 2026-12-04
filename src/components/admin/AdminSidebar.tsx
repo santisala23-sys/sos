@@ -9,6 +9,7 @@ import {
   FileText,
   LayoutTemplate,
   LifeBuoy,
+  Megaphone,
   Receipt,
   Package,
   QrCode,
@@ -29,6 +30,7 @@ export type AdminTab =
   | "payments"
   | "tickets"
   | "sales"
+  | "cm"
   | "users"
   | "profiles"
   | "store"
@@ -61,6 +63,10 @@ const NAV_GROUPS: {
       { id: "tickets", label: "Tickets", icon: <LifeBuoy className="h-4 w-4" /> },
       { id: "sales", label: "Ventas", icon: <Receipt className="h-4 w-4" /> },
     ],
+  },
+  {
+    label: "Contenido",
+    items: [{ id: "cm", label: "CM", icon: <Megaphone className="h-4 w-4" /> }],
   },
   {
     label: "Catálogo",

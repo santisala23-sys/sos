@@ -56,7 +56,7 @@ const securityHeaders = [
       "media-src 'self' data: blob:",
       "font-src 'self' data:",
       `connect-src 'self' https://accounts.google.com https://oauth2.googleapis.com https://www.googleapis.com ${gtmConnectSources}`,
-      "frame-src https://accounts.google.com https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com",
+      "frame-src https://accounts.google.com https://maps.google.com https://www.google.com https://drive.google.com https://www.youtube-nocookie.com https://www.youtube.com https://www.googletagmanager.com",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

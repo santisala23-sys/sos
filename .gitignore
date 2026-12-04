@@ -45,6 +45,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
+# SOSme Studio y material de marca: se trabaja en local, el repo es público
+/sosme-cm/
+
 # QR export output (generated locally)
 /exports/
 
