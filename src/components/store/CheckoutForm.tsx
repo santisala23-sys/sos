@@ -14,7 +14,7 @@ import {
   type DeliveryMethod,
   type PaymentMethod,
 } from "@/lib/store/checkout";
-import { getStoreProductImages } from "@/lib/store/product-images";
+import { StoreProductThumbnail } from "@/components/store/StoreProductThumbnail";
 import { FREE_SHIPPING_MIN_CENTS, qualifiesForFreeShipping } from "@/lib/store/shipping";
 import { formatCentsAsPesos, resolveStoreProductPricing } from "@/lib/store/store-pricing";
 import { cn } from "@/lib/utils/cn";
@@ -201,10 +201,7 @@ export function CheckoutForm({ products, transferDiscountPercent, mercadoPagoEna
         <ul className="mt-3 divide-y divide-petroleo/10">
           {lines.map(({ product, quantity, price }) => (
             <li key={product.id} className="flex gap-3 py-3">
-              {getStoreProductImages(product)[0] && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={getStoreProductImages(product)[0]} alt="" className="h-14 w-14 shrink-0 rounded-xl object-cover" />
-              )}
+              <StoreProductThumbnail product={product} size="md" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-medium">{product.name}</p>
                 <p className="text-sm">{formatCentsAsPesos(price * quantity)}</p>

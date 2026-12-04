@@ -6,6 +6,7 @@ import { openSecret, sealSecret } from "@/lib/security/secret-box";
 import {
   MAX_ITEM_QUANTITY,
   computeOrderTotals,
+  knownShippingCents,
   type DeliveryMethod,
   type PaymentMethod,
 } from "@/lib/store/checkout";
@@ -211,9 +212,21 @@ export async function updateStoreOrderStatus(id: string, status: StoreOrderStatu
   return findStoreOrderById(id);
 }
 
+function applyKnownShippingRules(current: StoreOrderRow, shippingCents: number): number {
+  const known = knownShippingCents(
+    current.delivery_method as DeliveryMethod,
+    current.subtotal_cents ?? 0,
+  );
+  return known === 0 ? 0 : shippingCents;
+}
+
 /** Carga el costo de envío y deja el pedido listo para pagar. */
 export async function quoteStoreOrderShipping(id: string, shippingCents: number) {
-  if (!(await findStoreOrderById(id))) return null;
+  const current = await findStoreOrderById(id);
+  if (!current) return null;
+
+  shippingCents = applyKnownShippingRules(current, shippingCents);
+
   const sql = getSql();
   const rows = await sql`
     UPDATE store_orders
@@ -226,6 +239,30 @@ export async function quoteStoreOrderShipping(id: string, shippingCents: number)
   `;
   if (rows.length === 0) {
     throw new OrderError("Solo se puede cotizar un pedido que todavía no está pagado.");
+  }
+  return findStoreOrderById(id);
+}
+
+/** Recalcula envío y total en pedidos abiertos (p. ej. corregir envío gratis en CABA). */
+export async function updateStoreOrderShippingCents(id: string, shippingCents: number) {
+  const current = await findStoreOrderById(id);
+  if (!current || current.subtotal_cents == null) return null;
+
+  shippingCents = applyKnownShippingRules(current, shippingCents);
+
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE store_orders
+    SET shipping_cents = ${shippingCents},
+        total_cents = subtotal_cents - discount_cents + ${shippingCents},
+        updated_at = NOW()
+    WHERE id = ${id}
+      AND subtotal_cents IS NOT NULL
+      AND status IN ('quoting', 'awaiting_payment', 'paid', 'preparing')
+    RETURNING id
+  `;
+  if (rows.length === 0) {
+    throw new OrderError("No se pudo actualizar el envío de este pedido.");
   }
   return findStoreOrderById(id);
 }

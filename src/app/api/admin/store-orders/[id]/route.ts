@@ -5,9 +5,11 @@ import {
   findStoreOrderById,
   getStoreSettings,
   quoteStoreOrderShipping,
+  updateStoreOrderShippingCents,
   updateStoreOrderStatus,
 } from "@/lib/db/queries-orders";
 import { sendOrderPaidEmails, sendOrderQuotedEmail, sendOrderShippedEmail } from "@/lib/email/order-emails";
+import { orderQualifiesFreeCabaShipping } from "@/lib/store/checkout";
 import { isStoreOrderStatus } from "@/lib/store/product-types";
 import { pesosInputToCents } from "@/lib/store/store-pricing";
 
@@ -25,12 +27,24 @@ export const PATCH = withApi(
 
     try {
       if (body.shipping_pesos !== undefined) {
-        const cents = typeof body.shipping_pesos === "string" ? pesosInputToCents(body.shipping_pesos) : null;
+        let cents = typeof body.shipping_pesos === "string" ? pesosInputToCents(body.shipping_pesos) : null;
         if (cents == null || cents > MAX_SHIPPING_CENTS) {
           return NextResponse.json({ error: "Costo de envío inválido" }, { status: 400 });
         }
-        const order = (await quoteStoreOrderShipping(id, cents))!;
-        await sendOrderQuotedEmail(order, await getStoreSettings());
+        if (
+          orderQualifiesFreeCabaShipping(previous.subtotal_cents, previous.delivery_method) &&
+          cents !== 0
+        ) {
+          return NextResponse.json(
+            { error: "Este pedido califica para envío gratis en CABA (como en el carrito). Usá 0." },
+            { status: 400 },
+          );
+        }
+        const useQuote = previous.status === "quoting" || previous.status === "awaiting_payment";
+        const order = useQuote
+          ? (await quoteStoreOrderShipping(id, cents))!
+          : (await updateStoreOrderShippingCents(id, cents))!;
+        if (useQuote) await sendOrderQuotedEmail(order, await getStoreSettings());
         return NextResponse.json({ order });
       }
 

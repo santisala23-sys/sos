@@ -5,7 +5,7 @@ import Link from "next/link";
 import { createPortal } from "react-dom";
 import { MessageCircle, Minus, Plus, ShoppingCart, X } from "lucide-react";
 import type { StoreProductRow } from "@/lib/db/queries-store";
-import { getStoreProductImages } from "@/lib/store/product-images";
+import { StoreProductThumbnail } from "@/components/store/StoreProductThumbnail";
 import {
   formatCentsAsPesos,
   resolveStoreProductPricing,
@@ -136,20 +136,10 @@ export function StoreCartDrawer({
 
             <ul className="flex-1 space-y-0 divide-y divide-neutral-100 overflow-y-auto px-5">
               {items.map(({ product, quantity }) => {
-                const image = getStoreProductImages(product)[0];
                 const pricing = resolveStoreProductPricing(product);
                 return (
                   <li key={product.id} className="flex gap-3 py-4">
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-neutral-100">
-                      {image ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={image}
-                          alt=""
-                          className="h-full w-full object-cover"
-                        />
-                      ) : null}
-                    </div>
+                    <StoreProductThumbnail product={product} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-3">
                         <p className="text-sm font-semibold text-neutral-900">

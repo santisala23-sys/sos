@@ -32,6 +32,17 @@ export function knownShippingCents(delivery: DeliveryMethod, subtotalCents: numb
   return null;
 }
 
+export function orderQualifiesFreeCabaShipping(
+  subtotalCents: number | null | undefined,
+  deliveryMethod: string | null | undefined,
+): boolean {
+  return (
+    deliveryMethod === "envio_caba" &&
+    subtotalCents != null &&
+    qualifiesForFreeShipping(subtotalCents)
+  );
+}
+
 /** El descuento por transferencia se aplica sobre los productos, no sobre el envío. */
 export function computeOrderTotals(input: {
   subtotalCents: number;
