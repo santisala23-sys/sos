@@ -9,6 +9,7 @@ import type {
 } from "@/types/database";
 import { Button } from "@/components/ui/Button";
 import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
+import { formatCotutorLabel } from "@/lib/dashboard/cotutor-display";
 import {
   ShareExpiryField,
   expiryFromMode,
@@ -64,7 +65,7 @@ const PERMISSION_LABELS: {
 ];
 
 function formatShareName(share: ProfileShareWithUser): string {
-  return share.shared_with_name?.trim() || share.shared_with_email;
+  return formatCotutorLabel(share);
 }
 
 function toDateInputValue(iso: string | null): string {
@@ -103,6 +104,7 @@ export function ProfileSharePanel({
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [email, setEmail] = useState("");
+  const [inviteeName, setInviteeName] = useState("");
   const [invitePermissions, setInvitePermissions] = useState<ProfileSharePermissions>({
     ...DEFAULT_SHARE_PERMISSIONS,
   });
@@ -114,6 +116,7 @@ export function ProfileSharePanel({
   });
   const [editExpiryMode, setEditExpiryMode] = useState<ShareExpiryMode>("permanent");
   const [editExpiresAt, setEditExpiresAt] = useState("");
+  const [editDisplayName, setEditDisplayName] = useState("");
   const [inviteLinkUrl, setInviteLinkUrl] = useState<string | null>(null);
   const [whatsappUrl, setWhatsappUrl] = useState<string | null>(null);
   const [generatingLink, setGeneratingLink] = useState(false);
@@ -174,6 +177,7 @@ export function ProfileSharePanel({
         body: JSON.stringify({
           permissions: invitePermissions,
           expiresAt: expiryFromMode(inviteExpiryMode, inviteExpiresAt),
+          inviteeName: inviteeName.trim() || null,
         }),
       });
       const data = await res.json();
@@ -218,6 +222,7 @@ export function ProfileSharePanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           email,
+          displayName: inviteeName.trim() || null,
           permissions: invitePermissions,
           expiresAt: expiryFromMode(inviteExpiryMode, inviteExpiresAt),
         }),
@@ -229,6 +234,7 @@ export function ProfileSharePanel({
       }
       setShares(data.shares ?? []);
       setEmail("");
+      setInviteeName("");
       setInvitePermissions({ ...DEFAULT_SHARE_PERMISSIONS });
       setInviteExpiryMode("permanent");
       setInviteExpiresAt("");
@@ -256,6 +262,7 @@ export function ProfileSharePanel({
         body: JSON.stringify({
           permissions: editPermissions,
           expiresAt: expiryFromMode(editExpiryMode, editExpiresAt),
+          displayName: editDisplayName.trim() || null,
         }),
       });
       const data = await res.json();
@@ -306,6 +313,7 @@ export function ProfileSharePanel({
     });
     setEditExpiryMode(modeFromExpiry(share.expires_at));
     setEditExpiresAt(toDateInputValue(share.expires_at));
+    setEditDisplayName(share.display_name?.trim() ?? "");
   }
 
   function cancelEdit() {
@@ -351,6 +359,21 @@ export function ProfileSharePanel({
               }))
             }
           />
+
+          <label className="block text-sm font-semibold text-neutral-800">
+            Nombre del co-tutor{" "}
+            <span className="font-normal text-neutral-500">(opcional)</span>
+            <input
+              type="text"
+              value={inviteeName}
+              onChange={(e) => setInviteeName(e.target.value.slice(0, 80))}
+              placeholder="Ej. Mamá, Diego, la pet-sitter…"
+              className="mt-2 w-full rounded-xl border border-neutral-200 bg-white px-3 py-2.5 text-base"
+            />
+          </label>
+          <p className="-mt-2 text-xs text-neutral-500">
+            Cómo lo vas a ver vos en el panel. En el link solo figura si lo cargás acá.
+          </p>
 
           <ShareExpiryField
             idPrefix="invite"
@@ -460,11 +483,6 @@ export function ProfileSharePanel({
         </section>
 
         <aside className="w-full shrink-0 space-y-4 lg:sticky lg:top-6 lg:w-80 xl:w-[22rem]">
-          <PendingTutorInvites
-            profileId={profileId}
-            refreshKey={inviteLinkUrl}
-            onActiveCount={setPendingCount}
-          />
           <section className="rounded-2xl border border-neutral-200 bg-neutral-50/80 p-4 shadow-sm sm:p-5">
             <div className="mb-4 flex items-start gap-3">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-violet-100 text-violet-700">
@@ -472,23 +490,31 @@ export function ProfileSharePanel({
               </span>
               <div className="min-w-0">
                 <h2 className="text-base font-black text-neutral-900">
-                  Personas con acceso
+                  Co-tutores de {profileName}
                 </h2>
                 <p className="mt-0.5 text-xs leading-relaxed text-neutral-600">
-                  {shares.length} de {maxShares} cuentas compartidas con{" "}
-                  <strong className="font-semibold text-neutral-800">{profileName}</strong>.
+                  {shares.length} activos · {pendingCount} invitación
+                  {pendingCount === 1 ? "" : "es"} pendiente
+                  {pendingCount === 1 ? "" : "s"} · máximo {maxShares}
                 </p>
               </div>
             </div>
 
             {loading ? (
               <p className="text-sm text-neutral-500">Cargando...</p>
-            ) : shares.length === 0 ? (
+            ) : shares.length === 0 && pendingCount === 0 ? (
               <p className="rounded-xl border border-dashed border-neutral-200 bg-white px-3 py-6 text-center text-xs text-neutral-600">
                 Todavía no compartiste este perfil con nadie.
               </p>
             ) : (
               <ul className="space-y-3">
+                <PendingTutorInvites
+                  profileId={profileId}
+                  refreshKey={inviteLinkUrl}
+                  onActiveCount={setPendingCount}
+                  asListItems
+                  onChanged={() => void loadShares()}
+                />
                 {shares.map((share) => {
                   const isEditing = editingId === share.id;
                   const badges = activePermissionLabels(share, profileType);
@@ -505,6 +531,14 @@ export function ProfileSharePanel({
                           </p>
                           <p className="truncate text-xs text-neutral-500">
                             {share.shared_with_email}
+                            {share.display_name?.trim() &&
+                              share.shared_with_name?.trim() &&
+                              share.display_name.trim() !== share.shared_with_name.trim() && (
+                                <span> · cuenta: {share.shared_with_name}</span>
+                              )}
+                          </p>
+                          <p className="mt-1 inline-flex rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-900">
+                            Activo
                           </p>
                           {share.paused && (
                             <p className="mt-1.5 rounded-lg bg-amber-50 px-2 py-1 text-xs font-semibold text-amber-900">
@@ -559,6 +593,16 @@ export function ProfileSharePanel({
 
                       {isEditing && (
                         <div className="mt-3 space-y-3 border-t border-neutral-200 pt-3">
+                          <label className="block text-xs font-semibold text-neutral-800">
+                            Nombre en el panel
+                            <input
+                              type="text"
+                              value={editDisplayName}
+                              onChange={(e) => setEditDisplayName(e.target.value.slice(0, 80))}
+                              placeholder={share.shared_with_name ?? "Apodo o relación"}
+                              className="mt-1.5 w-full rounded-lg border border-neutral-200 px-2.5 py-2 text-sm"
+                            />
+                          </label>
                           <PermissionPicker
                             compact
                             permissions={editPermissions}

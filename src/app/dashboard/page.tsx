@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { CheckCircle2, QrCode, Share2 } from "lucide-react";
 import type {
+  ProfilePendingInviteSummary,
   ProfileShareWithUser,
   QrProfile,
   ScanLogWithProfile,
@@ -13,7 +14,6 @@ import { AlertBanner } from "@/components/dashboard/AlertBanner";
 import { ActivateProductDialog } from "@/components/activation/ActivateProductDialog";
 import { LegalAcceptanceBanner } from "@/components/dashboard/LegalAcceptanceBanner";
 import { ProfileCard } from "@/components/dashboard/ProfileCard";
-import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
 import { WaitingInvites } from "@/components/invites/WaitingInvites";
 import { CardScanAddButton } from "@/components/dashboard/ProfileCardActions";
 import {
@@ -24,7 +24,10 @@ import {
 import { ObjectSavedLocationsBanner } from "@/components/dashboard/ObjectSavedLocationsBanner";
 import { Button } from "@/components/ui/Button";
 
-type OwnedProfile = QrProfile & { shares?: ProfileShareWithUser[] };
+type OwnedProfile = QrProfile & {
+  shares?: ProfileShareWithUser[];
+  pendingInvites?: ProfilePendingInviteSummary[];
+};
 
 export default function DashboardPage() {
   const [profiles, setProfiles] = useState<OwnedProfile[]>([]);
@@ -130,8 +133,6 @@ export default function DashboardPage() {
 
       {!legalBlocked && <WaitingInvites />}
 
-      {!legalBlocked && <PendingTutorInvites onChanged={() => void loadData()} />}
-
       {!loading && unreadCount > 0 && !legalBlocked && (
         <AlertBanner unreadCount={unreadCount} />
       )}
@@ -208,6 +209,8 @@ export default function DashboardPage() {
               <ProfileCard
                 key={profile.id}
                 profile={profile}
+                shares={profile.shares}
+                pendingInvites={profile.pendingInvites}
                 onRefresh={loadData}
               />
             ))}

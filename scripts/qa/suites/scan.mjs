@@ -141,6 +141,25 @@ export default async function scanSuite(ctx) {
     ctx.expectStatus(numeric, 400, "latitude 999");
   }, { severity: "low" });
 
+  await ctx.check("SOS en la misma sesión convierte el escaneo en SOS (sin alerta duplicada)", async () => {
+    await clearCooldown(p.id);
+    const session = await scan(ctx, p.slug);
+    const logsBefore = (await t.client.get("/api/scan-logs")).json.logs.length;
+    const res = await session.scanner.post("/api/alerts/sos", {
+      slug: p.slug,
+      userAgent: "QA",
+      scanToken: session.scanToken,
+      latitude: -34.6,
+      longitude: -58.38,
+    });
+    ctx.expectStatus(res, 200);
+    ctx.expect(res.json.scanLogId === session.scanLogId, "debería reutilizar el mismo scanLogId");
+    const logsAfter = (await t.client.get("/api/scan-logs")).json.logs;
+    ctx.expect(logsAfter.length === logsBefore, `había ${logsBefore} logs y quedaron ${logsAfter.length}`);
+    const { log } = await findLog(ctx, t.client, session.scanLogId);
+    ctx.expect(log?.alert_type === "sos", `alert_type=${log?.alert_type}`);
+  }, { severity: "high" });
+
   await ctx.check("Botón SOS crea alerta SOS y manda push «🆘 SOS» al tutor", async () => {
     const before = await ctx.pushCount(push);
     const res = await ctx.client().post("/api/alerts/sos", { slug: p.slug, userAgent: "QA", latitude: -34.6, longitude: -58.38 });

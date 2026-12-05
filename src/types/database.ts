@@ -100,6 +100,8 @@ export interface ProfileShare extends ProfileSharePermissions {
   profile_id: string;
   owner_user_id: string;
   shared_with_user_id: string;
+  /** Nombre que el dueño asigna al co-tutor (apodo, relación, etc.). */
+  display_name?: string | null;
   expires_at: string | null;
   revoked_at: string | null;
   created_at: string;
@@ -110,7 +112,18 @@ export type ProfileShareWithUser = ProfileShare & {
   /** En pausa porque venció el Pro y no entra entre los dos primeros. */
   paused?: boolean;
   shared_with_email: string;
+  /** Nombre de la cuenta SOSme del co-tutor. */
   shared_with_name: string | null;
+};
+
+/** Invitación pendiente resumida para la tarjeta del perfil. */
+export type ProfilePendingInviteSummary = {
+  id: string;
+  invitee_name: string | null;
+  invitee_email: string | null;
+  invitee_phone: string | null;
+  invite_expires_at: string;
+  expired: boolean;
 };
 
 export type SharedProfileEntry = QrProfile & {

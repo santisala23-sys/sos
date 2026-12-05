@@ -105,6 +105,7 @@ export async function listAllProfileSharesForOwnerUser(
       ps.can_edit_profile,
       ps.can_view_health_book,
       ps.can_save_location,
+      ps.display_name,
       ps.expires_at,
       ps.revoked_at,
       ps.created_at,
@@ -140,6 +141,7 @@ export async function listProfileSharesForOwner(
       ps.can_edit_profile,
       ps.can_view_health_book,
       ps.can_save_location,
+      ps.display_name,
       ps.expires_at,
       ps.revoked_at,
       ps.created_at,
@@ -259,6 +261,7 @@ export async function upsertProfileShare(params: {
   sharedWithUserId: string;
   permissions: ProfileSharePermissionsInput;
   expiresAt: string | null;
+  displayName?: string | null;
 }): Promise<ProfileShare | null> {
   await ensureDeferredMigrations();
   const sql = getSql();
@@ -270,6 +273,8 @@ export async function upsertProfileShare(params: {
   `;
   if (!profileRows[0]) return null;
 
+  const displayName = params.displayName?.trim() || null;
+
   const rows = await sql`
     INSERT INTO profile_shares (
       profile_id,
@@ -280,6 +285,7 @@ export async function upsertProfileShare(params: {
       can_edit_profile,
       can_view_health_book,
       can_save_location,
+      display_name,
       expires_at,
       revoked_at,
       updated_at
@@ -292,6 +298,7 @@ export async function upsertProfileShare(params: {
       ${params.permissions.can_edit_profile},
       ${params.permissions.can_view_health_book},
       ${params.permissions.can_save_location},
+      ${displayName},
       ${params.expiresAt},
       NULL,
       NOW()
@@ -303,6 +310,7 @@ export async function upsertProfileShare(params: {
       can_edit_profile = EXCLUDED.can_edit_profile,
       can_view_health_book = EXCLUDED.can_view_health_book,
       can_save_location = EXCLUDED.can_save_location,
+      display_name = COALESCE(EXCLUDED.display_name, profile_shares.display_name),
       expires_at = EXCLUDED.expires_at,
       revoked_at = NULL,
       updated_at = NOW()
@@ -310,6 +318,7 @@ export async function upsertProfileShare(params: {
       id, profile_id, owner_user_id, shared_with_user_id,
       can_receive_alerts, can_view_profile, can_edit_profile,
       can_view_health_book, can_save_location,
+      display_name,
       expires_at, revoked_at, created_at, updated_at
   `;
   return (rows[0] as ProfileShare | undefined) ?? null;
@@ -320,9 +329,14 @@ export async function updateProfileShare(params: {
   ownerUserId: string;
   permissions: ProfileSharePermissionsInput;
   expiresAt: string | null;
+  displayName?: string | null;
 }): Promise<ProfileShare | null> {
   await ensureDeferredMigrations();
   const sql = getSql();
+  const displayName =
+    params.displayName === undefined
+      ? undefined
+      : params.displayName?.trim() || null;
   const rows = await sql`
     UPDATE profile_shares ps
     SET
@@ -332,6 +346,10 @@ export async function updateProfileShare(params: {
       can_view_health_book = ${params.permissions.can_view_health_book},
       can_save_location = ${params.permissions.can_save_location},
       expires_at = ${params.expiresAt},
+      display_name = CASE
+        WHEN ${displayName === undefined} THEN ps.display_name
+        ELSE ${displayName}
+      END,
       updated_at = NOW()
     FROM qr_profiles qp
     WHERE ps.id = ${params.shareId}
@@ -342,6 +360,7 @@ export async function updateProfileShare(params: {
       ps.id, ps.profile_id, ps.owner_user_id, ps.shared_with_user_id,
       ps.can_receive_alerts, ps.can_view_profile, ps.can_edit_profile,
       ps.can_view_health_book, ps.can_save_location,
+      ps.display_name,
       ps.expires_at, ps.revoked_at, ps.created_at, ps.updated_at
   `;
   return (rows[0] as ProfileShare | undefined) ?? null;

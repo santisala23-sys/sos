@@ -22,6 +22,8 @@ type PendingTutorInvitesProps = {
   /** Cantidad de invitaciones vigentes (ocupan lugar de tutor). */
   onActiveCount?: (count: number) => void;
   onChanged?: () => void;
+  /** Renderiza cada invitación como <li> para listas unificadas de co-tutores. */
+  asListItems?: boolean;
 };
 
 export function PendingTutorInvites({
@@ -29,6 +31,7 @@ export function PendingTutorInvites({
   refreshKey,
   onActiveCount,
   onChanged,
+  asListItems = false,
 }: PendingTutorInvitesProps) {
   const [invites, setInvites] = useState<PendingInvite[]>([]);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -122,13 +125,13 @@ export function PendingTutorInvites({
 
   if (invites.length === 0 && !notice) return null;
 
-  return (
-    <section className="min-w-0 space-y-3" aria-label="Invitaciones a tutores">
-      {invites.map((invite) => {
+  const Item = asListItems ? "li" : "article";
+
+  const inviteCards = invites.map((invite) => {
         const busy = busyId === invite.id;
         const hasPublicContact = invite.isSecondaryContact && Boolean(invite.phone);
         return (
-          <article key={invite.id} className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
+          <Item key={invite.id} className="rounded-2xl border border-amber-200 bg-amber-50/70 p-4">
             <p
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold",
@@ -207,9 +210,34 @@ export function PendingTutorInvites({
                 </Button>
               </div>
             )}
-          </article>
+          </Item>
         );
-      })}
+  });
+
+  if (asListItems) {
+    return (
+      <>
+        {inviteCards}
+        {notice && (
+          <li className="list-none">
+            <p
+              role="status"
+              className={cn(
+                "rounded-xl px-4 py-3 text-sm font-medium",
+                notice.tone === "ok" ? "bg-green-50 text-green-800" : "bg-red-50 text-red-800",
+              )}
+            >
+              {notice.text}
+            </p>
+          </li>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <section className="min-w-0 space-y-3" aria-label="Invitaciones a tutores">
+      {inviteCards}
       {notice && (
         <p
           role="status"

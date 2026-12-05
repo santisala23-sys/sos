@@ -146,6 +146,11 @@ async function applyDeferredMigrations(): Promise<void> {
   `;
 
   await sql`
+    ALTER TABLE profile_shares
+      ADD COLUMN IF NOT EXISTS display_name TEXT
+  `;
+
+  await sql`
     CREATE TABLE IF NOT EXISTS profile_share_invites (
       id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
       profile_id UUID NOT NULL REFERENCES qr_profiles (id) ON DELETE CASCADE,

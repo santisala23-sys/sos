@@ -325,6 +325,7 @@ export async function redeemProfileShareInvite(params: {
         can_save_location: invite.can_save_location,
       },
       expiresAt: invite.share_expires_at,
+      displayName: invite.invitee_name,
     });
   } finally {
     if (!share) {
@@ -377,6 +378,40 @@ export async function listPendingInvitesForOwner(
     ORDER BY i.created_at DESC
   `;
   return rows as unknown as PendingProfileShareInvite[];
+}
+
+export async function updatePendingProfileShareInvite(params: {
+  inviteId: string;
+  profileId: string;
+  ownerUserId: string;
+  permissions: ProfileSharePermissionsInput;
+  shareExpiresAt: string | null;
+  inviteeName: string | null;
+}): Promise<ProfileShareInvite | null> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const inviteeName = params.inviteeName?.trim() || null;
+  const rows = await sql`
+    UPDATE profile_share_invites i
+    SET
+      can_receive_alerts = ${params.permissions.can_receive_alerts},
+      can_view_profile = ${params.permissions.can_view_profile},
+      can_edit_profile = ${params.permissions.can_edit_profile},
+      can_view_health_book = ${params.permissions.can_view_health_book},
+      can_save_location = ${params.permissions.can_save_location},
+      share_expires_at = ${params.shareExpiresAt},
+      invitee_name = ${inviteeName}
+    FROM qr_profiles qp
+    WHERE i.id = ${params.inviteId}
+      AND i.profile_id = ${params.profileId}
+      AND qp.id = i.profile_id
+      AND qp.tutor_id = ${params.ownerUserId}
+      AND i.revoked_at IS NULL
+      AND i.redeemed_at IS NULL
+    RETURNING ${sql.unsafe(INVITE_COLUMNS)}
+  `;
+  const row = rows[0] as Record<string, unknown> | undefined;
+  return row ? mapInvite(row) : null;
 }
 
 /** Cancela una invitación pendiente del dueño y la devuelve. */

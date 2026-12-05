@@ -865,6 +865,9 @@ export async function listObjectSavedLocations(
   }>;
 }
 
+/** Misma ventana que el cooldown de push por escaneo (`scanPush`). */
+export const SCAN_SESSION_UPGRADE_MS = 5 * 60 * 1000;
+
 export async function createScanLog(data: {
   profile_id: string;
   user_agent?: string | null;
@@ -889,6 +892,51 @@ export async function createScanLog(data: {
     RETURNING id, scanned_at
   `;
   return (rows[0] as Pick<ScanLog, "id" | "scanned_at">);
+}
+
+/** Convierte un escaneo reciente en SOS (misma sesión / cadencia de 5 min). */
+export async function upgradeScanLogToSos(params: {
+  scanLogId: string;
+  profileId: string;
+  latitude?: number | null;
+  longitude?: number | null;
+  locationIsApproximate?: boolean;
+}): Promise<Pick<ScanLog, "id" | "scanned_at" | "alert_type"> | null> {
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE scan_logs
+    SET
+      alert_type = 'sos',
+      latitude = COALESCE(${params.latitude ?? null}, latitude),
+      longitude = COALESCE(${params.longitude ?? null}, longitude),
+      location_is_approximate = CASE
+        WHEN ${params.latitude != null} AND ${params.longitude != null}
+          THEN COALESCE(${params.locationIsApproximate ?? false}, FALSE)
+        ELSE location_is_approximate
+      END
+    WHERE id = ${params.scanLogId}
+      AND profile_id = ${params.profileId}
+      AND alert_type = 'scan'
+      AND scanned_at > NOW() - INTERVAL '5 minutes'
+    RETURNING id, scanned_at, alert_type
+  `;
+  return (rows[0] as Pick<ScanLog, "id" | "scanned_at" | "alert_type">) ?? null;
+}
+
+export async function findRecentScanLogForSosUpgrade(
+  profileId: string,
+): Promise<Pick<ScanLog, "id" | "scanned_at" | "alert_type"> | null> {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT id, scanned_at, alert_type
+    FROM scan_logs
+    WHERE profile_id = ${profileId}
+      AND alert_type = 'scan'
+      AND scanned_at > NOW() - INTERVAL '5 minutes'
+    ORDER BY scanned_at DESC
+    LIMIT 1
+  `;
+  return (rows[0] as Pick<ScanLog, "id" | "scanned_at" | "alert_type">) ?? null;
 }
 
 export async function listScanLogsByTutor(

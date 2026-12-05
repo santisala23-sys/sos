@@ -61,11 +61,21 @@ export async function POST(request: Request, { params }: RouteContext) {
       shareExpiresAt = parsed.toISOString();
     }
 
+    const inviteeName = String(body.inviteeName ?? body.name ?? "").trim() || null;
+
     const invite = await createProfileShareInvite({
       profileId: id,
       ownerUserId: session.userId,
       permissions,
       shareExpiresAt,
+      invitee: inviteeName
+        ? {
+            name: inviteeName,
+            email: null,
+            phone: null,
+            isSecondaryContact: false,
+          }
+        : undefined,
     });
 
     if (!invite) {

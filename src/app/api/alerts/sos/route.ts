@@ -3,21 +3,24 @@ import { withApi } from "@/lib/api/with-api";
 import { notifyTutor } from "@/lib/alerts/notify-tutor";
 import {
   createScanLog,
+  findRecentScanLogForSosUpgrade,
   findQrProfileBySlug,
+  findScanLogById,
   setScanLogAccuracy,
+  upgradeScanLogToSos,
 } from "@/lib/db/queries";
-import { createScanToken } from "@/lib/security/scan-token";
+import { createScanToken, verifyScanToken } from "@/lib/security/scan-token";
 import { parseAccuracy, parseCoordinates } from "@/lib/utils/coordinates";
 
 export const POST = withApi(
   { rateLimit: "alerts" },
   async (request) => {
     const body = await request.json();
-    const { slug, userAgent } = body as {
+    const { slug, userAgent, scanToken: bodyScanToken } = body as {
       slug?: string;
       userAgent?: string;
+      scanToken?: string;
     };
-    // Una ubicación inválida no frena el SOS: la alerta sale sin mapa.
     const coords = parseCoordinates(body?.latitude, body?.longitude);
     const latitude = coords?.latitude ?? null;
     const longitude = coords?.longitude ?? null;
@@ -34,13 +37,59 @@ export const POST = withApi(
       );
     }
 
-    const scanLog = await createScanLog({
-      profile_id: profile.id,
-      user_agent: userAgent ?? null,
-      alert_type: "sos",
-      latitude,
-      longitude,
-    });
+    const scanTokenRaw = bodyScanToken?.trim() || null;
+    let sessionScanLogId: string | null = null;
+    if (scanTokenRaw) {
+      const payload = await verifyScanToken(scanTokenRaw);
+      if (payload?.slug === profile.slug) {
+        sessionScanLogId = payload.scanLogId;
+      }
+    }
+
+    let scanLog: { id: string; scanned_at: string | Date; alert_type?: string } | null =
+      null;
+
+    if (sessionScanLogId) {
+      const existing = await findScanLogById(sessionScanLogId);
+      if (existing?.profile_id === profile.id && existing.alert_type === "sos") {
+        scanLog = {
+          id: existing.id,
+          scanned_at: existing.scanned_at,
+          alert_type: existing.alert_type,
+        };
+      } else {
+        scanLog = await upgradeScanLogToSos({
+          scanLogId: sessionScanLogId,
+          profileId: profile.id,
+          latitude,
+          longitude,
+          locationIsApproximate: false,
+        });
+      }
+    }
+
+    if (!scanLog) {
+      const recent = await findRecentScanLogForSosUpgrade(profile.id);
+      if (recent) {
+        scanLog = await upgradeScanLogToSos({
+          scanLogId: recent.id,
+          profileId: profile.id,
+          latitude,
+          longitude,
+          locationIsApproximate: false,
+        });
+      }
+    }
+
+    if (!scanLog) {
+      scanLog = await createScanLog({
+        profile_id: profile.id,
+        user_agent: userAgent ?? null,
+        alert_type: "sos",
+        latitude,
+        longitude,
+      });
+    }
 
     if (coords) {
       await setScanLogAccuracy(scanLog.id, parseAccuracy(body?.accuracy));
@@ -58,7 +107,7 @@ export const POST = withApi(
         beneficiaryName: profile.beneficiary_name,
         emergencyContactName: profile.emergency_contact_name,
         emergencyContactPhone: profile.emergency_contact_phone,
-        scannedAt: scanLog.scanned_at,
+        scannedAt: String(scanLog.scanned_at),
         scanLogId: scanLog.id,
         latitude,
         longitude,

@@ -356,6 +356,7 @@ export function EmergencyProfileView({
         body: JSON.stringify({
           slug: profile.slug,
           userAgent: navigator.userAgent,
+          scanToken: scanTokenRef.current ?? undefined,
           latitude: location?.latitude ?? null,
           longitude: location?.longitude ?? null,
           accuracy: location?.accuracy ?? null,

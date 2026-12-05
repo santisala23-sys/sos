@@ -97,12 +97,15 @@ export async function POST(request: Request, { params }: RouteContext) {
       expiresAt = parsed.toISOString();
     }
 
+    const displayName = String(body.displayName ?? body.name ?? "").trim() || null;
+
     const share = await upsertProfileShare({
       profileId: id,
       ownerUserId: session.userId,
       sharedWithUserId: targetUser.id,
       permissions,
       expiresAt,
+      displayName,
     });
 
     if (!share) {

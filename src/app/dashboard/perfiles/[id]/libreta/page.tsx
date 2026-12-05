@@ -6,7 +6,6 @@ import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import type { QrProfile } from "@/types/database";
 import { HealthBook } from "@/components/health-book/HealthBook";
-import { PendingTutorInvites } from "@/components/invites/PendingTutorInvites";
 import { ProPlanNotice } from "@/components/dashboard/ProPlanNotice";
 import { isHealthBookPaused } from "@/lib/profile-access";
 
@@ -71,7 +70,14 @@ export default function PetHealthBookPage() {
         )}
       </div>
 
-      <PendingTutorInvites profileId={profile.id} />
+      {isOwner && (
+        <Link
+          href={`/dashboard/perfiles/${profile.id}/compartir`}
+          className="block rounded-2xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm font-semibold text-violet-900 hover:bg-violet-100"
+        >
+          Co-tutores e invitaciones →
+        </Link>
+      )}
 
       {isHealthBookPaused(profile) ? (
         <section className="space-y-3">

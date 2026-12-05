@@ -55,11 +55,18 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       expiresAt = parsed.toISOString();
     }
 
+    let displayName: string | null | undefined;
+    if (body.displayName !== undefined) {
+      const trimmed = String(body.displayName ?? "").trim();
+      displayName = trimmed || null;
+    }
+
     const share = await updateProfileShare({
       shareId,
       ownerUserId: session.userId,
       permissions,
       expiresAt,
+      displayName,
     });
 
     if (!share) {

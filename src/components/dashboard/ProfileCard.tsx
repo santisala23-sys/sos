@@ -3,7 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ClipboardList, ExternalLink, Eye, MapPin, Pencil, UserPlus } from "lucide-react";
-import type { ProfileShare, QrProfile } from "@/types/database";
+import type {
+  ProfilePendingInviteSummary,
+  ProfileShare,
+  ProfileShareWithUser,
+  QrProfile,
+} from "@/types/database";
+import {
+  formatCotutorLabel,
+  formatCotutorStatus,
+} from "@/lib/dashboard/cotutor-display";
 import { getProfileCardTheme } from "@/lib/dashboard/profile-card-theme";
 import { getTutorPublicPreviewUrl } from "@/lib/utils/slug";
 import {
@@ -19,6 +28,8 @@ type ProfileCardProps = {
   onRefresh: () => void;
   variant?: "owner" | "shared";
   share?: ProfileShare;
+  shares?: ProfileShareWithUser[];
+  pendingInvites?: ProfilePendingInviteSummary[];
   ownerName?: string | null;
   ownerEmail?: string;
 };
@@ -40,6 +51,8 @@ export function ProfileCard({
   onRefresh,
   variant = "owner",
   share,
+  shares,
+  pendingInvites,
   ownerName,
   ownerEmail,
 }: ProfileCardProps) {
@@ -59,6 +72,10 @@ export function ProfileCard({
   const isPet = profile.profile_type === "pet";
   const isObject = profile.profile_type === "object";
   const editHref = `/dashboard/perfiles/${profile.id}/editar?from=${encodeURIComponent("/dashboard")}`;
+  const compartirHref = `/dashboard/perfiles/${profile.id}/compartir`;
+  const cotutores = shares ?? [];
+  const pendientes = (pendingInvites ?? []).filter((invite) => !invite.expired);
+  const hasCotutores = isOwner && (cotutores.length > 0 || pendientes.length > 0);
 
   async function handleSaveLocation() {
     if (!isObject || savePhase === "loading") return;
@@ -152,6 +169,41 @@ export function ProfileCard({
           </div>
         </div>
 
+        {hasCotutores && (
+          <div className="rounded-xl border border-violet-100 bg-violet-50/60 px-3 py-3">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-violet-800">
+              Co-tutores
+            </p>
+            <ul className="mt-2 space-y-2">
+              {cotutores.map((entry) => (
+                <li key={entry.id} className="text-sm leading-snug text-neutral-800">
+                  <span className="font-bold">{formatCotutorLabel(entry)}</span>
+                  <span className="block text-xs text-neutral-600">
+                    {formatCotutorStatus(entry)}
+                  </span>
+                </li>
+              ))}
+              {pendientes.map((invite) => (
+                <li key={invite.id} className="text-sm leading-snug text-neutral-800">
+                  <span className="font-bold">
+                    {invite.invitee_name?.trim() || "Invitación pendiente"}
+                  </span>
+                  <span className="block text-xs text-amber-800">
+                    Pendiente · vence{" "}
+                    {new Date(invite.invite_expires_at).toLocaleDateString("es-AR")}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <Link
+              href={compartirHref}
+              className="mt-2 inline-block text-xs font-bold text-violet-700 underline underline-offset-2"
+            >
+              Gestionar co-tutores
+            </Link>
+          </div>
+        )}
+
         <div className="mt-auto flex flex-col gap-2">
           {isOwner && <ProPlanNotice profile={profile} />}
 
@@ -179,13 +231,10 @@ export function ProfileCard({
             )
           ) : null}
 
-          {isOwner && profile.profile_type === "person" && (
-            <Link
-              href={`/dashboard/perfiles/${profile.id}/compartir`}
-              className={cn(buttonClass, theme.pillPrimary)}
-            >
+          {isOwner && (
+            <Link href={compartirHref} className={cn(buttonClass, theme.pillPrimary)}>
               <UserPlus className="h-4 w-4 shrink-0" aria-hidden />
-              Agregar tutor
+              {hasCotutores ? "Co-tutores" : "Agregar co-tutor"}
             </Link>
           )}
 
