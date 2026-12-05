@@ -29,7 +29,7 @@ export function HomeHero() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3" data-acciones-hero>
               <a href="#catalogo" className={botonPrimario}>Elegí tu QR →</a>
-              <Link href="/activar" className={botonContorno}>Ya tengo uno: activarlo</Link>
+              <Link href="/activar" className={botonContorno}>Activar mi QR</Link>
             </div>
             <p className="mt-[18px] text-[15px] opacity-75">Para personas y mascotas · Comprá online</p>
           </div>

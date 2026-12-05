@@ -221,7 +221,7 @@ function ComboCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductCardPro
         <h3 className="text-[19px] font-medium leading-tight">{product.name}</h3>
         <p className="text-sm font-light leading-snug">{product.description}</p>
         <p className="mt-auto flex flex-wrap items-baseline gap-x-2 pt-1">
-          <strong className="font-titulo text-[30px] font-bold leading-none">{pricing.displayLabel}</strong>
+          <strong className="font-texto text-[30px] font-semibold leading-none tabular-nums tracking-tight">{pricing.displayLabel}</strong>
           {savings > 0 && <s className="text-sm text-petroleo/50">{formatCentsAsPesos(compare!)}</s>}
         </p>
         <p className="flex flex-wrap gap-1.5 text-xs">
@@ -308,7 +308,7 @@ function HomeProductCard({ product, qty, onAdd, onSetQty, onOpenCart }: ProductC
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="text-[17px] font-medium leading-tight">{product.name}</h3>
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <strong className="font-titulo text-[26px] font-bold leading-none">{price}</strong>
+          <strong className="font-texto text-[26px] font-semibold leading-none tabular-nums tracking-tight">{price}</strong>
           {hasDiscount && (
             <s className="text-sm text-petroleo/50">{formatCentsAsPesos(pricing.originalCents!)}</s>
           )}
