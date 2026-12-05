@@ -8,24 +8,23 @@ import type { TutorInviteDelivery } from "@/lib/invites/tutor-invite";
 
 type TutorInviteSuccessProps = {
   profile?: QrProfile;
-  invite: TutorInviteDelivery | null;
+  invites: TutorInviteDelivery[];
   inviteError: string | null;
   onContinue: () => void;
 };
 
 export function TutorInviteSuccess({
   profile,
-  invite,
+  invites,
   inviteError,
   onContinue,
 }: TutorInviteSuccessProps) {
-  const [copied, setCopied] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  async function copy() {
-    if (!invite) return;
+  async function copy(invite: TutorInviteDelivery) {
     await navigator.clipboard.writeText(invite.inviteUrl).then(
-      () => setCopied(true),
-      () => setCopied(false),
+      () => setCopiedId(invite.id),
+      () => setCopiedId(null),
     );
   }
 
@@ -47,8 +46,8 @@ export function TutorInviteSuccess({
         </p>
       )}
 
-      {invite && (
-        <section className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
+      {invites.map((invite) => (
+        <section key={invite.id} className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4">
           <h3 className="text-base font-black text-neutral-900">
             Falta invitar a {invite.name}
           </h3>
@@ -82,16 +81,16 @@ export function TutorInviteSuccess({
                 Enviar por WhatsApp
               </a>
             )}
-            <Button type="button" variant="secondary" onClick={() => void copy()} className="gap-2">
+            <Button type="button" variant="secondary" onClick={() => void copy(invite)} className="gap-2">
               <Copy className="h-4 w-4" aria-hidden />
-              {copied ? "Link copiado" : "Copiar link"}
+              {copiedId === invite.id ? "Link copiado" : "Copiar link"}
             </Button>
           </div>
           <p className="mt-3 text-xs text-neutral-500">
             Hasta que acepte, vas a ver «Invitación pendiente» en tu panel.
           </p>
         </section>
-      )}
+      ))}
 
       <Button type="button" size="lg" onClick={onContinue}>
         Ir a mi panel

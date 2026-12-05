@@ -4,7 +4,7 @@ import {
   generateProductSlug,
   normalizeActivationCode,
 } from "@/lib/activation/codes";
-import type { QrProfile } from "@/types/database";
+import type { HolderRelation, QrProfile } from "@/types/database";
 import {
   resolveProfileType,
   type ProfileType,
@@ -137,6 +137,7 @@ export async function claimActivationForUser(
     sensitive_data_consent_version?: string | null;
     pet_breed?: string | null;
     pet_birth_date?: string | null;
+    holder_relation?: HolderRelation | null;
   },
 ): Promise<{ profile: QrProfile; activation: QrActivationRow }> {
   const code = normalizeActivationCode(rawCode);
@@ -200,6 +201,7 @@ export async function claimActivationForUser(
       profileData.sensitive_data_consent_version ?? null,
     pet_breed: profileData.pet_breed ?? null,
     pet_birth_date: profileData.pet_birth_date ?? null,
+    holder_relation: profileData.holder_relation ?? null,
   });
 
   const sql = getSql();

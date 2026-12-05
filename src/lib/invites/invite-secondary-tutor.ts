@@ -14,15 +14,20 @@ import {
 } from "@/lib/invites/tutor-invite";
 import type { QrProfile } from "@/types/database";
 
-/** Invita al contacto 2 al terminar la activación. Reintentar no duplica la invitación. */
-export async function inviteSecondaryTutor(
+/**
+ * Invita a un contacto a ser tutor al terminar la activación. Solo el contacto 2
+ * completa el hueco del perfil público al aceptar. Reintentar no duplica la invitación.
+ */
+export async function inviteTutor(
   profile: QrProfile,
   ownerUserId: string,
   tutor: TutorInviteInput,
+  { isSecondaryContact }: { isSecondaryContact: boolean },
 ): Promise<TutorInviteDelivery> {
   const pending = await listPendingInvitesForOwner(ownerUserId, profile.id);
   const existing = pending.find(
-    (invite) => invite.is_secondary_contact && isProfileShareInviteActive(invite),
+    (invite) =>
+      invite.is_secondary_contact === isSecondaryContact && isProfileShareInviteActive(invite),
   );
   if (existing) return describeTutorInvite(existing, profile.beneficiary_name);
 
@@ -31,7 +36,7 @@ export async function inviteSecondaryTutor(
     ownerUserId,
     permissions: tutorPermissions(profile.profile_type),
     shareExpiresAt: null,
-    invitee: { ...tutor, isSecondaryContact: true },
+    invitee: { ...tutor, isSecondaryContact },
   });
   if (!invite) throw new Error("No se pudo crear la invitación");
   return deliverTutorInvite(invite, profile.beneficiary_name);

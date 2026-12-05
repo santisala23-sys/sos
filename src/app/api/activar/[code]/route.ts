@@ -18,7 +18,7 @@ import {
   validateSensitiveDataConsent,
 } from "@/lib/legal/validate-sensitive";
 import { resolveProfileType } from "@/lib/profile-types";
-import { inviteSecondaryTutor } from "@/lib/invites/invite-secondary-tutor";
+import { inviteTutor } from "@/lib/invites/invite-secondary-tutor";
 import { parseTutorInvite } from "@/lib/invites/tutor-invite";
 
 export const GET = withApi(
@@ -67,6 +67,8 @@ export const POST = withApi(
       pet_birth_date?: string | null;
       health_insurance?: string | null;
       tutor_invite?: unknown;
+      holder_relation?: unknown;
+      invite_primary_contact?: unknown;
     };
 
     try {
@@ -158,6 +160,24 @@ export const POST = withApi(
       return NextResponse.json({ error: tutorInvite.error }, { status: 400 });
     }
     const tutor = tutorInvite.value;
+
+    const holderRelation =
+      resolvedProfileType === "person" &&
+      (body.holder_relation === "self" || body.holder_relation === "other")
+        ? body.holder_relation
+        : null;
+    // En un perfil propio el contacto 1 es otra persona, y también puede ser tutor.
+    const primaryInvite = parseTutorInvite(
+      holderRelation === "self" && body.invite_primary_contact === true
+        ? { name: emergency_contact_name, phone: emergency_contact_phone }
+        : null,
+    );
+    if (primaryInvite.error) {
+      return NextResponse.json(
+        { error: "Revisá el nombre y el WhatsApp del contacto 1 para invitarlo" },
+        { status: 400 },
+      );
+    }
     // El tutor 2 aparece como contacto público solo si ya tenemos su teléfono.
     const secondaryName = tutor
       ? tutor.phone
@@ -222,6 +242,7 @@ export const POST = withApi(
         ...sensitiveConsentFields(Boolean(sensitiveDataConsent)),
         pet_breed: resolvedPetBreed,
         pet_birth_date: resolvedPetBirthDate,
+        holder_relation: holderRelation,
       });
 
       if (avatar?.data && avatar?.mime && result.profile?.id) {
@@ -239,22 +260,31 @@ export const POST = withApi(
       }
 
       let invite = null;
+      let contactInvite = null;
       let inviteError: string | null = null;
-      if (tutor) {
-        try {
-          invite = await inviteSecondaryTutor(result.profile, meta.userId, tutor);
-        } catch (error) {
-          // El perfil ya quedó creado: la invitación se puede rehacer desde el panel.
-          console.error("[activar POST] invitación", error);
-          inviteError =
-            "El perfil se creó, pero no pudimos generar la invitación. Podés hacerlo desde el panel, en Compartir.";
+      try {
+        if (primaryInvite.value) {
+          contactInvite = await inviteTutor(result.profile, meta.userId, primaryInvite.value, {
+            isSecondaryContact: false,
+          });
         }
+        if (tutor) {
+          invite = await inviteTutor(result.profile, meta.userId, tutor, {
+            isSecondaryContact: true,
+          });
+        }
+      } catch (error) {
+        // El perfil ya quedó creado: la invitación se puede rehacer desde el panel.
+        console.error("[activar POST] invitación", error);
+        inviteError =
+          "El perfil se creó, pero no pudimos generar una invitación. Podés hacerlo desde el panel, en Compartir.";
       }
 
       return NextResponse.json({
         profile: result.profile,
         activation: toActivationPublicView(result.activation, meta.userId),
         invite,
+        contactInvite,
         inviteError,
       });
     } catch (error) {

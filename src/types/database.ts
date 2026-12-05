@@ -2,6 +2,8 @@ export type AlertType = "scan" | "sos";
 
 export type ProfileType = "person" | "pet" | "object";
 
+export type HolderRelation = "self" | "other";
+
 export interface User {
   id: string;
   email: string;
@@ -43,6 +45,7 @@ export type PublicQrProfile = Omit<
   | "saved_location_at"
   | "pet_breed"
   | "pet_birth_date"
+  | "holder_relation"
 >;
 
 export interface QrProfile {
@@ -70,6 +73,8 @@ export interface QrProfile {
   saved_latitude?: number | null;
   saved_longitude?: number | null;
   saved_location_at?: string | null;
+  /** Solo personas: si el perfil es del dueño de la cuenta o de otra persona. */
+  holder_relation?: HolderRelation | null;
   /** Ficha clínica opcional (solo mascotas). */
   pet_breed?: string | null;
   pet_birth_date?: string | null;

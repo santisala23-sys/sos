@@ -1,6 +1,7 @@
 import type {
   AlertType,
   MessageSender,
+  HolderRelation,
   ProfileType,
   QrProfile,
   ScanLog,
@@ -420,7 +421,7 @@ export async function listQrProfilesByTutor(tutorId: string): Promise<QrProfile[
       clinical_pdf_filename, clinical_pdf_uploaded_at,
       saved_latitude, saved_longitude, saved_location_at,
       sensitive_data_consent_at, sensitive_data_consent_version,
-      is_active, created_at,
+      holder_relation, is_active, created_at,
       CASE WHEN avatar_data IS NOT NULL THEN encode(avatar_data, 'base64') ELSE NULL END AS avatar_b64,
       avatar_mime,
       profile_pro_active(id) AS pro_active, profile_pro_until(id) AS pro_until
@@ -486,7 +487,7 @@ export async function findQrProfileById(id: string): Promise<QrProfile | null> {
       clinical_pdf_filename, clinical_pdf_uploaded_at,
       saved_latitude, saved_longitude, saved_location_at,
       sensitive_data_consent_at, sensitive_data_consent_version,
-      is_active, created_at,
+      holder_relation, is_active, created_at,
       CASE WHEN avatar_data IS NOT NULL THEN encode(avatar_data, 'base64') ELSE NULL END AS avatar_b64,
       avatar_mime
     FROM qr_profiles
@@ -552,6 +553,7 @@ export async function createQrProfile(
     sensitive_data_consent_version?: string | null;
     pet_breed?: string | null;
     pet_birth_date?: string | null;
+    holder_relation?: HolderRelation | null;
   },
 ): Promise<QrProfile> {
   await ensureDeferredMigrations();
@@ -562,7 +564,7 @@ export async function createQrProfile(
       emergency_contact_phone, secondary_contact_name, secondary_contact_phone,
       instructions, medical_notes, allergies, blood_type, health_insurance, is_active,
       sensitive_data_consent_at, sensitive_data_consent_version,
-      pet_breed, pet_birth_date
+      pet_breed, pet_birth_date, holder_relation
     )
     VALUES (
       ${data.tutor_id},
@@ -582,7 +584,8 @@ export async function createQrProfile(
       ${data.sensitive_data_consent_at ?? null},
       ${data.sensitive_data_consent_version ?? null},
       ${data.pet_breed ?? null},
-      ${data.pet_birth_date ?? null}::date
+      ${data.pet_birth_date ?? null}::date,
+      ${data.holder_relation ?? null}
     )
     RETURNING
       id, tutor_id, slug, profile_type, beneficiary_name,
@@ -593,7 +596,7 @@ export async function createQrProfile(
       clinical_pdf_filename, clinical_pdf_uploaded_at,
       saved_latitude, saved_longitude, saved_location_at,
       sensitive_data_consent_at, sensitive_data_consent_version,
-      is_active, created_at
+      holder_relation, is_active, created_at
   `;
   return rows[0] as QrProfile;
 }

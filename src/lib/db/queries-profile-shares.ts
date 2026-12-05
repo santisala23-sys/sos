@@ -35,7 +35,7 @@ const QR_PROFILE_SELECT = `
   qp.clinical_pdf_filename, qp.clinical_pdf_uploaded_at,
   qp.saved_latitude, qp.saved_longitude, qp.saved_location_at,
   qp.sensitive_data_consent_at, qp.sensitive_data_consent_version,
-  qp.is_active, qp.created_at,
+  qp.holder_relation, qp.is_active, qp.created_at,
   CASE WHEN qp.avatar_data IS NOT NULL THEN encode(qp.avatar_data, 'base64') ELSE NULL END AS avatar_b64,
   qp.avatar_mime,
   profile_pro_active(qp.id) AS pro_active, profile_pro_until(qp.id) AS pro_until

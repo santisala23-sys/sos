@@ -1,4 +1,4 @@
-/** Reglas del tutor 2 compartidas entre el formulario y la API. */
+/** Reglas del otro tutor compartidas entre el formulario y la API. */
 import type { ProfileSharePermissionsInput } from "@/lib/profile-access";
 import type { ProfileType } from "@/types/database";
 
@@ -49,16 +49,16 @@ export function parseTutorInvite(
   const email = text(input.email).toLowerCase();
 
   if (!name && !phone && !email) return { value: null, error: null };
-  if (!name) return { value: null, error: "Escribí el nombre del tutor 2" };
-  if (name.length > 80) return { value: null, error: "El nombre del tutor 2 es muy largo" };
+  if (!name) return { value: null, error: "Escribí el nombre del otro tutor" };
+  if (name.length > 80) return { value: null, error: "El nombre del otro tutor es muy largo" };
   if (!phone && !email) {
-    return { value: null, error: "Sumá el WhatsApp o el mail del tutor 2 para invitarlo" };
+    return { value: null, error: "Sumá el WhatsApp o el mail del otro tutor para invitarlo" };
   }
   if (phone && !isValidPhone(phone)) {
-    return { value: null, error: "Revisá el WhatsApp del tutor 2" };
+    return { value: null, error: "Revisá el WhatsApp del otro tutor" };
   }
   if (email && !isValidEmail(email)) {
-    return { value: null, error: "Revisá el mail del tutor 2" };
+    return { value: null, error: "Revisá el mail del otro tutor" };
   }
   return { value: { name, phone: phone || null, email: email || null }, error: null };
 }

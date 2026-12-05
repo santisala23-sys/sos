@@ -77,6 +77,28 @@ export default async function tutorInvite(ctx) {
     ctx.expect((await pendingOf(phoneProfile.id)).length === 0, "sigue pendiente");
   }, { severity: "critical" });
 
+  await ctx.check("Perfil propio: guarda para quién es e invita al contacto 1", async () => {
+    const [extra] = await activationCodes(ctx, "person", 1);
+    const res = await activate(extra.code, {
+      holder_relation: "self",
+      invite_primary_contact: true,
+      emergency_contact_phone: PHONE,
+    });
+    ctx.expectStatus(res, 200);
+    ctx.expect(res.json.profile.holder_relation === "self", `relación=${res.json.profile.holder_relation}`);
+    ctx.expect(res.json.contactInvite?.whatsappUrl, JSON.stringify(res.json.contactInvite));
+    ctx.expect(!res.json.profile.secondary_contact_phone, "el contacto 1 no debe duplicarse como contacto 2");
+    ctx.expect((await pendingOf(res.json.profile.id)).length === 1, "falta la invitación");
+  }, { severity: "high" });
+
+  await ctx.check("Perfil de otra persona: no invita al contacto 1", async () => {
+    const [extra] = await activationCodes(ctx, "person", 1);
+    const res = await activate(extra.code, { holder_relation: "other", invite_primary_contact: true });
+    ctx.expectStatus(res, 200);
+    ctx.expect(res.json.profile.holder_relation === "other", `relación=${res.json.profile.holder_relation}`);
+    ctx.expect(res.json.contactInvite === null, "no debería invitar");
+  }, { severity: "medium" });
+
   let mailProfile = null;
   await ctx.check("Solo con mail: llega la invitación y todavía no aparece como contacto", async () => {
     const res = await activate(codes[2].code, { tutor_invite: { name: "Carlos", email: "carlos@qa.test" } });

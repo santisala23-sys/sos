@@ -81,8 +81,8 @@ export function ActivationClaimView({
   }
 
   function handleCreated(profile?: QrProfile, result?: ProfileFormResult) {
-    // Con tutor 2 hay un último paso: enviarle la invitación.
-    if (result && (result.invite || result.inviteError)) {
+    // Con tutores invitados hay un último paso: enviarles la invitación.
+    if (result && (result.invites.length > 0 || result.inviteError)) {
       setCreated({ profile, ...result });
       window.scrollTo({ top: 0, behavior: "smooth" });
       return;
@@ -94,7 +94,7 @@ export function ActivationClaimView({
     return (
       <TutorInviteSuccess
         profile={created.profile}
-        invite={created.invite}
+        invites={created.invites}
         inviteError={created.inviteError}
         onContinue={() => goToDashboard(created.profile)}
       />

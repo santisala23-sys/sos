@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { ClipboardList, ExternalLink, Eye, MapPin, Pencil } from "lucide-react";
+import { ClipboardList, ExternalLink, Eye, MapPin, Pencil, UserPlus } from "lucide-react";
 import type { ProfileShare, QrProfile } from "@/types/database";
 import { getProfileCardTheme } from "@/lib/dashboard/profile-card-theme";
 import { getTutorPublicPreviewUrl } from "@/lib/utils/slug";
@@ -133,6 +133,11 @@ export function ProfileCard({
             <h3 className="mt-0.5 break-words text-xl font-black leading-tight tracking-tight text-neutral-900 sm:text-2xl">
               {profile.beneficiary_name}
             </h3>
+            {isOwner && profile.profile_type === "person" && profile.holder_relation && (
+              <p className="mt-1 text-xs font-semibold text-violet-800">
+                {profile.holder_relation === "self" ? "Tu perfil" : "Sos su tutor"}
+              </p>
+            )}
             {!isOwner && (
               <p className="mt-1 break-words text-xs font-semibold text-sky-800">
                 {formatOwnerLabel(ownerName, ownerEmail)}
@@ -173,6 +178,16 @@ export function ProfileCard({
               </Link>
             )
           ) : null}
+
+          {isOwner && profile.profile_type === "person" && (
+            <Link
+              href={`/dashboard/perfiles/${profile.id}/compartir`}
+              className={cn(buttonClass, theme.pillPrimary)}
+            >
+              <UserPlus className="h-4 w-4 shrink-0" aria-hidden />
+              Agregar tutor
+            </Link>
+          )}
 
           {isPet && canHealthBook && (
             <Link href={`/dashboard/perfiles/${profile.id}/libreta`} className={cn(buttonClass, theme.pillPrimary)}>

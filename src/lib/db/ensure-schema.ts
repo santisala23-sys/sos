@@ -218,6 +218,13 @@ async function applyDeferredMigrations(): Promise<void> {
   await applyStoreCombos();
   await applyStoreCheckout();
   await applyContentManager();
+
+  // 052: para quién es el perfil de persona.
+  await sql`
+    ALTER TABLE qr_profiles
+      ADD COLUMN IF NOT EXISTS holder_relation TEXT
+      CHECK (holder_relation IN ('self', 'other'))
+  `;
 }
 
 /** Plan Pro por perfil (migración 047). */

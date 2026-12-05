@@ -14,12 +14,13 @@ import {
   User,
   UserPlus,
 } from "lucide-react";
-import type { QrProfile } from "@/types/database";
+import type { HolderRelation, QrProfile } from "@/types/database";
 import { Button } from "@/components/ui/Button";
 import { PhoneInput } from "@/components/ui/PhoneInput";
 import { AllergyInput } from "@/components/dashboard/profile-form/AllergyInput";
 import { BloodTypeSelector } from "@/components/dashboard/profile-form/BloodTypeSelector";
 import { Field, fieldClass, FormSection } from "@/components/dashboard/profile-form/FormSection";
+import { HolderSelector } from "@/components/dashboard/profile-form/HolderSelector";
 import { PhotoPicker } from "@/components/dashboard/profile-form/PhotoPicker";
 import { formatAllergies, parseAllergies } from "@/lib/allergies";
 import { parseTutorInvite, type TutorInviteDelivery } from "@/lib/invites/tutor-invite";
@@ -28,7 +29,7 @@ import { getProfileTypeConfig } from "@/lib/profile-types";
 import { cn } from "@/lib/utils/cn";
 
 export type ProfileFormResult = {
-  invite: TutorInviteDelivery | null;
+  invites: TutorInviteDelivery[];
   inviteError: string | null;
 };
 
@@ -91,6 +92,11 @@ export function PersonPetProfileForm({
   // undefined = sin cambios; null = quitar; string = nuevo data URL
   const [avatarChange, setAvatarChange] = useState<string | null | undefined>(undefined);
 
+  const [relation, setRelation] = useState<HolderRelation | null>(
+    profile?.holder_relation ?? null,
+  );
+  const [invitePrimary, setInvitePrimary] = useState(false);
+  const accountName = useRef("");
   const [name, setName] = useState(profile?.beneficiary_name ?? "");
   const [petBreed, setPetBreed] = useState(profile?.pet_breed ?? "");
   const [petBirthDate, setPetBirthDate] = useState(profile?.pet_birth_date ?? "");
@@ -124,6 +130,28 @@ export function PersonPetProfileForm({
     }) && !profile?.sensitive_data_consent_at;
 
   const wizard = !isEditing;
+  const isSelf = !isPet && relation === "self";
+  const isOther = !isPet && relation === "other";
+
+  // Nombre de la cuenta, para precargarlo como contacto 1 cuando el perfil es de otra persona.
+  useEffect(() => {
+    if (isEditing || isPet) return;
+    void fetch("/api/auth/me")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        accountName.current = String(data?.user?.fullName ?? "").trim().split(/\s+/)[0] ?? "";
+      })
+      .catch(() => {});
+  }, [isEditing, isPet]);
+
+  function chooseRelation(next: HolderRelation) {
+    setRelation(next);
+    setError(null);
+    const mine = accountName.current;
+    if (!mine) return;
+    if (next === "other") setContactName((current) => current || mine);
+    else setContactName((current) => (current === mine ? "" : current));
+  }
   const step = steps[stepIndex]!;
   const isLastStep = stepIndex === steps.length - 1;
   const show = (id: StepId) => !wizard || step.id === id;
@@ -140,12 +168,23 @@ export function PersonPetProfileForm({
   }, [stepIndex]);
 
   function validate(id: StepId): string | null {
-    if (id === "who" && !name.trim()) {
-      return isPet ? "Escribí el nombre de tu mascota" : "Escribí el nombre";
+    if (id === "who") {
+      if (!isPet && !isEditing && !relation) return "Elegí para quién es este QR";
+      if (!name.trim()) {
+        if (isPet) return "Escribí el nombre de tu mascota";
+        return isSelf ? "Escribí tu nombre" : "Escribí su nombre";
+      }
     }
     if (id === "contacts") {
       if (!contactName.trim()) return "Escribí el nombre del contacto de emergencia 1";
       if (!contactPhone.trim()) return "Escribí el teléfono del contacto de emergencia 1";
+      if (
+        isSelf &&
+        invitePrimary &&
+        parseTutorInvite({ name: contactName, phone: contactPhone }).error
+      ) {
+        return "Revisá el WhatsApp del contacto 1 para invitarlo";
+      }
       if (!isEditing) {
         return parseTutorInvite({ name: secondName, phone: secondPhone, email: secondEmail })
           .error;
@@ -205,7 +244,12 @@ export function PersonPetProfileForm({
             secondary_contact_name: secondName.trim() || null,
             secondary_contact_phone: secondPhone.trim() || null,
           }
-        : { tutor_invite: tutorInvite }),
+        : {
+            tutor_invite: tutorInvite,
+            ...(isPet
+              ? {}
+              : { holder_relation: relation, invite_primary_contact: isSelf && invitePrimary }),
+          }),
       instructions: instructions.trim(),
       ...(isPet
         ? { pet_breed: petBreed.trim() || null, pet_birth_date: petBirthDate || null }
@@ -233,7 +277,7 @@ export function PersonPetProfileForm({
         return;
       }
       onSuccess(data.profile as QrProfile | undefined, {
-        invite: data.invite ?? null,
+        invites: [data.contactInvite, data.invite].filter(Boolean) as TutorInviteDelivery[],
         inviteError: data.inviteError ?? null,
       });
     } catch {
@@ -243,9 +287,11 @@ export function PersonPetProfileForm({
     }
   }
 
-  const tutorSummary = secondName.trim()
-    ? `${secondName.trim()} (se le envía invitación)`
-    : "Sin tutor 2";
+  const invited = [
+    isSelf && invitePrimary ? contactName.trim() : "",
+    secondName.trim(),
+  ].filter(Boolean);
+  const tutorSummary = ["Vos", ...invited.map((who) => `${who} (invitación pendiente)`)].join(", ");
 
   return (
     <form
@@ -275,13 +321,18 @@ export function PersonPetProfileForm({
 
       {show("who") && (
         <>
+          {!isPet && wizard && <HolderSelector value={relation} onChange={chooseRelation} />}
+
+          {(isPet || isEditing || relation) && (
           <FormSection
             icon={isPet ? PawPrint : User}
-            title={isPet ? "Tu mascota" : "¿Quién es?"}
+            title={isPet ? "Tu mascota" : isSelf ? "Tus datos" : "¿Quién es?"}
             description={
               isPet
                 ? "Esto lo ve quien la encuentra: la foto y el nombre sirven para reconocerla."
-                : "Esto lo ve quien te ayuda: la foto y el nombre sirven para reconocerte."
+                : isSelf
+                  ? "Esto lo ve quien te ayuda: la foto y el nombre sirven para reconocerte."
+                  : "Esto lo ve quien ayuda: la foto y el nombre sirven para reconocer a la persona."
             }
           >
             <PhotoPicker
@@ -294,7 +345,15 @@ export function PersonPetProfileForm({
               }}
             />
             <Field
-              label={`${config.beneficiaryLabel} *`}
+              label={`${
+                isEditing
+                  ? config.beneficiaryLabel
+                  : isPet
+                    ? "Ingresá el nombre de tu mascota"
+                    : isSelf
+                      ? "Ingresá tu nombre"
+                      : "Ingresá su nombre"
+              } *`}
               hint={
                 isEditing
                   ? "El nombre no se puede cambiar."
@@ -313,6 +372,7 @@ export function PersonPetProfileForm({
               />
             </Field>
           </FormSection>
+          )}
 
           {isPet && (
             <FormSection
@@ -359,7 +419,11 @@ export function PersonPetProfileForm({
             icon={AlertTriangle}
             tone="red"
             title="Alergias"
-            description="Quien te atiende las ve en rojo, antes de darte algo."
+            description={
+              isOther
+                ? "Quien atiende las ve en rojo, antes de dar algo."
+                : "Quien te atiende las ve en rojo, antes de darte algo."
+            }
           >
             <AllergyInput items={allergyItems} onChange={setAllergyItems} />
           </FormSection>
@@ -369,7 +433,11 @@ export function PersonPetProfileForm({
             tone="rose"
             title="Medicación y cobertura"
             optional
-            description="Sirve para que te atiendan bien y sepan a dónde derivarte."
+            description={
+              isOther
+                ? "Sirve para atender bien y saber a dónde derivar."
+                : "Sirve para que te atiendan bien y sepan a dónde derivarte."
+            }
           >
             <Field label={config.medicalNotesLabel}>
               <textarea
@@ -401,7 +469,11 @@ export function PersonPetProfileForm({
             description={
               isPet
                 ? "Es a quien llama o escribe primero quien encuentra a tu mascota."
-                : "Es a quien llama o escribe primero quien te ayuda."
+                : isSelf
+                    ? "¿A quién llaman o escriben primero si te pasa algo?"
+                    : isOther
+                      ? "Normalmente sos vos: es a quien llaman o escriben primero."
+                      : "Es a quien llaman o escriben primero."
             }
           >
             <Field label="Nombre *" hint="Solo el nombre, sin apellido (por privacidad)">
@@ -416,16 +488,32 @@ export function PersonPetProfileForm({
             <Field label="Teléfono *" hint="Elegí el país y escribí el número sin el prefijo.">
               <PhoneInput value={contactPhone} onChange={setContactPhone} />
             </Field>
+            {wizard && isSelf && (
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3">
+                <input
+                  type="checkbox"
+                  checked={invitePrimary}
+                  onChange={(e) => setInvitePrimary(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 rounded border-neutral-300 text-violet-600 focus:ring-violet-500"
+                />
+                <span className="text-sm text-neutral-700">
+                  <strong className="block text-neutral-900">Invitar como tutor</strong>
+                  Recibe tus alertas de escaneo y ve tu perfil, sin poder editarlo.
+                </span>
+              </label>
+            )}
           </FormSection>
 
           <FormSection
             icon={UserPlus}
-            title={isEditing ? "Contacto de emergencia 2" : "Contacto 2: tutor"}
+            title={isEditing ? "Contacto de emergencia 2" : "Sumar otro tutor"}
             optional
             description={
               isEditing
                 ? "Otra persona de confianza a la que pueden llamar o escribir."
-                : "Lo invitamos a ser tutor: recibe las alertas de escaneo y ve el perfil, sin poder editarlo."
+                : isSelf
+                  ? "Otra persona que te cuida: la invitamos, recibe tus alertas y ve tu perfil, sin poder editarlo."
+                  : "Vos ya sos tutor. Podés invitar a otra persona: recibe las alertas y ve el perfil, sin poder editarlo."
             }
           >
             <Field label="Nombre">
@@ -497,6 +585,7 @@ export function PersonPetProfileForm({
           {wizard && (
             <dl className="divide-y divide-violet-100 rounded-2xl border border-violet-100 bg-violet-50/60 px-4 text-sm">
               {[
+                ...(isPet ? [] : [["Perfil", isSelf ? "Es tuyo" : `De ${name.trim()}`]]),
                 ["Nombre", name.trim()],
                 ...(isPet
                   ? []
@@ -505,7 +594,7 @@ export function PersonPetProfileForm({
                       ["Alergias", allergyItems.join(", ") || "Ninguna cargada"],
                     ]),
                 ["Contacto 1", contactName.trim()],
-                ["Tutor 2", tutorSummary],
+                ["Tutores", tutorSummary],
               ].map(([term, value]) => (
                 <div key={term} className="flex justify-between gap-4 py-2.5">
                   <dt className="shrink-0 text-neutral-600">{term}</dt>
