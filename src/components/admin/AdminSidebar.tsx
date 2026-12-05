@@ -18,6 +18,7 @@ import {
   ShieldAlert,
   ShoppingBag,
   ShoppingCart,
+  TrendingDown,
   Users,
   Wallet,
 } from "lucide-react";
@@ -31,6 +32,7 @@ export type AdminTab =
   | "payments"
   | "tickets"
   | "sales"
+  | "expenses"
   | "cm"
   | "users"
   | "profiles"
@@ -64,6 +66,7 @@ const NAV_GROUPS: {
       { id: "payments", label: "Cobros", icon: <Wallet className="h-4 w-4" /> },
       { id: "tickets", label: "Tickets", icon: <LifeBuoy className="h-4 w-4" /> },
       { id: "sales", label: "Ventas", icon: <Receipt className="h-4 w-4" /> },
+      { id: "expenses", label: "Gastos", icon: <TrendingDown className="h-4 w-4" /> },
     ],
   },
   {

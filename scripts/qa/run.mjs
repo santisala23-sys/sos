@@ -123,6 +123,7 @@ const SUITES = [
   "account",
   "store",
   "admin",
+  "expenses",
   "support",
   "cm",
   "cron",

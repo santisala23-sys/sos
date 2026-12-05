@@ -35,6 +35,7 @@ import {
 import { AdminLegalPanel } from "@/components/admin/AdminLegalPanel";
 import { AdminOrdersPanel } from "@/components/admin/AdminOrdersPanel";
 import { AdminPaymentsPanel } from "@/components/admin/AdminPaymentsPanel";
+import { AdminExpensesPanel } from "@/components/admin/AdminExpensesPanel";
 import { AdminMaintenancePanel } from "@/components/admin/AdminMaintenancePanel";
 import { AdminNeonStatsPanel } from "@/components/admin/AdminNeonStatsPanel";
 import { AdminPrintTemplatesPanel } from "@/components/admin/AdminPrintTemplatesPanel";
@@ -274,6 +275,8 @@ export function AdminDashboard() {
           ? "Problemas que reportan los tutores desde la app."
           : tab === "sales"
             ? "Registro de ventas: nombre, producto, precio y cantidad."
+          : tab === "expenses"
+            ? "Lo que gastamos en producción, insumos, envíos y más, con su costo por unidad."
           : tab === "cm"
             ? "Contenido para redes: revisá, aprobá y seguí lo que se publica."
           : tab === "database"
@@ -289,6 +292,7 @@ export function AdminDashboard() {
     tab !== "payments" &&
     tab !== "tickets" &&
     tab !== "sales" &&
+    tab !== "expenses" &&
     tab !== "cm" &&
     tab !== "legal" &&
     tab !== "database" &&
@@ -514,6 +518,8 @@ export function AdminDashboard() {
       )}
 
       {tab === "sales" && <AdminSalesPanel key={panelRefreshKey} />}
+
+      {tab === "expenses" && <AdminExpensesPanel key={panelRefreshKey} />}
 
       {tab === "cm" && <AdminCmPanel key={panelRefreshKey} />}
 
