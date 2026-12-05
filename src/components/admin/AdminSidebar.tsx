@@ -6,6 +6,7 @@ import {
   Activity,
   BarChart3,
   Clock,
+  Database,
   FileText,
   LayoutTemplate,
   LifeBuoy,
@@ -38,6 +39,7 @@ export type AdminTab =
   | "batches"
   | "activity"
   | "api"
+  | "database"
   | "security"
   | "legal"
   | "maintenance";
@@ -80,6 +82,7 @@ const NAV_GROUPS: {
     label: "Sistema",
     items: [
       { id: "api", label: "API & Errores", icon: <Server className="h-4 w-4" /> },
+      { id: "database", label: "Base de datos", icon: <Database className="h-4 w-4" /> },
       { id: "security", label: "Seguridad", icon: <ShieldAlert className="h-4 w-4" /> },
       { id: "legal", label: "Legal", icon: <FileText className="h-4 w-4" /> },
       { id: "maintenance", label: "Mantenimiento", icon: <Clock className="h-4 w-4" /> },

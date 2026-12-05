@@ -36,6 +36,7 @@ import { AdminLegalPanel } from "@/components/admin/AdminLegalPanel";
 import { AdminOrdersPanel } from "@/components/admin/AdminOrdersPanel";
 import { AdminPaymentsPanel } from "@/components/admin/AdminPaymentsPanel";
 import { AdminMaintenancePanel } from "@/components/admin/AdminMaintenancePanel";
+import { AdminNeonStatsPanel } from "@/components/admin/AdminNeonStatsPanel";
 import { AdminPrintTemplatesPanel } from "@/components/admin/AdminPrintTemplatesPanel";
 import { AdminProductBatchesPanel } from "@/components/admin/AdminProductBatchesPanel";
 import { AdminSalesPanel } from "@/components/admin/AdminSalesPanel";
@@ -275,6 +276,8 @@ export function AdminDashboard() {
             ? "Registro de ventas: nombre, producto, precio y cantidad."
           : tab === "cm"
             ? "Contenido para redes: revisá, aprobá y seguí lo que se publica."
+          : tab === "database"
+            ? "Consumo de Neon contra los límites del plan gratuito."
         : "Gestioná usuarios, tienda, plantillas, escaneos y auditoría de seguridad.";
   const showSearch =
     tab !== "overview" &&
@@ -288,6 +291,7 @@ export function AdminDashboard() {
     tab !== "sales" &&
     tab !== "cm" &&
     tab !== "legal" &&
+    tab !== "database" &&
     tab !== "maintenance";
 
   return (
@@ -622,6 +626,8 @@ export function AdminDashboard() {
       )}
 
       {tab === "legal" && <AdminLegalPanel />}
+      {tab === "database" && <AdminNeonStatsPanel />}
+
       {tab === "maintenance" && <AdminMaintenancePanel />}
 
       <AdminDetailPanel
