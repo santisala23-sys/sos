@@ -3,10 +3,10 @@ import { withApi } from "@/lib/api/with-api";
 import { createSeller, listSellers } from "@/lib/db/queries-sellers";
 import { couponFromName, isValidCoupon } from "@/lib/sellers/coupon";
 import { newAccessToken } from "@/lib/sellers/session";
+import { getAppUrl } from "@/lib/utils/app-url";
 
 function accessLink(token: string): string {
-  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sosme.com.ar").replace(/\/$/, "");
-  return `${base}/v/${token}`;
+  return `${getAppUrl()}/v/${token}`;
 }
 
 export const GET = withApi({ requireAdmin: true, rateLimit: "admin" }, async () => {

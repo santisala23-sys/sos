@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { withApi } from "@/lib/api/with-api";
 import { updateSeller } from "@/lib/db/queries-sellers";
 import { newAccessToken } from "@/lib/sellers/session";
+import { getAppUrl } from "@/lib/utils/app-url";
 
 /** Pausar o reactivar, cambiar el nombre o generar un link nuevo (el anterior deja de servir). */
 export const PATCH = withApi({ requireAdmin: true, rateLimit: "admin" }, async (request, context) => {
@@ -24,7 +25,6 @@ export const PATCH = withApi({ requireAdmin: true, rateLimit: "admin" }, async (
   });
   if (!seller) return NextResponse.json({ error: "No encontramos al vendedor" }, { status: 404 });
 
-  const base = (process.env.NEXT_PUBLIC_APP_URL ?? "https://sosme.com.ar").replace(/\/$/, "");
   const { access_token_hash: _hash, ...safe } = seller;
-  return NextResponse.json({ seller: safe, link: fresh ? `${base}/v/${fresh.token}` : null });
+  return NextResponse.json({ seller: safe, link: fresh ? `${getAppUrl()}/v/${fresh.token}` : null });
 });
