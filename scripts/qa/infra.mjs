@@ -159,15 +159,16 @@ const http = createServer(async (req, res) => {
     }
     if (url.pathname === "/google-files/uc") {
       const bytes = Buffer.from("0123456789abcdefghij");
+      const mime = (url.searchParams.get("id") ?? "").startsWith("qaimagen") ? "image/jpeg" : "video/mp4";
       const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? "");
       if (url.searchParams.get("id") === "missing") return sendJson(res, 404, { error: "not_found" });
       if (range) {
         const start = Number(range[1]);
         const end = range[2] ? Number(range[2]) : bytes.length - 1;
-        res.writeHead(206, { "content-type": "video/mp4", "content-range": `bytes ${start}-${end}/${bytes.length}`, "content-length": end - start + 1 });
+        res.writeHead(206, { "content-type": mime, "content-range": `bytes ${start}-${end}/${bytes.length}`, "content-length": end - start + 1 });
         return res.end(bytes.subarray(start, end + 1));
       }
-      res.writeHead(200, { "content-type": "video/mp4", "content-length": bytes.length });
+      res.writeHead(200, { "content-type": mime, "content-length": bytes.length });
       return res.end(bytes);
     }
     if (url.pathname === "/qa/drive") return sendJson(res, 200, drive);

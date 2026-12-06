@@ -354,8 +354,92 @@ function Assignment({ request, item, reload }: {
   );
 }
 
+type PlanOverview = {
+  items: { id: string; day: string; title: string; month: string; piece_id: string | null; done: number }[];
+  sellers: number;
+};
+
+const PLAN_EXAMPLE = `{
+  "mes": "2027-01",
+  "compartir": [
+    { "clave": "ene-03-perro", "fecha": "2027-01-03", "titulo": "Qué hacer si encontrás un perro", "pieza": "id-de-la-pieza-de-CM", "texto": "Mirá esto 💜 Usá mi cupón {cupon} en sosme.com.ar" }
+  ],
+  "grabar": [
+    { "clave": "ene-grabar-collar", "entrega": "2026-12-20", "titulo": "Mostrá el collar", "intro": "Videos cortitos.", "pasos": [ { "titulo": "Mostrá el collar a la cámara", "ayuda": "Dura 5 segundos" } ] }
+  ]
+}`;
+
+function PlanTab() {
+  const [overview, setOverview] = useState<PlanOverview | null>(null);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<{ shares: number; records: number; warnings: string[] } | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      setOverview(await call<PlanOverview>("/api/admin/seller-plan", "GET"));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error");
+    }
+  }, []);
+  useEffect(() => { void load(); }, [load]);
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setError(null);
+    setResult(null);
+    try {
+      setResult(await call("/api/admin/seller-plan", "POST", JSON.parse(text)));
+      setText("");
+      void load();
+    } catch (err) {
+      setError(err instanceof SyntaxError ? "Eso no es un JSON válido" : err instanceof Error ? err.message : "Error");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <form onSubmit={submit} className={cn(adminUi.card, "space-y-3")}>
+        <p className={adminUi.sectionTitle}>Cargar el plan del mes</p>
+        <p className={adminUi.cardSubtitle}>
+          Es independiente de CM, aunque reutiliza sus placas. Normalmente llega solo desde la Mac (<code>npm run vendedores</code>); acá podés pegarlo a mano. Volver a cargarlo actualiza lo que ya está.
+        </p>
+        <textarea className={cn(adminUi.inputPlain, "w-full font-mono text-xs")} rows={8} placeholder={PLAN_EXAMPLE} value={text} onChange={(e) => setText(e.target.value)} required />
+        {error && <p className={adminUi.alertError}>{error}</p>}
+        {result && (
+          <div className="space-y-2">
+            <p className={adminUi.alertSuccess}>Listo: {result.shares} para compartir y {result.records} para grabar.</p>
+            {result.warnings.map((warning) => <p key={warning} className={adminUi.alertWarning}>{warning}</p>)}
+          </div>
+        )}
+        <button type="submit" disabled={busy} className={adminUi.primaryBtn}>Cargar plan</button>
+      </form>
+
+      {!overview ? (
+        <AdminLoading label="Cargando plan..." />
+      ) : overview.items.length === 0 ? (
+        <AdminEmptyState>Todavía no cargaste ningún plan.</AdminEmptyState>
+      ) : (
+        <div className={cn(adminUi.card, "space-y-2")}>
+          <p className={adminUi.sectionTitle}>Para compartir ({overview.sellers} vendedores activos)</p>
+          {overview.items.map((item) => (
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 border-t border-petroleo/10 pt-2 text-sm">
+              <span className="text-petroleo"><strong>{item.day.split("-").reverse().join("/")}</strong> · {item.title}</span>
+              <span className="text-neutral-500">{item.done} de {overview.sellers} lo compartieron</span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function AdminSellersPanel() {
-  const [tab, setTab] = useState<"sellers" | "requests">("sellers");
+  const [tab, setTab] = useState<"sellers" | "requests" | "plan">("sellers");
   const [sellers, setSellers] = useState<SellerItem[] | null>(null);
   const [requests, setRequests] = useState<AdminContentRequest[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -382,13 +466,16 @@ export function AdminSellersPanel() {
     <div className="space-y-4">
       <div className={adminUi.subTabGroup}>
         <button type="button" className={tab === "sellers" ? adminUi.subTabActive : adminUi.subTabInactive} onClick={() => setTab("sellers")}>Vendedores</button>
+        <button type="button" className={tab === "plan" ? adminUi.subTabActive : adminUi.subTabInactive} onClick={() => setTab("plan")}>Plan del mes</button>
         <button type="button" className={tab === "requests" ? adminUi.subTabActive : adminUi.subTabInactive} onClick={() => setTab("requests")}>
           Pedidos de contenido
           {requests.some((r) => r.assignments.some((a) => a.status === "uploaded")) && " ●"}
         </button>
       </div>
 
-      {tab === "sellers" ? (
+      {tab === "plan" ? (
+        <PlanTab />
+      ) : tab === "sellers" ? (
         <SellersTab sellers={sellers} reload={() => void load()} />
       ) : (
         <div className="space-y-4">

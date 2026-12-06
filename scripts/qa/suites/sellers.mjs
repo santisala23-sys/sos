@@ -138,4 +138,83 @@ export default async function sellersSuite(ctx) {
     ctx.expectStatus(await a.client.patch(`/api/admin/sellers/${cata.id}`, { active: false }), 200);
     ctx.expect((await again.get("/vendedor")).location?.includes("sin-acceso"), "pausado igual entra");
   }, { severity: "critical" });
+
+  // ---- Plan mensual automático ----
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Argentina/Buenos_Aires" }).format(new Date());
+  const month = today.slice(0, 7);
+  const plusDays = (n) => new Date(Date.parse(`${today}T12:00:00Z`) + n * 86400000).toISOString().slice(0, 10);
+  const plan = (extra = {}) => ({
+    mes: month,
+    compartir: [
+      { clave: "qa-hoy", fecha: today, titulo: "Placa de hoy", pieza: "qa-pieza-posteo", texto: "Usá mi cupón {cupon} 💜" },
+      { clave: "qa-futuro", fecha: plusDays(3).startsWith(month) ? plusDays(3) : today, titulo: "Placa futura", pieza: "qa-pieza-posteo", texto: "x" },
+    ],
+    grabar: [{ clave: "qa-grabar", entrega: plusDays(10), titulo: "Grabá el collar", intro: "Cortito", pasos: [{ titulo: "Mostralo", ayuda: "5 segundos" }, { titulo: "Decí tu nombre" }] }],
+    ...extra,
+  });
+
+  await ctx.check("Plan: solo el admin o la Mac con su clave lo cargan, y valida", async () => {
+    ctx.expectStatus(await t.client.post("/api/admin/seller-plan", plan()), 401, "tutor");
+    ctx.expectStatus(await createClient("http://localhost:3100").post("/api/admin/seller-plan", plan()), 401, "sin sesión");
+    ctx.expectStatus(await createClient("http://localhost:3100").post("/api/admin/seller-plan", plan(), { headers: { authorization: "Bearer clave-falsa" } }), 401, "clave falsa");
+    ctx.expectStatus(await a.client.post("/api/admin/seller-plan", { mes: "mal" }), 400, "sin mes");
+    ctx.expectStatus(await a.client.post("/api/admin/seller-plan", plan({ compartir: [{ clave: "x", fecha: "2020-01-01", titulo: "t", pieza: "p" }] })), 400, "fecha de otro mes");
+    ctx.expectStatus(await a.client.post("/api/admin/seller-plan", plan({ grabar: [{ clave: "g", entrega: today, titulo: "t", pasos: [] }] })), 400, "sin pasos");
+  }, { severity: "critical" });
+
+  let planSeller;
+  await ctx.check("Plan: importa usando las placas de CM, avisa de las que faltan y asigna a los vendedores", async () => {
+    await ctx.sql("INSERT INTO cm_pieces (id, month, data, media) VALUES ('qa-pieza-posteo', $1, '{}'::jsonb, $2::jsonb) ON CONFLICT (id) DO NOTHING", [
+      month, JSON.stringify({ images: ["qaimagen00000001", "qaimagen00000002"], story: null, reel: null, tiktok: null }),
+    ]);
+    const body = plan();
+    body.compartir.push({ clave: "qa-sin-pieza", fecha: today, titulo: "Sin pieza", pieza: "no-existe" });
+    const res = await a.client.post("/api/admin/seller-plan", body);
+    ctx.expectStatus(res, 200);
+    ctx.expect(res.json.shares === 2 && res.json.records === 1, JSON.stringify(res.json));
+    ctx.expect(res.json.warnings.length === 1 && res.json.warnings[0].includes("no-existe"), JSON.stringify(res.json.warnings));
+    const again = await a.client.post("/api/admin/seller-plan", plan());
+    ctx.expect(again.json.shares === 2, "reimportar debería actualizar, no duplicar");
+    ctx.expect((await ctx.sql("SELECT 1 FROM seller_share_items")).length === 2, "se duplicaron las tareas");
+    // Nada es automático: una vendedora nueva no recibe nada hasta que se vuelve a importar el plan.
+    const late = (await a.client.post("/api/admin/sellers", { name: "Llegué Tarde" })).json;
+    const before = await ctx.sql("SELECT 1 FROM seller_requests WHERE seller_id = $1", [late.seller.id]);
+    ctx.expect(before.length === 0, "recibió pedidos sin importar el plan");
+    ctx.expectStatus(await a.client.post("/api/admin/seller-plan", plan()), 200, "reimportar");
+    planSeller = createClient("http://localhost:3100");
+    await planSeller.get(`/v/${tokenOf(late.link)}`);
+    const rows = await ctx.sql("SELECT 1 FROM seller_requests sr JOIN content_requests cr ON cr.id = sr.request_id WHERE cr.plan_key = 'qa-grabar' AND sr.seller_id = $1", [late.seller.id]);
+    ctx.expect(rows.length === 1, "no recibió el pedido de grabar");
+  }, { severity: "high" });
+
+  await ctx.check("Calendario: hoy se comparte con su cupón; lo futuro no se abre; grabar tiene fecha", async () => {
+    const home = (await planSeller.get("/vendedor")).text;
+    ctx.expect(home.includes("Para compartir") && home.includes("Placa de hoy"), "falta lo de hoy");
+    ctx.expect(home.includes("Para grabar") && home.includes("Grabá el collar") && home.includes("Entregalo antes del"), "falta lo de grabar con fecha");
+    const items = await ctx.sql("SELECT id, title FROM seller_share_items ORDER BY title");
+    const todayItem = items.find((i) => i.title === "Placa de hoy");
+    const page = await planSeller.get(`/vendedor/compartir/${todayItem.id}`);
+    ctx.expectStatus(page, 200);
+    ctx.expect(page.text.includes("Usá mi cupón LLEGUETARDE"), "el cupón no se completó en el texto");
+    ctx.expect((await planSeller.get("/vendedor/mes")).text.includes("Placa de hoy"), "no aparece en Mi mes");
+    await ctx.sql("UPDATE seller_share_items SET day = day + 5 WHERE title = 'Placa futura'");
+    const future = (await ctx.sql("SELECT id FROM seller_share_items WHERE title = 'Placa futura'"))[0];
+    ctx.expectStatus(await planSeller.get(`/vendedor/compartir/${future.id}`), 404, "pantalla futura");
+    ctx.expectStatus(await planSeller.get(`/api/vendedor/compartir/${future.id}/archivo/0`), 404, "archivo futuro");
+    ctx.expectStatus(await planSeller.post(`/api/vendedor/compartir/${future.id}/hecho`, {}), 409, "marcar antes de tiempo");
+  }, { severity: "critical" });
+
+  await ctx.check("Calendario: la placa se baja por nuestro dominio y 'ya lo compartí' se guarda por vendedor", async () => {
+    const todayItem = (await ctx.sql("SELECT id FROM seller_share_items WHERE title = 'Placa de hoy'"))[0];
+    ctx.expectStatus(await createClient("http://localhost:3100").get(`/api/vendedor/compartir/${todayItem.id}/archivo/0`), 401, "sin sesión");
+    ctx.expectStatus(await planSeller.get(`/api/vendedor/compartir/${todayItem.id}/archivo/9`), 404, "archivo inexistente");
+    const file = await planSeller.get(`/api/vendedor/compartir/${todayItem.id}/archivo/1`);
+    ctx.expect(file.status === 200 && file.headers.get("content-type") === "image/jpeg", `archivo ${file.status}`);
+    ctx.expectStatus(await planSeller.post(`/api/vendedor/compartir/${todayItem.id}/hecho`, {}), 200);
+    ctx.expect((await planSeller.get("/vendedor")).text.includes("Ya lo compartiste"), "la tarjeta no muestra que ya lo compartió");
+    const rows = await ctx.sql("SELECT 1 FROM seller_share_done WHERE item_id = $1", [todayItem.id]);
+    ctx.expect(rows.length === 1, "debería haber una marca");
+    const overview = await a.client.get("/api/admin/seller-plan");
+    ctx.expect(overview.json.items.find((i) => i.id === todayItem.id)?.done === 1, JSON.stringify(overview.json.items));
+  }, { severity: "high" });
 }

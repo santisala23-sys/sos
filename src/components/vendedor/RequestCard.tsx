@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Camera, CheckCircle2, Clock, Film, RotateCcw, Sparkles } from "lucide-react";
 import type { SellerRequest } from "@/lib/db/queries-sellers";
+import { shortDate } from "@/lib/sellers/dates";
 
 const BIG_BUTTON =
   "flex min-h-16 w-full items-center justify-center gap-3 rounded-full border-2 border-violeta bg-violeta px-6 text-xl font-medium text-crema";
@@ -23,6 +24,11 @@ export function RequestCard({ request }: { request: SellerRequest }) {
           <p className="mt-1 text-lg font-light">
             {count === 1 ? "1 corte" : `${count} cortes cortitos`}
           </p>
+          {request.request.suggested_date && (status === "todo" || status === "redo") && (
+            <p className="mt-1 text-lg font-medium text-violeta">
+              Entregalo antes del {shortDate(request.request.suggested_date)}
+            </p>
+          )}
         </div>
       </div>
 

@@ -611,4 +611,36 @@ async function applySellers(): Promise<void> {
       ADD COLUMN IF NOT EXISTS final_drive_id TEXT CHECK (char_length(final_drive_id) <= 120),
       ADD COLUMN IF NOT EXISTS final_caption TEXT NOT NULL DEFAULT '' CHECK (char_length(final_caption) <= 2000)
   `;
+
+  // 057: plan mensual de vendedores.
+  await sql`
+    ALTER TABLE content_requests ADD COLUMN IF NOT EXISTS plan_key TEXT UNIQUE
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS seller_share_items (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      plan_key TEXT NOT NULL UNIQUE CHECK (char_length(plan_key) BETWEEN 1 AND 80),
+      month TEXT NOT NULL CHECK (month ~ '^[0-9]{4}-[0-9]{2}$'),
+      day DATE NOT NULL,
+      title TEXT NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 120),
+      caption TEXT NOT NULL DEFAULT '' CHECK (char_length(caption) <= 2000),
+      piece_id TEXT,
+      media JSONB NOT NULL DEFAULT '[]'::jsonb,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS seller_share_items_day_idx ON seller_share_items (day)
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS seller_share_done (
+      seller_id UUID NOT NULL REFERENCES sellers (id) ON DELETE CASCADE,
+      item_id UUID NOT NULL REFERENCES seller_share_items (id) ON DELETE CASCADE,
+      done_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      PRIMARY KEY (seller_id, item_id)
+    )
+  `;
 }
