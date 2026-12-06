@@ -8,6 +8,7 @@ import {
   savePushSubscription,
 } from "@/lib/db/queries";
 import { toPushDeviceSummary } from "@/lib/push/device-label";
+import { isAllowedPushEndpoint } from "@/lib/push/endpoint";
 import { sendWebPush } from "@/lib/push/send-web-push";
 import { logSecurityAudit } from "@/lib/security/audit";
 
@@ -41,7 +42,7 @@ export const POST = withApi(
       userAgent?: string;
     };
 
-    if (!endpoint || !keys?.p256dh || !keys?.auth) {
+    if (!endpoint || !keys?.p256dh || !keys?.auth || !isAllowedPushEndpoint(endpoint)) {
       return NextResponse.json({ error: "Suscripción inválida" }, { status: 400 });
     }
 

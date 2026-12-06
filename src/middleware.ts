@@ -19,8 +19,26 @@ function getPublicRateLimitPreset(pathname: string): "public" | "contact" | null
   return null;
 }
 
+/** Rutas que cambian cosas y que una cuenta sin el mail verificado no debería usar. */
+const NEEDS_VERIFIED_EMAIL = [/^\/api\/activar\//, /^\/api\/qr-profiles(\/|$)/, /^\/api\/push\/subscribe$/, /^\/api\/profile-share-invites(\/|$)/];
+const SAFE_METHODS = new Set(["GET", "HEAD", "OPTIONS"]);
+
 export async function middleware(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+
+  // CSRF: un pedido que cambia datos y viene de otro sitio se rechaza. Sin Origin (servidores, cron, la Mac) pasa.
+  if (pathname.startsWith("/api/") && !SAFE_METHODS.has(request.method)) {
+    const origin = request.headers.get("origin");
+    if (origin) {
+      let sameSite = false;
+      try {
+        sameSite = new URL(origin).host === request.nextUrl.host;
+      } catch {}
+      if (!sameSite) {
+        return NextResponse.json({ error: "Origen no permitido" }, { status: 403 });
+      }
+    }
+  }
 
   const rateLimitPreset = getPublicRateLimitPreset(pathname);
   if (rateLimitPreset) {
@@ -33,6 +51,15 @@ export async function middleware(request: NextRequest) {
 
   const token = request.cookies.get(SESSION_COOKIE)?.value;
   const session = token ? await verifySessionToken(token) : null;
+
+  if (
+    pathname.startsWith("/api/") &&
+    !SAFE_METHODS.has(request.method) &&
+    session?.emailVerified === false &&
+    NEEDS_VERIFIED_EMAIL.some((re) => re.test(pathname))
+  ) {
+    return NextResponse.json({ error: "Verificá tu email para continuar", code: "email_unverified" }, { status: 403 });
+  }
 
   const isDashboard = pathname.startsWith("/dashboard");
   const isAdmin = pathname.startsWith("/admin");
@@ -90,6 +117,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
+    "/api/:path*",
     "/p/:slug",
     "/api/contact",
     "/api/p/:slug/:path*",

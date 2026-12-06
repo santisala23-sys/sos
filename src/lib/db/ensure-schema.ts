@@ -225,6 +225,11 @@ async function applyDeferredMigrations(): Promise<void> {
   await applyContentManager();
   await applySellers();
 
+  // 059: sesiones revocables.
+  await sql`
+    ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0
+  `;
+
   // 052: para quién es el perfil de persona.
   await sql`
     ALTER TABLE qr_profiles

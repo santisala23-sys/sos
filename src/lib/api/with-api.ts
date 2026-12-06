@@ -104,6 +104,10 @@ export function withApi(
       statusCode = response.status;
       return response;
     } catch (error) {
+      if (error instanceof SyntaxError && /JSON/i.test(error.message)) {
+        statusCode = 400;
+        return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
+      }
       errorMessage =
         error instanceof Error ? error.message : "Error interno";
       console.error(`[api ${request.method} ${url.pathname}]`, error);

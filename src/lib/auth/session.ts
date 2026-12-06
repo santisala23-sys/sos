@@ -2,6 +2,7 @@ import "server-only";
 
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { getSessionVersion, isSessionCurrent } from "@/lib/auth/session-version";
 
 export const SESSION_COOKIE = "sos_session";
 const SESSION_MAX_AGE = 60 * 60 * 24 * 7; // 7 días
@@ -14,6 +15,8 @@ export type SessionPayload = {
    * `undefined` (legacy tokens) is treated as verified for backwards compatibility.
    */
   emailVerified?: boolean;
+  /** Versión de la cuenta al entrar; si cambió (contraseña nueva, baja), el token ya no vale. */
+  sv?: number;
 };
 
 /** A session counts as verified unless the token explicitly says otherwise. */
@@ -32,7 +35,8 @@ function getSecret() {
 }
 
 export async function createSessionToken(payload: SessionPayload): Promise<string> {
-  return new SignJWT({ ...payload })
+  const sv = payload.sv ?? (await getSessionVersion(payload.userId));
+  return new SignJWT({ ...payload, sv })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(`${SESSION_MAX_AGE}s`)
@@ -52,6 +56,7 @@ export async function verifySessionToken(
         typeof payload.emailVerified === "boolean"
           ? payload.emailVerified
           : undefined,
+      sv: typeof payload.sv === "number" ? payload.sv : 0,
     };
   } catch {
     return null;
@@ -62,7 +67,9 @@ export async function getSession(): Promise<SessionPayload | null> {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE)?.value;
   if (!token) return null;
-  return verifySessionToken(token);
+  const session = await verifySessionToken(token);
+  if (!session) return null;
+  return (await isSessionCurrent(session.userId, session.sv ?? 0)) ? session : null;
 }
 
 export function sessionCookieOptions(token: string) {

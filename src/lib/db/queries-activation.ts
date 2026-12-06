@@ -202,6 +202,12 @@ export async function claimActivationForUser(
     pet_breed: profileData.pet_breed ?? null,
     pet_birth_date: profileData.pet_birth_date ?? null,
     holder_relation: profileData.holder_relation ?? null,
+  }).catch((error: unknown) => {
+    // Dos personas activando el mismo código a la vez: el perfil de la segunda choca con el slug único.
+    if (/duplicate key|unique/i.test(error instanceof Error ? error.message : "")) {
+      throw new ActivationError("El código fue activado por otra persona. Probá de nuevo.", "RACE");
+    }
+    throw error;
   });
 
   const sql = getSql();

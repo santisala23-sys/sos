@@ -63,18 +63,10 @@ export default async function pushSuite(ctx) {
     ctx.expect(rows[0].n === 0, "la suscripción vencida sigue en la base");
   }, { severity: "medium" });
 
-  await ctx.check("El endpoint push acepta cualquier host https", async () => {
+  await ctx.check("El endpoint push solo acepta servicios push conocidos", async () => {
     const sub = ctx.createPushSubscription();
-    // .invalid nunca resuelve: prueba que se guarda sin generar tráfico real.
-    const res = await o.client.post("/api/push/subscribe", { endpoint: "https://intranet.invalid/admin", keys: sub.keys });
-    if (res.status === 200) {
-      ctx.finding({
-        severity: "low",
-        title: "Suscripción push sin lista de hosts permitidos",
-        detail:
-          "POST /api/push/subscribe guarda cualquier URL https y el servidor le hace un POST (push de prueba y alertas). Es un SSRF acotado. Conviene aceptar solo servicios push conocidos (fcm.googleapis.com, updates.push.services.mozilla.com, *.notify.windows.com, web.push.apple.com).",
-      });
-      return { warn: "aceptó un endpoint a un host arbitrario" };
+    for (const endpoint of ["https://intranet.invalid/admin", "http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.invalid/x", "https://user:pw@fcm.googleapis.com/x"]) {
+      ctx.expectStatus(await o.client.post("/api/push/subscribe", { endpoint, keys: sub.keys }), 400, endpoint);
     }
-  }, { severity: "low" });
+  }, { severity: "medium" });
 }

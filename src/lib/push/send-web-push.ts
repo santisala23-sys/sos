@@ -1,4 +1,5 @@
 import webpush from "web-push";
+import { isAllowedPushEndpoint } from "@/lib/push/endpoint";
 import { getServerVapidPrivateKey, getServerVapidPublicKey, getVapidSubject } from "@/lib/push/vapid";
 
 function configureVapid() {
@@ -38,6 +39,11 @@ export async function sendWebPush(
   if (!configureVapid()) {
     console.error("[web-push] VAPID keys not configured");
     return { ok: false, expired: false, message: "vapid_not_configured" };
+  }
+
+  // Suscripciones viejas con hosts no permitidos: no se les manda nada y se descartan.
+  if (!isAllowedPushEndpoint(subscription.endpoint)) {
+    return { ok: false, expired: true, message: "endpoint_not_allowed" };
   }
 
   try {

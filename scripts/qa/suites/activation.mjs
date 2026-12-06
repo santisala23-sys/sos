@@ -83,15 +83,7 @@ export default async function activation(ctx) {
     const owners = await ctx.sql("SELECT count(*)::int AS n FROM qr_profiles WHERE slug = $1", [c2.slug]);
     ctx.expect(owners[0].n === 1, `quedaron ${owners[0].n} perfiles para el mismo código`);
     ctx.expect(statuses.filter((s) => s === 200 || s === 201).length === 1, `estados ${statuses.join(",")}`);
-    if (statuses.includes(500)) {
-      ctx.finding({
-        severity: "low",
-        title: "Activación simultánea del mismo código devuelve 500",
-        detail:
-          "claimActivationForUser crea el perfil antes del UPDATE protegido; el perdedor choca con el slug único y recibe «Error interno» en vez del 409 «El código fue activado por otra persona».",
-      });
-      return { warn: `una ganó, la otra recibió 500 en vez de 409 (${statuses.join(",")})` };
-    }
+    ctx.expect(!statuses.includes(500), `la perdedora debía recibir 409 y recibió ${statuses.join(",")}`);
     return { note: `estados ${statuses.join(",")}` };
   }, { severity: "medium" });
 
@@ -126,21 +118,13 @@ export default async function activation(ctx) {
     ctx.expect(res.json.profile.profile_type === "person", `quedó ${res.json.profile.profile_type}`);
   }, { severity: "medium" });
 
-  await ctx.check("Cuenta sin verificar no debería poder activar productos por API", async () => {
+  await ctx.check("Cuenta sin verificar no puede activar productos por API", async () => {
     const c = ctx.client();
     ctx.expectStatus(await c.post("/api/auth/register", {
       email: "sinverificar@qa.test", password: "QaPass123", fullName: "Sin Verificar", acceptedTerms: true, declaredEligible: true,
     }), [200, 201], "registro");
     const res = await c.post(`/api/activar/${c5.code}`, PERSON_DATA);
-    if (res.status === 200 || res.status === 201) {
-      ctx.finding({
-        severity: "medium",
-        title: "Las APIs no exigen email verificado",
-        detail:
-          "Solo el middleware de páginas (/dashboard, /admin) manda a /verificar. Una cuenta recién creada, sin confirmar el mail, puede activar productos, editar perfiles, compartir y suscribir push llamando a la API directo.",
-      });
-      return { warn: "una cuenta sin verificar activó un producto por API (200)" };
-    }
+    ctx.expectStatus(res, 403, "activar sin verificar el mail");
   }, { severity: "medium" });
 
   await ctx.check("Activar varios productos seguidos desde la misma conexión", async () => {

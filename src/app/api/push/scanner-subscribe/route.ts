@@ -8,6 +8,7 @@ import {
   authorizeScannerFromToken,
   denyScanner,
 } from "@/lib/security/scanner-auth";
+import { isAllowedPushEndpoint } from "@/lib/push/endpoint";
 import { getScanTokenFromRequest } from "@/lib/security/scan-token";
 
 export const POST = withApi(
@@ -29,7 +30,7 @@ export const POST = withApi(
       keys?: { p256dh?: string; auth?: string };
     };
 
-    if (!endpoint || !keys?.p256dh || !keys?.auth) {
+    if (!endpoint || !keys?.p256dh || !keys?.auth || !isAllowedPushEndpoint(endpoint)) {
       return NextResponse.json({ error: "Datos inválidos" }, { status: 400 });
     }
 

@@ -131,8 +131,13 @@ export default async function auth(ctx) {
   await ctx.check("Restablecer contraseña cambia la clave y el token no se reutiliza", async () => {
     ctx.expect(resetToken, "depende del mail de recuperación");
     const c = ctx.client();
+    // Una sesión abierta antes del cambio deja de valer después.
+    const old = ctx.client();
+    ctx.expectStatus(await old.post("/api/auth/login", { email: VALID.email, password: VALID.password }), 200, "sesión previa");
+    ctx.expectStatus(await old.get("/api/auth/me"), 200, "sesión previa vigente");
     ctx.expectStatus(await c.post("/api/auth/reset-password", { token: resetToken, password: "corta" }), 400, "contraseña débil");
     ctx.expectStatus(await c.post("/api/auth/reset-password", { token: decodeURIComponent(resetToken), password: "NuevaPass456" }), 200, "reset");
+    ctx.expectStatus(await old.get("/api/auth/me"), 401, "la sesión anterior debía cerrarse al cambiar la contraseña");
     ctx.expectStatus(await c.post("/api/auth/login", { email: VALID.email, password: VALID.password }), 401, "login con la clave vieja");
     ctx.expectStatus(await c.post("/api/auth/login", { email: VALID.email, password: "NuevaPass456" }), 200, "login con la clave nueva");
     ctx.expectStatus(await c.post("/api/auth/reset-password", { token: decodeURIComponent(resetToken), password: "OtraPass789" }), 400, "reutilizar token");

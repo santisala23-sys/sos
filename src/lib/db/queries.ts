@@ -195,6 +195,7 @@ export async function updateUserPassword(
     UPDATE users
     SET
       password_hash = ${passwordHash},
+      session_version = session_version + 1,
       password_reset_token_hash = NULL,
       password_reset_expires_at = NULL,
       password_reset_sent_at = NULL,
@@ -453,6 +454,11 @@ export async function findQrProfileBySlug(
           avatar_mime
         FROM qr_profiles
         WHERE slug = ${slug} AND is_active = TRUE
+          AND NOT EXISTS (
+            SELECT 1 FROM users u
+            WHERE u.id = qr_profiles.tutor_id
+              AND (u.deletion_requested_at IS NOT NULL OR u.deleted_at IS NOT NULL)
+          )
         LIMIT 1
       `
     : await sql`

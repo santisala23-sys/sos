@@ -31,9 +31,7 @@ export default async function account(ctx) {
   await ctx.check("El perfil de una cuenta en baja deja de ser público", async () => {
     const [row] = await ctx.sql("SELECT slug FROM qr_profiles WHERE beneficiary_name = 'Perfil de Baja'");
     const res = await ctx.client().post("/api/alerts/scan", { slug: row.slug });
-    if (res.status === 200) {
-      return { warn: "durante los 30 días de gracia el QR sigue respondiendo (puede ser intencional)" };
-    }
+    ctx.expectStatus(res, 404, "durante la baja el QR no debe responder");
   }, { severity: "low" });
 
   await ctx.check("Admin cancela la baja y la cuenta vuelve a entrar", async () => {

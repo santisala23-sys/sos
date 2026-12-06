@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 import { hashPassword } from "@/lib/auth/password";
-import { getSession } from "@/lib/auth/session";
+import { createSessionToken, getSession, sessionCookieOptions } from "@/lib/auth/session";
 import { withApi } from "@/lib/api/with-api";
 import {
   findUserAccountById,
@@ -73,6 +74,12 @@ export const POST = withApi(
     }
 
     await updateUserPassword(session.userId, await hashPassword(password));
+    // Cambiar la contraseña cierra las sesiones anteriores: esta se renueva para no sacar a quien la cambió.
+    (await cookies()).set(
+      sessionCookieOptions(
+        await createSessionToken({ userId: session.userId, email: session.email, emailVerified: session.emailVerified }),
+      ),
+    );
 
     await logSecurityAudit({
       eventType: "password_set",

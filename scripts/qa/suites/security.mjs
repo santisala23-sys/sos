@@ -77,13 +77,12 @@ export default async function security(ctx) {
     ctx.expect(/HttpOnly/i.test(cookie) && /Secure/i.test(cookie) && /SameSite=Lax/i.test(cookie), cookie.replace(/=[^;]+/, "=…"));
   }, { severity: "high" });
 
-  await ctx.check("Mutaciones con sesión desde otro origen (CSRF)", async () => {
+  await ctx.check("Mutaciones con sesión desde otro origen (CSRF) se rechazan", async () => {
     const res = await t.client.patch(`/api/qr-profiles/${p.id}`, { instructions: "csrf qa" }, { headers: { origin: "https://evil.example", "sec-fetch-site": "cross-site" } });
-    await t.client.patch(`/api/qr-profiles/${p.id}`, { instructions: "Hablarle con calma. Sensible a ruidos fuertes." });
-    if (res.status === 200) {
-      return { warn: "la API no chequea Origin; hoy la protege SameSite=Lax + JSON (un form cross-site no puede mandar application/json), pero no hay defensa explícita" };
-    }
-  }, { severity: "low" });
+    ctx.expectStatus(res, 403, "otro origen");
+    const own = await t.client.patch(`/api/qr-profiles/${p.id}`, { instructions: "Hablarle con calma. Sensible a ruidos fuertes." }, { headers: { origin: ctx.baseUrl } });
+    ctx.expectStatus(own, 200, "mismo origen");
+  }, { severity: "high" });
 
   await ctx.check("Errores 500 no filtran detalles internos", async () => {
     const res = await ctx.client().request("POST", "/api/auth/login", { body: "{", headers: { "content-type": "application/json" } });

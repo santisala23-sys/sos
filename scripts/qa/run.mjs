@@ -61,6 +61,8 @@ const qaEnv = {
   IG_ACCESS_TOKEN: "EAAqa",
   INSTAGRAM_API_BASE: `http://127.0.0.1:${DB_PORT}/ig`,
   CM_PUBLISH_BUDGET_MS: "6000",
+  PUSH_EXTRA_HOSTS: "push.qa.local",
+  SESSION_VERSION_TTL_MS: "0",
   GOOGLE_TOKEN_URL: `http://127.0.0.1:${DB_PORT}/google/token`,
   DRIVE_CLIENT_ID: "qa",
   DRIVE_CLIENT_SECRET: "qa",
