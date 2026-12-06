@@ -23,7 +23,14 @@ export type CmPublication = {
     estado: "publicando" | "publicada" | "error";
     link?: string;
     error?: string;
-    historia?: { id?: string; error?: string };
+    historia?: { id?: string; error?: string; cuando?: string; creation_id?: string };
+    /** Solo lo usa el publicador de la web. */
+    id?: string;
+    cuando?: string;
+    desde?: string;
+    intentos?: number;
+    proximo_intento?: string;
+    creation_id?: string;
   };
   tiktok?: { estado: "subir" | "subida" };
   destacada?: { agregada?: boolean };

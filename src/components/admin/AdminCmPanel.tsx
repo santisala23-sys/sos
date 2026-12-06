@@ -164,7 +164,15 @@ function Publication({ piece, onAction }: { piece: CmPiece; onAction: (body: obj
         </>
       );
     } else if (instagram?.estado === "publicando") text = "Publicando…";
-    else if (instagram?.estado === "error") text = <span className="text-red-700">No se pudo publicar: {instagram.error}</span>;
+    else if (instagram?.estado === "error")
+      text = (
+        <span className="text-red-700">
+          No se pudo publicar: {instagram.error}{" "}
+          {!instagram.proximo_intento && piece.estado === "aprobada" && (
+            <button type="button" onClick={() => onAction({ action: "reintentar" })} className={adminUi.editBtn}>Reintentar</button>
+          )}
+        </span>
+      );
     rows.push(<p key="ig"><strong className="font-medium">Instagram</strong> · {text}</p>);
   }
 

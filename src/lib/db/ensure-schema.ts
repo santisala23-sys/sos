@@ -533,6 +533,15 @@ async function applyContentManager(): Promise<void> {
   await sql`
     INSERT INTO cm_state (id) VALUES (1) ON CONFLICT (id) DO NOTHING
   `;
+
+  // Resultado de lo que publica la web (migración 058).
+  await sql`
+    CREATE TABLE IF NOT EXISTS cm_publish (
+      piece_id TEXT PRIMARY KEY,
+      instagram JSONB NOT NULL,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
 }
 
 /** Vendedores y pedidos de contenido (migración 055). */

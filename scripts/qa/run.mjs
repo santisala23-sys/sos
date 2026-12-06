@@ -58,6 +58,9 @@ const qaEnv = {
   MP_API_BASE_URL: `http://127.0.0.1:${DB_PORT}/mp`,
   GOOGLE_API_BASE: `http://127.0.0.1:${DB_PORT}/google`,
   GOOGLE_DOWNLOAD_BASE: `http://127.0.0.1:${DB_PORT}/google-files`,
+  IG_ACCESS_TOKEN: "EAAqa",
+  INSTAGRAM_API_BASE: `http://127.0.0.1:${DB_PORT}/ig`,
+  CM_PUBLISH_BUDGET_MS: "6000",
   GOOGLE_TOKEN_URL: `http://127.0.0.1:${DB_PORT}/google/token`,
   DRIVE_CLIENT_ID: "qa",
   DRIVE_CLIENT_SECRET: "qa",
@@ -133,6 +136,7 @@ const SUITES = [
   "sellers",
   "support",
   "cm",
+  "cm-publish",
   "cron",
   "security",
 ];

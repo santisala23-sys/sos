@@ -23,11 +23,34 @@ async function db() {
   return getSql();
 }
 
-type Row = { id: string; month: string; data: CmPieceData; media: CmMedia; pending: CmChanges | null; rev: number };
+type Row = {
+  id: string;
+  month: string;
+  data: CmPieceData;
+  media: CmMedia;
+  pending: CmChanges | null;
+  rev: number;
+  /** Resultado de lo que publicó la web: manda sobre lo que diga la Mac. */
+  web_ig?: NonNullable<CmPieceData["publicacion"]["instagram"]> | null;
+};
+
+/** Datos de la pieza con el resultado de la publicación de la web por encima de lo que mandó la Mac. */
+export function dataWithWebPublication(row: Pick<Row, "data" | "web_ig">): CmPieceData {
+  if (!row.web_ig) return row.data;
+  return { ...row.data, publicacion: { ...row.data.publicacion, instagram: row.web_ig } };
+}
+
+const SELECT_PIECES = `SELECT c.id, c.month, c.data, c.media, c.pending, c.rev, p.instagram AS web_ig
+  FROM cm_pieces c LEFT JOIN cm_publish p ON p.piece_id = c.id`;
+
+export async function listPiecesWithPublication(): Promise<Row[]> {
+  const sql = await db();
+  return (await sql.query(SELECT_PIECES)) as Row[];
+}
 
 function toPiece(row: Row): CmPiece {
   return {
-    ...applyChanges(row.data, row.pending),
+    ...applyChanges(dataWithWebPublication(row), row.pending),
     id: row.id,
     month: row.month,
     media: row.media,
@@ -39,7 +62,7 @@ const SYNC_STALE_MS = 10 * 60_000;
 
 export async function getCmOverview() {
   const sql = await db();
-  const rows = (await sql`SELECT id, month, data, media, pending, rev FROM cm_pieces`) as Row[];
+  const rows = await listPiecesWithPublication();
   const [state] = (await sql`
     SELECT token_hash IS NOT NULL AS connected, guiones, last_sync_at FROM cm_state WHERE id = 1
   `) as { connected: boolean; guiones: Record<string, string>; last_sync_at: string | null }[];
@@ -59,12 +82,12 @@ export async function getCmOverview() {
 
 export async function addWebChange(id: string, change: CmChanges): Promise<CmPiece> {
   const sql = await db();
-  const [row] = (await sql`SELECT id, month, data, media, pending, rev FROM cm_pieces WHERE id = ${id}`) as Row[];
+  const [row] = (await sql.query(`${SELECT_PIECES} WHERE c.id = $1`, [id])) as Row[];
   if (!row) throw new CmError("Esa pieza no existe", 404);
 
-  const current = applyChanges(row.data, row.pending);
+  const current = applyChanges(dataWithWebPublication(row), row.pending);
   const editsPiece = change.estado !== undefined || change.fecha !== undefined || change.copy !== undefined;
-  if (editsPiece && isLockedByInstagram(row.data)) {
+  if (editsPiece && isLockedByInstagram(dataWithWebPublication(row))) {
     throw new CmError("Esa pieza ya está publicada en Instagram", 409);
   }
 
@@ -82,7 +105,7 @@ export async function addWebChange(id: string, change: CmChanges): Promise<CmPie
     WHERE id = ${id}
     RETURNING id, month, data, media, pending, rev
   `) as Row[];
-  return toPiece(updated);
+  return toPiece({ ...updated, web_ig: row.web_ig });
 }
 
 export async function listPendingChanges() {
@@ -90,6 +113,37 @@ export async function listPendingChanges() {
   return (await sql`
     SELECT id, month, rev, pending AS changes FROM cm_pieces WHERE pending IS NOT NULL ORDER BY id
   `) as { id: string; month: string; rev: number; changes: CmChanges }[];
+}
+
+/** Deja la pieza lista para que el publicador la intente de nuevo en la próxima pasada. */
+export async function retryInstagram(id: string): Promise<CmPiece> {
+  const sql = await db();
+  const [row] = (await sql.query(`${SELECT_PIECES} WHERE c.id = $1`, [id])) as Row[];
+  if (!row) throw new CmError("Esa pieza no existe", 404);
+  if (isLockedByInstagram(dataWithWebPublication(row))) throw new CmError("Esa pieza ya está publicada en Instagram", 409);
+  const state = { estado: "error" as const, error: "Reintento pedido desde el panel", intentos: 0, proximo_intento: new Date().toISOString() };
+  await sql`
+    INSERT INTO cm_publish (piece_id, instagram, updated_at) VALUES (${id}, ${JSON.stringify(state)}::jsonb, NOW())
+    ON CONFLICT (piece_id) DO UPDATE SET instagram = EXCLUDED.instagram, updated_at = NOW()
+  `;
+  return toPiece({ ...row, web_ig: state });
+}
+
+/** Lo que publicó la web, para que la Mac lo escriba en sus archivos. */
+export async function listWebPublished() {
+  const sql = await db();
+  const rows = (await sql`
+    SELECT piece_id AS id, instagram FROM cm_publish WHERE piece_id <> '__lock__' AND instagram->>'estado' = 'publicada' ORDER BY piece_id
+  `) as { id: string; instagram: Record<string, unknown> }[];
+  return rows.map(({ id, instagram }) => {
+    const { creation_id: _c, ...rest } = instagram;
+    const historia = (rest.historia ?? undefined) as Record<string, unknown> | undefined;
+    if (historia) {
+      const { creation_id: _h, ...h } = historia;
+      rest.historia = h;
+    }
+    return { id, instagram: rest };
+  });
 }
 
 export async function saveSync(payload: SyncPayload) {

@@ -72,6 +72,8 @@ const mails = [];
 const pushes = [];
 const mp = { preferences: [], payments: {} };
 const drive = { sessions: 0, uploads: {}, shared: [] };
+// Instagram simulado: los videos quedan "procesando" hasta que la prueba los libera.
+const ig = { release: false, containers: {}, published: [], next: 1 };
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -172,6 +174,33 @@ const http = createServer(async (req, res) => {
       return res.end(bytes);
     }
     if (url.pathname === "/qa/drive") return sendJson(res, 200, drive);
+
+    if (url.pathname.startsWith("/ig/")) {
+      const path = url.pathname.slice(4);
+      if (req.method === "GET" && path === "me") return sendJson(res, 200, { assigned_instagram_accounts: { data: [{ id: "ig-1" }] } });
+      if (req.method === "POST" && path === "ig-1/media") {
+        const body = JSON.parse((await readBody(req)).toString("utf8"));
+        const id = `c-${ig.next++}`;
+        ig.containers[id] = body;
+        return sendJson(res, 200, { id });
+      }
+      if (req.method === "POST" && path === "ig-1/media_publish") {
+        const body = JSON.parse((await readBody(req)).toString("utf8"));
+        const id = `m-${ig.next++}`;
+        ig.published.push({ id, creation_id: body.creation_id, container: ig.containers[body.creation_id] });
+        return sendJson(res, 200, { id });
+      }
+      if (req.method === "GET" && path.startsWith("m-")) return sendJson(res, 200, { permalink: `https://www.instagram.com/p/${path}/` });
+      if (req.method === "GET" && ig.containers[path]) {
+        const video = Boolean(ig.containers[path].video_url);
+        return sendJson(res, 200, { status_code: video && !ig.release ? "IN_PROGRESS" : "FINISHED" });
+      }
+      return sendJson(res, 404, { error: { message: "not_found" } });
+    }
+    if (url.pathname === "/qa/ig") {
+      if (req.method === "POST") Object.assign(ig, JSON.parse((await readBody(req)).toString("utf8")));
+      return sendJson(res, 200, ig);
+    }
 
     // Mercado Pago simulado: la app nunca habla con el real durante las pruebas.
     if (req.method === "POST" && url.pathname === "/mp/checkout/preferences") {
