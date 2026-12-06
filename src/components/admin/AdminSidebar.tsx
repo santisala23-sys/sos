@@ -15,7 +15,6 @@ import {
   Package,
   QrCode,
   Server,
-  Store,
   ShieldAlert,
   ShoppingBag,
   ShoppingCart,
@@ -75,7 +74,7 @@ const NAV_GROUPS: {
     label: "Contenido",
     items: [
       { id: "cm", label: "CM", icon: <Megaphone className="h-4 w-4" /> },
-      { id: "sellers", label: "Vendedores", icon: <Store className="h-4 w-4" /> },
+      // Vendedores: pausado por ahora (el panel y las rutas siguen, solo se oculta el acceso).
     ],
   },
   {
