@@ -71,6 +71,7 @@ function neonError(error) {
 const mails = [];
 const pushes = [];
 const mp = { preferences: [], payments: {} };
+const drive = { sessions: 0, uploads: {}, shared: [] };
 
 function readBody(req) {
   return new Promise((resolve, reject) => {
@@ -127,6 +128,49 @@ const http = createServer(async (req, res) => {
       res.writeHead(201);
       return res.end();
     }
+
+    // Google Drive simulado: carpeta, subida reanudable y permisos.
+    if (url.pathname.startsWith("/google/")) {
+      const path = url.pathname.slice("/google".length);
+      if (path === "/token") return sendJson(res, 200, { access_token: "qa-drive-token", expires_in: 3600 });
+      if (req.method === "GET" && path === "/drive/v3/files") return sendJson(res, 200, { files: [{ id: "qa-folder" }] });
+      if (req.method === "POST" && path === "/upload/drive/v3/files") {
+        const n = ++drive.sessions;
+        res.writeHead(200, { location: `http://127.0.0.1:${DB_PORT}/google/session/${n}` });
+        return res.end();
+      }
+      if (req.method === "PUT" && path.startsWith("/session/")) {
+        const body = await readBody(req);
+        const id = `qafile${path.split("/").pop()}xxxx`;
+        drive.uploads[id] = body.length;
+        return sendJson(res, 200, { id });
+      }
+      const fileMatch = /^\/drive\/v3\/files\/([^/]+)(\/permissions)?$/.exec(path);
+      if (fileMatch) {
+        const id = fileMatch[1];
+        if (fileMatch[2]) {
+          drive.shared.push(id);
+          return sendJson(res, 200, {});
+        }
+        if (!(id in drive.uploads)) return sendJson(res, 404, { error: "not_found" });
+        return sendJson(res, 200, { id, mimeType: "video/mp4", size: String(drive.uploads[id]), parents: ["qa-folder"] });
+      }
+      return sendJson(res, 404, { error: "not_found" });
+    }
+    if (url.pathname === "/google-files/uc") {
+      const bytes = Buffer.from("0123456789abcdefghij");
+      const range = /bytes=(\d+)-(\d*)/.exec(req.headers.range ?? "");
+      if (url.searchParams.get("id") === "missing") return sendJson(res, 404, { error: "not_found" });
+      if (range) {
+        const start = Number(range[1]);
+        const end = range[2] ? Number(range[2]) : bytes.length - 1;
+        res.writeHead(206, { "content-type": "video/mp4", "content-range": `bytes ${start}-${end}/${bytes.length}`, "content-length": end - start + 1 });
+        return res.end(bytes.subarray(start, end + 1));
+      }
+      res.writeHead(200, { "content-type": "video/mp4", "content-length": bytes.length });
+      return res.end(bytes);
+    }
+    if (url.pathname === "/qa/drive") return sendJson(res, 200, drive);
 
     // Mercado Pago simulado: la app nunca habla con el real durante las pruebas.
     if (req.method === "POST" && url.pathname === "/mp/checkout/preferences") {

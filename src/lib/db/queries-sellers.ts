@@ -1,0 +1,361 @@
+import { getSql } from "@/lib/db/index";
+import { ensureDeferredMigrations } from "@/lib/db/ensure-schema";
+import { isUuid } from "@/lib/pet-medical";
+
+export const SELLER_STATUSES = [
+  "todo",
+  "uploaded",
+  "editing",
+  "review",
+  "ready",
+  "published",
+  "redo",
+] as const;
+export type SellerRequestStatus = (typeof SELLER_STATUSES)[number];
+
+export type SellerRow = {
+  id: string;
+  name: string;
+  coupon_code: string;
+  access_token_hash: string;
+  active: boolean;
+  created_at: string;
+  last_seen_at: string | null;
+};
+
+export type ContentStep = {
+  id: string;
+  position: number;
+  title: string;
+  instruction: string;
+  example_drive_id: string | null;
+};
+
+export type ContentRequest = {
+  id: string;
+  title: string;
+  intro: string;
+  kind: "video" | "foto";
+  suggested_date: string | null;
+  created_at: string;
+  steps: ContentStep[];
+};
+
+export type SellerUpload = {
+  id: string;
+  step_id: string;
+  drive_file_id: string;
+  mime: string;
+  size_bytes: number | null;
+  created_at: string;
+};
+
+export type SellerRequest = {
+  id: string;
+  status: SellerRequestStatus;
+  note: string;
+  final_drive_id: string | null;
+  final_caption: string;
+  updated_at: string;
+  request: ContentRequest;
+  uploads: SellerUpload[];
+};
+
+const SELLER_COLUMNS = `id, name, coupon_code, access_token_hash, active, created_at, last_seen_at`;
+
+export async function createSeller(data: {
+  name: string;
+  couponCode: string;
+  tokenHash: string;
+}): Promise<SellerRow> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    INSERT INTO sellers (name, coupon_code, access_token_hash)
+    VALUES (${data.name}, ${data.couponCode}, ${data.tokenHash})
+    RETURNING ${sql.unsafe(SELLER_COLUMNS)}
+  `;
+  return rows[0] as SellerRow;
+}
+
+export async function listSellers(): Promise<
+  (SellerRow & { pending: number; waiting: number; published: number })[]
+> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT
+      s.id, s.name, s.coupon_code, s.access_token_hash, s.active, s.created_at, s.last_seen_at,
+      COUNT(sr.*) FILTER (WHERE sr.status IN ('todo', 'redo'))::int AS pending,
+      COUNT(sr.*) FILTER (WHERE sr.status IN ('uploaded', 'editing', 'review'))::int AS waiting,
+      COUNT(sr.*) FILTER (WHERE sr.status = 'published')::int AS published
+    FROM sellers s
+    LEFT JOIN seller_requests sr ON sr.seller_id = s.id
+    GROUP BY s.id
+    ORDER BY s.created_at DESC
+  `;
+  return rows as never;
+}
+
+export async function findActiveSellerById(id: string): Promise<SellerRow | null> {
+  if (!isUuid(id)) return null;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT ${sql.unsafe(SELLER_COLUMNS)} FROM sellers WHERE id = ${id} AND active = TRUE LIMIT 1
+  `;
+  return (rows[0] as SellerRow | undefined) ?? null;
+}
+
+export async function findActiveSellerByTokenHash(hash: string): Promise<SellerRow | null> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT ${sql.unsafe(SELLER_COLUMNS)} FROM sellers
+    WHERE access_token_hash = ${hash} AND active = TRUE LIMIT 1
+  `;
+  return (rows[0] as SellerRow | undefined) ?? null;
+}
+
+export async function touchSeller(id: string): Promise<void> {
+  const sql = getSql();
+  await sql`UPDATE sellers SET last_seen_at = NOW() WHERE id = ${id}`;
+}
+
+export async function updateSeller(
+  id: string,
+  patch: { name?: string; active?: boolean; tokenHash?: string },
+): Promise<SellerRow | null> {
+  if (!isUuid(id)) return null;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE sellers SET
+      name = COALESCE(${patch.name ?? null}, name),
+      active = COALESCE(${patch.active ?? null}, active),
+      access_token_hash = COALESCE(${patch.tokenHash ?? null}, access_token_hash)
+    WHERE id = ${id}
+    RETURNING ${sql.unsafe(SELLER_COLUMNS)}
+  `;
+  return (rows[0] as SellerRow | undefined) ?? null;
+}
+
+/** Crea el pedido con sus cortes y se lo asigna a los vendedores elegidos. */
+export async function createContentRequest(data: {
+  title: string;
+  intro: string;
+  kind: "video" | "foto";
+  suggestedDate: string | null;
+  steps: { title: string; instruction: string; exampleDriveId: string | null }[];
+  sellerIds: string[];
+}): Promise<string> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const [request] = await sql`
+    INSERT INTO content_requests (title, intro, kind, suggested_date)
+    VALUES (${data.title}, ${data.intro}, ${data.kind}, ${data.suggestedDate}::date)
+    RETURNING id
+  `;
+  const requestId = request.id as string;
+  for (const [index, step] of data.steps.entries()) {
+    await sql`
+      INSERT INTO content_request_steps (request_id, position, title, instruction, example_drive_id)
+      VALUES (${requestId}, ${index + 1}, ${step.title}, ${step.instruction}, ${step.exampleDriveId})
+    `;
+  }
+  for (const sellerId of data.sellerIds) {
+    await sql`
+      INSERT INTO seller_requests (request_id, seller_id) VALUES (${requestId}, ${sellerId})
+      ON CONFLICT (request_id, seller_id) DO NOTHING
+    `;
+  }
+  return requestId;
+}
+
+const REQUEST_JSON = `
+  jsonb_build_object(
+    'id', cr.id, 'title', cr.title, 'intro', cr.intro, 'kind', cr.kind,
+    'suggested_date', to_char(cr.suggested_date, 'YYYY-MM-DD'), 'created_at', cr.created_at,
+    'steps', COALESCE((
+      SELECT jsonb_agg(jsonb_build_object(
+        'id', st.id, 'position', st.position, 'title', st.title,
+        'instruction', st.instruction, 'example_drive_id', st.example_drive_id
+      ) ORDER BY st.position)
+      FROM content_request_steps st WHERE st.request_id = cr.id
+    ), '[]'::jsonb)
+  )
+`;
+
+const UPLOADS_JSON = `
+  COALESCE((
+    SELECT jsonb_agg(jsonb_build_object(
+      'id', u.id, 'step_id', u.step_id, 'drive_file_id', u.drive_file_id,
+      'mime', u.mime, 'size_bytes', u.size_bytes, 'created_at', u.created_at
+    ) ORDER BY u.created_at)
+    FROM seller_uploads u WHERE u.seller_request_id = sr.id
+  ), '[]'::jsonb)
+`;
+
+/** Pedidos de un vendedor (o uno solo) con sus cortes y lo que ya subió. */
+export async function listSellerRequests(
+  sellerId: string,
+  onlyId?: string,
+): Promise<SellerRequest[]> {
+  if (!isUuid(sellerId) || (onlyId && !isUuid(onlyId))) return [];
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT sr.id, sr.status, sr.note, sr.final_drive_id, sr.final_caption, sr.updated_at,
+      ${sql.unsafe(REQUEST_JSON)} AS request,
+      ${sql.unsafe(UPLOADS_JSON)} AS uploads
+    FROM seller_requests sr
+    JOIN content_requests cr ON cr.id = sr.request_id
+    WHERE sr.seller_id = ${sellerId}
+      AND (${onlyId ?? null}::uuid IS NULL OR sr.id = ${onlyId ?? null}::uuid)
+    ORDER BY (sr.status IN ('todo', 'redo')) DESC, cr.suggested_date NULLS LAST, cr.created_at DESC
+  `;
+  return rows as never;
+}
+
+export type AdminContentRequest = {
+  id: string;
+  title: string;
+  kind: "video" | "foto";
+  suggested_date: string | null;
+  created_at: string;
+  steps: ContentStep[];
+  assignments: {
+    id: string;
+    seller_id: string;
+    seller_name: string;
+    seller_coupon: string;
+    status: SellerRequestStatus;
+    note: string;
+    final_drive_id: string | null;
+    final_caption: string;
+    updated_at: string;
+    uploads: SellerUpload[];
+  }[];
+};
+
+export async function listContentRequestsForAdmin(): Promise<AdminContentRequest[]> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT ${sql.unsafe(REQUEST_JSON)} AS request,
+      COALESCE((
+        SELECT jsonb_agg(jsonb_build_object(
+          'id', sr.id, 'seller_id', sr.seller_id, 'seller_name', s.name, 'seller_coupon', s.coupon_code,
+          'status', sr.status, 'note', sr.note, 'final_drive_id', sr.final_drive_id,
+          'final_caption', sr.final_caption, 'updated_at', sr.updated_at, 'uploads', ${sql.unsafe(UPLOADS_JSON)}
+        ) ORDER BY s.name)
+        FROM seller_requests sr JOIN sellers s ON s.id = sr.seller_id
+        WHERE sr.request_id = cr.id
+      ), '[]'::jsonb) AS assignments
+    FROM content_requests cr
+    ORDER BY cr.created_at DESC
+    LIMIT 200
+  `;
+  return rows.map((row) => ({
+    ...(row.request as object),
+    assignments: row.assignments,
+  })) as never;
+}
+
+export async function saveSellerUpload(data: {
+  sellerRequestId: string;
+  stepId: string;
+  driveFileId: string;
+  mime: string;
+  sizeBytes: number | null;
+}): Promise<void> {
+  const sql = getSql();
+  await sql`
+    INSERT INTO seller_uploads (seller_request_id, step_id, drive_file_id, mime, size_bytes)
+    VALUES (${data.sellerRequestId}, ${data.stepId}, ${data.driveFileId}, ${data.mime}, ${data.sizeBytes})
+    ON CONFLICT (seller_request_id, step_id)
+    DO UPDATE SET drive_file_id = EXCLUDED.drive_file_id, mime = EXCLUDED.mime,
+      size_bytes = EXCLUDED.size_bytes, created_at = NOW()
+  `;
+}
+
+/** Cambia el estado de un pedido de un vendedor. Devuelve false si no existe o no es de ese vendedor. */
+export async function setSellerRequestStatus(params: {
+  id: string;
+  status: SellerRequestStatus;
+  note?: string;
+  finalDriveId?: string;
+  finalCaption?: string;
+  sellerId?: string;
+  onlyFrom?: SellerRequestStatus[];
+}): Promise<boolean> {
+  if (!isUuid(params.id)) return false;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE seller_requests SET status = ${params.status},
+      note = COALESCE(${params.note ?? null}, note),
+      final_drive_id = COALESCE(${params.finalDriveId ?? null}, final_drive_id),
+      final_caption = COALESCE(${params.finalCaption ?? null}, final_caption),
+      updated_at = NOW()
+    WHERE id = ${params.id}
+      AND (${params.sellerId ?? null}::uuid IS NULL OR seller_id = ${params.sellerId ?? null}::uuid)
+      AND (${params.onlyFrom ?? null}::text[] IS NULL OR status = ANY(${params.onlyFrom ?? null}::text[]))
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+/** El pedido pertenece al vendedor y el corte pertenece al pedido. */
+export async function findSellerRequestStep(params: {
+  sellerId: string;
+  sellerRequestId: string;
+  stepId: string;
+}): Promise<{ kind: "video" | "foto"; status: SellerRequestStatus } | null> {
+  if (!isUuid(params.sellerId) || !isUuid(params.sellerRequestId) || !isUuid(params.stepId)) return null;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT cr.kind, sr.status
+    FROM seller_requests sr
+    JOIN content_requests cr ON cr.id = sr.request_id
+    JOIN content_request_steps st ON st.request_id = cr.id
+    WHERE sr.id = ${params.sellerRequestId} AND sr.seller_id = ${params.sellerId}
+      AND st.id = ${params.stepId}
+    LIMIT 1
+  `;
+  return (rows[0] as { kind: "video" | "foto"; status: SellerRequestStatus } | undefined) ?? null;
+}
+
+/** Cuántos archivos subió el vendedor en un pedido, o null si el pedido no es suyo. */
+export async function countSellerUploads(
+  sellerId: string,
+  sellerRequestId: string,
+): Promise<number | null> {
+  if (!isUuid(sellerId) || !isUuid(sellerRequestId)) return null;
+  const sql = getSql();
+  const rows = await sql`
+    SELECT (SELECT COUNT(*)::int FROM seller_uploads u WHERE u.seller_request_id = sr.id) AS n
+    FROM seller_requests sr
+    WHERE sr.id = ${sellerRequestId} AND sr.seller_id = ${sellerId}
+  `;
+  return rows[0] ? Number(rows[0].n) : null;
+}
+
+/** Pieza final que el vendedor puede ver y compartir (solo si ya está lista o publicada). */
+export async function findSharablePiece(
+  sellerId: string,
+  sellerRequestId: string,
+): Promise<{ driveId: string; kind: "video" | "foto" } | null> {
+  if (!isUuid(sellerId) || !isUuid(sellerRequestId)) return null;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT sr.final_drive_id, cr.kind
+    FROM seller_requests sr JOIN content_requests cr ON cr.id = sr.request_id
+    WHERE sr.id = ${sellerRequestId} AND sr.seller_id = ${sellerId}
+      AND sr.status IN ('ready', 'published') AND sr.final_drive_id IS NOT NULL
+  `;
+  const row = rows[0] as { final_drive_id: string; kind: "video" | "foto" } | undefined;
+  return row ? { driveId: row.final_drive_id, kind: row.kind } : null;
+}

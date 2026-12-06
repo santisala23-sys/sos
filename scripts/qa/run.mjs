@@ -56,6 +56,12 @@ const qaEnv = {
   NEXT_PUBLIC_GTM_ID: "",
   ALERT_WEBHOOK_URL: "",
   MP_API_BASE_URL: `http://127.0.0.1:${DB_PORT}/mp`,
+  GOOGLE_API_BASE: `http://127.0.0.1:${DB_PORT}/google`,
+  GOOGLE_DOWNLOAD_BASE: `http://127.0.0.1:${DB_PORT}/google-files`,
+  GOOGLE_TOKEN_URL: `http://127.0.0.1:${DB_PORT}/google/token`,
+  DRIVE_CLIENT_ID: "qa",
+  DRIVE_CLIENT_SECRET: "qa",
+  DRIVE_REFRESH_TOKEN: "qa",
   QA_DB_PORT: String(DB_PORT),
 };
 
@@ -124,6 +130,7 @@ const SUITES = [
   "store",
   "admin",
   "expenses",
+  "sellers",
   "support",
   "cm",
   "cron",

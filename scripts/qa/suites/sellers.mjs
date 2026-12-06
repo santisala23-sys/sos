@@ -1,0 +1,141 @@
+import { admin, tutor } from "../fixtures.mjs";
+import { createClient } from "../lib.mjs";
+
+const tokenOf = (link) => link.split("/v/")[1];
+
+export default async function sellersSuite(ctx) {
+  const a = await admin(ctx);
+  const t = await tutor(ctx);
+  const seller = () => createClient(ctx.baseUrl ?? `http://localhost:3100`, { label: "vendedor" });
+
+  await ctx.check("Vendedores: solo el admin invita y ve vendedores", async () => {
+    ctx.expectStatus(await t.client.get("/api/admin/sellers"), 403);
+    ctx.expectStatus(await t.client.post("/api/admin/sellers", { name: "X" }), 403);
+    ctx.expectStatus(await t.client.post("/api/admin/content-requests", {}), 403);
+    ctx.expectStatus(await createClient("http://localhost:3100").get("/api/admin/sellers"), 401);
+  }, { severity: "critical" });
+
+  let cata, link;
+  await ctx.check("Invitar: crea el cupón desde el nombre y devuelve el link personal", async () => {
+    ctx.expectStatus(await a.client.post("/api/admin/sellers", { name: "  " }), 400, "sin nombre");
+    const res = await a.client.post("/api/admin/sellers", { name: "Cata Pérez" });
+    ctx.expectStatus(res, 201);
+    cata = res.json.seller;
+    link = res.json.link;
+    ctx.expect(cata.coupon_code === "CATAPEREZ", `cupón=${cata.coupon_code}`);
+    ctx.expect(!("access_token_hash" in cata) && !JSON.stringify(res.json).includes("hash"), "filtra el hash del link");
+    ctx.expect(/\/v\/[A-Za-z0-9_-]{20,}$/.test(link), link);
+    ctx.expectStatus(await a.client.post("/api/admin/sellers", { name: "Otra", coupon: "cataperez" }), 409, "cupón repetido");
+    ctx.expectStatus(await a.client.post("/api/admin/sellers", { name: "Otra", coupon: "a b" }), 400, "cupón inválido");
+  }, { severity: "high" });
+
+  const s = createClient("http://localhost:3100", { label: "vendedor" });
+  await ctx.check("Link personal: deja entrar, sin link no se ve el panel y un link falso no sirve", async () => {
+    const anon = createClient("http://localhost:3100");
+    ctx.expect((await anon.get("/vendedor")).location?.includes("/vendedor/sin-acceso"), "sin sesión debe ir a sin-acceso");
+    const fake = await anon.get("/v/" + "x".repeat(32));
+    ctx.expect(fake.location?.includes("/vendedor/sin-acceso"), "link falso");
+    const ok = await s.get(`/v/${tokenOf(link)}`);
+    ctx.expect(ok.status >= 300 && ok.status < 400 && ok.location?.endsWith("/vendedor"), `status=${ok.status} loc=${ok.location}`);
+    const home = await s.get("/vendedor");
+    ctx.expectStatus(home, 200);
+    ctx.expect(home.text.includes("Cata Pérez") && home.text.includes("CATAPEREZ"), "falta saludo o cupón");
+  }, { severity: "critical" });
+
+  let requestId;
+  await ctx.check("Pedido: se crea con cortes, valida y le llega al vendedor", async () => {
+    const body = {
+      title: "Mostrá el collar", intro: "Es cortito", kind: "video", suggestedDate: "2026-12-20",
+      steps: [
+        { title: "Mostrá el collar a la cámara", instruction: "Dura 5 segundos" },
+        { title: "Decí tu nombre", instruction: "", example: "https://drive.google.com/file/d/1AbCdEfGhIjKlMnOp/view" },
+      ],
+      sellerIds: [cata.id],
+    };
+    ctx.expectStatus(await a.client.post("/api/admin/content-requests", { ...body, steps: [] }), 400, "sin cortes");
+    ctx.expectStatus(await a.client.post("/api/admin/content-requests", { ...body, sellerIds: [] }), 400, "sin vendedores");
+    ctx.expectStatus(await a.client.post("/api/admin/content-requests", { ...body, steps: [{ title: "x", example: "no es drive!" }] }), 400, "ejemplo inválido");
+    const res = await a.client.post("/api/admin/content-requests", body);
+    ctx.expectStatus(res, 201);
+    requestId = res.json.id;
+    const home = await s.get("/vendedor");
+    ctx.expect(home.text.includes("Mostrá el collar") && home.text.includes("2 cortes cortitos"), "no aparece el pedido");
+  }, { severity: "high" });
+
+  let sellerRequest;
+  await ctx.check("Subida: abre sesión en Drive, confirma el archivo y lo guarda en el corte", async () => {
+    const list = await a.client.get("/api/admin/content-requests");
+    const request = list.json.requests.find((r) => r.id === requestId);
+    sellerRequest = request.assignments[0];
+    const stepId = request.steps[0].id;
+    const base = { sellerRequestId: sellerRequest.id, stepId };
+
+    ctx.expectStatus(await createClient("http://localhost:3100").post("/api/vendedor/subida/iniciar", { ...base, mime: "video/mp4", size: 10 }), 401, "sin sesión");
+    ctx.expectStatus(await s.post("/api/vendedor/subida/iniciar", { ...base, mime: "image/jpeg", size: 10 }), 400, "foto en pedido de video");
+    ctx.expectStatus(await s.post("/api/vendedor/subida/iniciar", { ...base, mime: "video/mp4", size: 9e9 }), 413, "muy pesado");
+    ctx.expectStatus(await t.client.post("/api/vendedor/subida/iniciar", { ...base, mime: "video/mp4", size: 10 }), 401, "un tutor no es vendedor");
+
+    const start = await s.post("/api/vendedor/subida/iniciar", { ...base, mime: "video/mp4", size: 5 });
+    ctx.expectStatus(start, 200);
+    const put = await fetch(start.json.uploadUrl, { method: "PUT", body: "hello", headers: { "content-type": "video/mp4" } });
+    const { id: fileId } = await put.json();
+    ctx.expectStatus(await s.post("/api/vendedor/subida/terminar", { ...base, fileId: "noexiste123456" }), 422, "archivo que no está en Drive");
+    ctx.expectStatus(await s.post("/api/vendedor/subida/terminar", { ...base, fileId }), 200);
+    const drive = await (await fetch("http://127.0.0.1:5499/qa/drive")).json();
+    ctx.expect(drive.shared.includes(fileId), "no se compartió el archivo");
+
+    const after = (await a.client.get("/api/admin/content-requests")).json.requests.find((r) => r.id === requestId);
+    ctx.expect(after.assignments[0].uploads.length === 1 && after.assignments[0].status === "todo", JSON.stringify(after.assignments[0]));
+  }, { severity: "critical" });
+
+  await ctx.check("Otro vendedor no puede subir ni tocar el pedido ajeno", async () => {
+    const other = (await a.client.post("/api/admin/sellers", { name: "Otro Vendedor" })).json;
+    const o = createClient("http://localhost:3100");
+    await o.get(`/v/${tokenOf(other.link)}`);
+    const request = (await a.client.get("/api/admin/content-requests")).json.requests.find((r) => r.id === requestId);
+    ctx.expectStatus(await o.post("/api/vendedor/subida/iniciar", { sellerRequestId: sellerRequest.id, stepId: request.steps[0].id, mime: "video/mp4", size: 5 }), 404);
+    ctx.expectStatus(await o.post(`/api/vendedor/pedidos/${sellerRequest.id}/terminar`, {}), 404);
+    ctx.expectStatus(await o.post(`/api/vendedor/pedidos/${sellerRequest.id}/publicado`, {}), 409);
+    ctx.expect(!(await o.get(`/vendedor/pedido/${sellerRequest.id}`)).text?.includes("Mostrá el collar a la cámara"), "ve el pedido ajeno");
+  }, { severity: "critical" });
+
+  await ctx.check("Flujo: terminar → revisar → pedir repetir → aprobar → publicada", async () => {
+    ctx.expectStatus(await s.post(`/api/vendedor/pedidos/${sellerRequest.id}/publicado`, {}), 409, "no se publica antes de estar lista");
+    ctx.expectStatus(await s.post(`/api/vendedor/pedidos/${sellerRequest.id}/terminar`, {}), 200);
+    const status = async () => (await a.client.get("/api/admin/content-requests")).json.requests.find((r) => r.id === requestId).assignments[0];
+    ctx.expect((await status()).status === "uploaded", "debería quedar subido");
+    ctx.expectStatus(await a.client.patch(`/api/admin/seller-requests/${sellerRequest.id}`, { status: "redo" }), 400, "repetir exige una nota");
+    ctx.expectStatus(await a.client.patch(`/api/admin/seller-requests/${sellerRequest.id}`, { status: "redo", note: "Hacelo con más luz" }), 200);
+    ctx.expect((await s.get("/vendedor")).text.includes("Hacelo con más luz"), "el vendedor no ve la nota");
+    ctx.expectStatus(await s.post(`/api/vendedor/pedidos/${sellerRequest.id}/terminar`, {}), 200, "reenvía");
+    ctx.expectStatus(await a.client.patch(`/api/admin/seller-requests/${sellerRequest.id}`, { status: "ready" }), 400, "aprobar exige la pieza lista");
+    ctx.expectStatus(await s.get(`/api/vendedor/pedidos/${sellerRequest.id}/pieza`), 404, "la pieza no se ve antes de aprobar");
+    ctx.expectStatus(await a.client.patch(`/api/admin/seller-requests/${sellerRequest.id}`, {
+      status: "ready",
+      finalLink: "https://drive.google.com/file/d/1FinalPieceAbCdEf/view",
+      caption: "Mirá esto 💜 Usá mi cupón CATAPEREZ",
+    }), 200);
+    ctx.expect((await status()).note === "", "la nota vieja debería borrarse");
+    const screen = await s.get(`/vendedor/pedido/${sellerRequest.id}`);
+    ctx.expect(screen.text.includes("Compartir") && screen.text.includes("Usá mi cupón CATAPEREZ"), "falta Compartir o el texto");
+    const piece = await s.get(`/api/vendedor/pedidos/${sellerRequest.id}/pieza`);
+    ctx.expect(piece.status === 200 && piece.headers.get("content-type") === "video/mp4", `pieza ${piece.status}`);
+    const part = await s.get(`/api/vendedor/pedidos/${sellerRequest.id}/pieza`, { headers: { range: "bytes=2-5" } });
+    ctx.expect(part.status === 206 && part.headers.get("content-range")?.startsWith("bytes 2-5/"), `range ${part.status}`);
+    ctx.expectStatus(await createClient("http://localhost:3100").get(`/api/vendedor/pedidos/${sellerRequest.id}/pieza`), 401, "sin sesión");
+    ctx.expectStatus(await s.post(`/api/vendedor/pedidos/${sellerRequest.id}/publicado`, {}), 200);
+    ctx.expect((await status()).status === "published", "debería quedar publicada");
+  }, { severity: "high" });
+
+  await ctx.check("Link nuevo y pausa: la sesión anterior deja de servir", async () => {
+    const fresh = await a.client.patch(`/api/admin/sellers/${cata.id}`, { newLink: true });
+    ctx.expectStatus(fresh, 200);
+    ctx.expect(fresh.json.link && fresh.json.link !== link, "no devolvió link nuevo");
+    ctx.expect((await s.get("/vendedor")).location?.includes("sin-acceso"), "la sesión vieja sigue entrando");
+    const again = createClient("http://localhost:3100");
+    ctx.expect((await again.get(`/v/${tokenOf(link)}`)).location?.includes("sin-acceso"), "el link viejo sigue sirviendo");
+    ctx.expect((await again.get(`/v/${tokenOf(fresh.json.link)}`)).location?.endsWith("/vendedor"), "el link nuevo no entra");
+    ctx.expectStatus(await a.client.patch(`/api/admin/sellers/${cata.id}`, { active: false }), 200);
+    ctx.expect((await again.get("/vendedor")).location?.includes("sin-acceso"), "pausado igual entra");
+  }, { severity: "critical" });
+}

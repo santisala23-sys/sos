@@ -28,6 +28,7 @@ import type {
 import { formatDateTime } from "@/lib/utils/format";
 import { AdminActiveQrsPanel } from "@/components/admin/AdminActiveQrsPanel";
 import { AdminCmPanel } from "@/components/admin/AdminCmPanel";
+import { AdminSellersPanel } from "@/components/admin/AdminSellersPanel";
 import {
   AdminDetailPanel,
   type AdminDetailTarget,
@@ -279,6 +280,8 @@ export function AdminDashboard() {
             ? "Lo que gastamos en producción, insumos, envíos y más, con su costo por unidad."
           : tab === "cm"
             ? "Contenido para redes: revisá, aprobá y seguí lo que se publica."
+          : tab === "sellers"
+            ? "Personas que venden con su cupón: invitalas y pedile contenido paso a paso."
           : tab === "database"
             ? "Consumo de Neon contra los límites del plan gratuito."
         : "Gestioná usuarios, tienda, plantillas, escaneos y auditoría de seguridad.";
@@ -294,6 +297,7 @@ export function AdminDashboard() {
     tab !== "sales" &&
     tab !== "expenses" &&
     tab !== "cm" &&
+    tab !== "sellers" &&
     tab !== "legal" &&
     tab !== "database" &&
     tab !== "maintenance";
@@ -324,7 +328,7 @@ export function AdminDashboard() {
                 onClick={() => {
                   if (tab === "profiles") {
                     setProfilesRefreshKey((k) => k + 1);
-                  } else if (tab === "tickets" || tab === "sales" || tab === "orders" || tab === "payments" || tab === "cm") {
+                  } else if (tab === "tickets" || tab === "sales" || tab === "orders" || tab === "payments" || tab === "cm" || tab === "sellers") {
                     setPanelRefreshKey((k) => k + 1);
                   } else {
                     loadTab();
@@ -522,6 +526,8 @@ export function AdminDashboard() {
       {tab === "expenses" && <AdminExpensesPanel key={panelRefreshKey} />}
 
       {tab === "cm" && <AdminCmPanel key={panelRefreshKey} />}
+
+      {tab === "sellers" && <AdminSellersPanel key={panelRefreshKey} />}
 
       {tab === "orders" && <AdminOrdersPanel key={panelRefreshKey} onChange={loadOrderCount} />}
 
