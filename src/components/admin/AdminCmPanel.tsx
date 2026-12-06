@@ -547,8 +547,8 @@ export function AdminCmPanel() {
       {data.connected && (
         <p className={stale ? adminUi.alertWarning : "text-xs text-neutral-500"}>
           {lastSync ? `Última sincronización con la Mac: ${lastSync.toLocaleString("es-AR", { dateStyle: "short", timeStyle: "short" })}.` : "La Mac todavía no sincronizó."}
-          {stale && " Abrí SOSme Studio: mientras esté cerrado no se aplican cambios ni se publica."}
-          {data.waiting > 0 && ` Cambios esperando a la Mac: ${data.waiting}.`}
+          {stale && " Lo aprobado se publica igual, aunque la Mac esté cerrada. Abrí SOSme Studio para subir piezas nuevas o cambios de imagen."}
+          {data.waiting > 0 && ` Decisiones de la web que la Mac todavía no copió a sus archivos: ${data.waiting} (no frenan la publicación).`}
         </p>
       )}
       {error && <p role="alert" className={adminUi.alertError}>{error}</p>}
