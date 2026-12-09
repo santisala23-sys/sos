@@ -6,7 +6,6 @@ import { listShareItemsForSeller } from "@/lib/db/queries-seller-plan";
 import { listSellerRequests } from "@/lib/db/queries-sellers";
 import { addDays } from "@/lib/sellers/dates";
 import { getSeller } from "@/lib/sellers/session";
-import { CouponCard } from "@/components/vendedor/CouponCard";
 import { RequestCard } from "@/components/vendedor/RequestCard";
 import { ShareCard } from "@/components/vendedor/ShareCard";
 
@@ -84,8 +83,6 @@ export default async function SellerHomePage() {
           ))}
         </section>
       )}
-
-      <CouponCard code={seller.coupon_code} />
     </div>
   );
 }

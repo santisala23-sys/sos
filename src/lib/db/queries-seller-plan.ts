@@ -26,21 +26,6 @@ export function pickMedia(media: CmMedia, format: PlanShare["format"]): ShareMed
   return media.reel ? [{ id: media.reel, kind: "video" }] : [];
 }
 
-/** Cada vendedor activo recibe los pedidos de grabar del plan que todavía no tenía. */
-export async function assignPlanRequests(sellerId?: string): Promise<void> {
-  await ensureDeferredMigrations();
-  const sql = getSql();
-  await sql`
-    INSERT INTO seller_requests (request_id, seller_id)
-    SELECT cr.id, s.id
-    FROM content_requests cr CROSS JOIN sellers s
-    WHERE cr.plan_key IS NOT NULL AND s.active = TRUE
-      AND (${sellerId ?? null}::uuid IS NULL OR s.id = ${sellerId ?? null}::uuid)
-      AND (cr.suggested_date IS NULL OR cr.suggested_date >= CURRENT_DATE - 30)
-    ON CONFLICT (request_id, seller_id) DO NOTHING
-  `;
-}
-
 export async function importSellerPlan(plan: SellerPlan): Promise<{
   shares: number;
   records: number;
@@ -50,6 +35,12 @@ export async function importSellerPlan(plan: SellerPlan): Promise<{
   const sql = getSql();
   const warnings: string[] = [];
   let shares = 0;
+
+  // El plan del mes manda: lo que se sacó del archivo deja de mostrarse para compartir.
+  await sql`
+    DELETE FROM seller_share_items
+    WHERE month = ${plan.month} AND NOT (plan_key = ANY(${plan.shares.map((item) => item.key)}::text[]))
+  `;
 
   for (const item of plan.shares) {
     const [piece] = (await sql`SELECT media FROM cm_pieces WHERE id = ${item.piece}`) as { media: CmMedia }[];
@@ -88,8 +79,24 @@ export async function importSellerPlan(plan: SellerPlan): Promise<{
           title = EXCLUDED.title, instruction = EXCLUDED.instruction, example_drive_id = EXCLUDED.example_drive_id
       `;
     }
+
+    const assigned = await sql`
+      INSERT INTO seller_requests (request_id, seller_id)
+      SELECT ${request.id}, s.id FROM sellers s
+      WHERE s.active = TRUE
+        AND (${item.seller}::text IS NULL OR lower(s.name) = lower(${item.seller}))
+      ON CONFLICT (request_id, seller_id) DO NOTHING
+      RETURNING seller_id
+    `;
+    if (item.seller && assigned.length === 0) {
+      const [known] = await sql`
+        SELECT 1 FROM sellers WHERE active = TRUE AND lower(name) = lower(${item.seller}) LIMIT 1
+      `;
+      if (!known) {
+        warnings.push(`«${item.title}»: no hay un vendedor activo que se llame ${item.seller}. Invitalo y volvé a cargar el plan.`);
+      }
+    }
   }
-  await assignPlanRequests();
   return { shares, records: plan.records.length, warnings };
 }
 

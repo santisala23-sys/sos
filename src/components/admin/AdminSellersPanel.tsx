@@ -84,7 +84,6 @@ function LinkBox({ name, link }: { name: string; link: string }) {
 
 function SellersTab({ sellers, reload }: { sellers: SellerItem[]; reload: () => void }) {
   const [name, setName] = useState("");
-  const [coupon, setCoupon] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -94,13 +93,9 @@ function SellersTab({ sellers, reload }: { sellers: SellerItem[]; reload: () => 
     setBusy(true);
     setError(null);
     try {
-      const data = await call<{ seller: SellerItem; link: string }>("/api/admin/sellers", "POST", {
-        name,
-        coupon: coupon || undefined,
-      });
+      const data = await call<{ seller: SellerItem; link: string }>("/api/admin/sellers", "POST", { name });
       setLinks((current) => ({ ...current, [data.seller.id]: data.link }));
       setName("");
-      setCoupon("");
       reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Error");
@@ -125,11 +120,10 @@ function SellersTab({ sellers, reload }: { sellers: SellerItem[]; reload: () => 
       <form onSubmit={create} className={cn(adminUi.card, "space-y-3")}>
         <p className={adminUi.sectionTitle}>Invitar a un vendedor</p>
         <p className={adminUi.cardSubtitle}>
-          Entra con un link personal, sin contraseña. El cupón se arma con el nombre; podés elegir otro.
+          Entra con un link personal, sin contraseña.
         </p>
         <div className="flex flex-wrap gap-3">
           <input className={cn(adminUi.inputPlain, "min-w-[12rem] flex-1")} placeholder="Nombre (ej: Cata)" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} required />
-          <input className={cn(adminUi.inputPlain, "w-44")} placeholder="Cupón (opcional)" value={coupon} onChange={(e) => setCoupon(e.target.value.toUpperCase())} maxLength={20} />
           <button type="submit" disabled={busy} className={adminUi.primaryBtn}>
             <Plus className="h-4 w-4" />
             Invitar
@@ -149,7 +143,7 @@ function SellersTab({ sellers, reload }: { sellers: SellerItem[]; reload: () => 
                   {seller.name} {!seller.active && <span className="text-sm font-normal text-neutral-500">· pausado</span>}
                 </p>
                 <p className="text-sm text-neutral-600">
-                  Cupón <strong>{seller.coupon_code}</strong> · {seller.pending} para hacer · {seller.waiting} en revisión · {seller.published} publicadas
+                  {seller.pending} para hacer · {seller.waiting} en revisión · {seller.published} publicadas
                 </p>
                 <p className="text-xs text-neutral-500">
                   {seller.last_seen_at ? `Entró por última vez el ${new Date(seller.last_seen_at).toLocaleDateString("es-AR")}` : "Todavía no entró"}
@@ -278,7 +272,7 @@ function Assignment({ request, item, reload }: {
   const [finalLink, setFinalLink] = useState("");
   const [caption, setCaption] = useState(
     item.final_caption ||
-      `Mirá lo que hacemos en SOSme 💜 Usá mi cupón ${item.seller_coupon} en sosme.com.ar`,
+      "Mirá lo que hacemos en SOSme 💜 sosme.com.ar",
   );
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -362,10 +356,10 @@ type PlanOverview = {
 const PLAN_EXAMPLE = `{
   "mes": "2027-01",
   "compartir": [
-    { "clave": "ene-03-perro", "fecha": "2027-01-03", "titulo": "Qué hacer si encontrás un perro", "pieza": "id-de-la-pieza-de-CM", "texto": "Mirá esto 💜 Usá mi cupón {cupon} en sosme.com.ar" }
+    { "clave": "ene-03-perro", "fecha": "2027-01-03", "titulo": "Qué hacer si encontrás un perro", "pieza": "id-de-la-pieza-de-CM", "texto": "Mirá esto 💜 sosme.com.ar" }
   ],
   "grabar": [
-    { "clave": "ene-grabar-collar", "entrega": "2026-12-20", "titulo": "Mostrá el collar", "intro": "Videos cortitos.", "pasos": [ { "titulo": "Mostrá el collar a la cámara", "ayuda": "Dura 5 segundos" } ] }
+    { "para": "Cata", "clave": "ene-grabar-collar", "entrega": "2026-12-20", "titulo": "Mostrá el collar", "intro": "Videos cortitos.", "pasos": [ { "titulo": "Mostrá el collar a la cámara", "ayuda": "Dura 5 segundos" } ] }
   ]
 }`;
 

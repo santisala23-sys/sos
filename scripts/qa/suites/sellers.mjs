@@ -39,7 +39,7 @@ export default async function sellersSuite(ctx) {
     ctx.expect(ok.status >= 300 && ok.status < 400 && ok.location?.endsWith("/vendedor"), `status=${ok.status} loc=${ok.location}`);
     const home = await s.get("/vendedor");
     ctx.expectStatus(home, 200);
-    ctx.expect(home.text.includes("Cata Pérez") && home.text.includes("CATAPEREZ"), "falta saludo o cupón");
+    ctx.expect(home.text.includes("Cata Pérez") && !home.text.includes("CATAPEREZ"), "falta el saludo o todavía muestra el cupón");
   }, { severity: "critical" });
 
   let requestId;
@@ -216,5 +216,18 @@ export default async function sellersSuite(ctx) {
     ctx.expect(rows.length === 1, "debería haber una marca");
     const overview = await a.client.get("/api/admin/seller-plan");
     ctx.expect(overview.json.items.find((i) => i.id === todayItem.id)?.done === 1, JSON.stringify(overview.json.items));
+  }, { severity: "high" });
+
+  await ctx.check("Plan: cada pedido va a su persona, y sacar las placas del plan las oculta", async () => {
+    const jorge = (await a.client.post("/api/admin/sellers", { name: "Jorge" })).json.seller;
+    const video = (para, clave) => ({ para, clave, entrega: plusDays(9), titulo: `Video de ${para}`, pasos: [{ titulo: "Decí tu frase" }] });
+    const res = await a.client.post("/api/admin/seller-plan", { mes: month, compartir: [], grabar: [video("jorge", "qa-jorge"), video("Nadie", "qa-nadie")] });
+    ctx.expectStatus(res, 200);
+    ctx.expect(res.json.warnings.length === 1 && res.json.warnings[0].includes("Nadie"), JSON.stringify(res.json.warnings));
+    const rows = await ctx.sql("SELECT cr.plan_key, sr.seller_id FROM seller_requests sr JOIN content_requests cr ON cr.id = sr.request_id WHERE cr.plan_key IN ('qa-jorge', 'qa-nadie')");
+    ctx.expect(rows.length === 1 && rows[0].seller_id === jorge.id, JSON.stringify(rows));
+    const old = await ctx.sql("SELECT 1 FROM seller_requests sr JOIN content_requests cr ON cr.id = sr.request_id WHERE cr.plan_key = 'qa-grabar' AND sr.seller_id = $1", [jorge.id]);
+    ctx.expect(old.length === 0, "recibió pedidos de un plan anterior");
+    ctx.expect((await ctx.sql("SELECT 1 FROM seller_share_items WHERE month = $1", [month])).length === 0, "quedaron placas fuera del plan");
   }, { severity: "high" });
 }

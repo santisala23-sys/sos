@@ -21,6 +21,8 @@ export type PlanRecord = {
   title: string;
   intro: string;
   steps: PlanRecordStep[];
+  /** Nombre del vendedor; null = para todos. */
+  seller: string | null;
 };
 
 export type SellerPlan = { month: string; shares: PlanShare[]; records: PlanRecord[] };
@@ -88,7 +90,9 @@ export function parseSellerPlan(raw: unknown): { ok: true; plan: SellerPlan } | 
       }
       steps.push({ title: stepTitle, help, example });
     }
-    records.push({ key, due: item.entrega, title, intro, steps });
+    const seller = str(item.para ?? "", 60);
+    if (seller === null) return { ok: false, error: `${where}: revisá el nombre en "para"` };
+    records.push({ key, due: item.entrega, title, intro, steps, seller: seller || null });
   }
   return { ok: true, plan: { month, shares, records } };
 }
