@@ -318,11 +318,20 @@ function Assignment({ request, item, reload }: {
           })}
         </div>
       )}
+      {item.status === "editing" && (
+        <p className="text-sm text-neutral-600">Aprobado. En la Mac, pedile a Claude: «editá los videos aprobados».</p>
+      )}
       {canReview && (
         <div className="flex flex-wrap gap-2">
-          <button type="button" className={adminUi.primaryBtn} onClick={() => { setApproving((v) => !v); setRepeating(false); }}>
+          {item.status === "uploaded" && (
+            <button type="button" className={adminUi.primaryBtn} onClick={() => void setStatus("editing")}>
+              <Check className="h-4 w-4" />
+              Aprobar y mandar a editar
+            </button>
+          )}
+          <button type="button" className={adminUi.secondaryBtn} onClick={() => { setApproving((v) => !v); setRepeating(false); }}>
             <Check className="h-4 w-4" />
-            {item.status === "ready" ? "Cambiar pieza lista" : "Está bien: cargar la pieza lista"}
+            {item.status === "ready" ? "Cambiar pieza lista" : "Cargar la pieza lista"}
           </button>
           <button type="button" className={adminUi.secondaryBtn} onClick={() => { setRepeating((v) => !v); setApproving(false); }}>Pedir repetir</button>
         </div>

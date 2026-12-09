@@ -230,4 +230,19 @@ export default async function sellersSuite(ctx) {
     ctx.expect(old.length === 0, "recibió pedidos de un plan anterior");
     ctx.expect((await ctx.sql("SELECT 1 FROM seller_share_items WHERE month = $1", [month])).length === 0, "quedaron placas fuera del plan");
   }, { severity: "high" });
+
+  await ctx.check("Tomas para editar: solo la Mac con su clave, y solo lo aprobado", async () => {
+    const anon = createClient("http://localhost:3100");
+    ctx.expectStatus(await anon.get("/api/cm/vendedores"), 401, "sin clave");
+    ctx.expectStatus(await anon.get("/api/cm/vendedores", { headers: { authorization: "Bearer cm_falsa" } }), 401, "clave falsa");
+    ctx.expectStatus(await a.client.get("/api/cm/vendedores"), 401, "la sesión de admin no alcanza");
+    const { token } = (await a.client.post("/api/admin/cm/token", {})).json;
+    const auth = { headers: { authorization: `Bearer ${token}` } };
+    const [row] = await ctx.sql("SELECT id FROM seller_requests ORDER BY created_at LIMIT 1");
+    await ctx.sql("UPDATE seller_requests SET status = 'uploaded' WHERE id = $1", [row.id]);
+    ctx.expect((await anon.get("/api/cm/vendedores", auth)).json.pedidos.length === 0, "entregó algo sin aprobar");
+    ctx.expectStatus(await a.client.patch(`/api/admin/seller-requests/${row.id}`, { status: "editing" }), 200, "aprobar");
+    const res = await anon.get("/api/cm/vendedores", auth);
+    ctx.expect(res.json.pedidos.length === 1 && res.json.pedidos[0].id === row.id && res.json.pedidos[0].tomas.length > 0, JSON.stringify(res.json));
+  }, { severity: "critical" });
 }
