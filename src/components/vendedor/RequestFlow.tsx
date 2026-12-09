@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Camera, CheckCircle2, Download, Film, Image as I
 import type { SellerRequest } from "@/lib/db/queries-sellers";
 import { drivePreviewUrl } from "@/lib/cm/types";
 import { cn } from "@/lib/utils/cn";
+import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
 
 const BIG = "flex min-h-16 w-full items-center justify-center gap-3 rounded-full border-2 px-6 text-xl font-medium disabled:opacity-60";
 const PRIMARY = `${BIG} border-violeta bg-violeta text-crema`;
@@ -59,6 +60,7 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
   const [progress, setProgress] = useState(0);
   const [message, setMessage] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [recording, setRecording] = useState(false);
   const cameraRef = useRef<HTMLInputElement>(null);
   const galleryRef = useRef<HTMLInputElement>(null);
 
@@ -273,6 +275,8 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
   }
 
   const stepText = [step!.title, step!.instruction].filter(Boolean).join(". ");
+  // En pantalla va solo lo que hay que decir: lo que está entre «comillas», si lo hay.
+  const script = step!.title.match(/«(.+)»/)?.[1] ?? step!.title;
 
   return (
     <div className="space-y-5">
@@ -327,10 +331,20 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
 
       {phase === "pick" && (
         <div className="space-y-3">
-          <button type="button" onClick={() => cameraRef.current?.click()} className={PRIMARY}>
+          <button
+            type="button"
+            onClick={() => (isVideo && canRecordInBrowser() ? setRecording(true) : cameraRef.current?.click())}
+            className={PRIMARY}
+          >
             {isVideo ? <Film className="h-7 w-7" aria-hidden /> : <Camera className="h-7 w-7" aria-hidden />}
             {isVideo ? "Grabar video" : "Sacar foto"}
           </button>
+          {isVideo && (
+            <button type="button" onClick={() => cameraRef.current?.click()} className={SECONDARY}>
+              <Camera className="h-7 w-7" aria-hidden />
+              Grabar con la cámara del celular
+            </button>
+          )}
           <button type="button" onClick={() => galleryRef.current?.click()} className={SECONDARY}>
             <ImageIcon className="h-7 w-7" aria-hidden />
             Elegir de mi galería
@@ -374,6 +388,14 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
             Probar de nuevo
           </button>
         </div>
+      )}
+
+      {recording && (
+        <Recorder
+          text={script}
+          onClose={() => setRecording(false)}
+          onUse={(file) => { setRecording(false); void handleFile(file); }}
+        />
       )}
 
       <input ref={cameraRef} type="file" accept={accept} capture="environment" hidden onChange={(e) => { void handleFile(e.target.files?.[0]); e.target.value = ""; }} />
