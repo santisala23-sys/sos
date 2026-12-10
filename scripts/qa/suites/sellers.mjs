@@ -245,4 +245,42 @@ export default async function sellersSuite(ctx) {
     const res = await anon.get("/api/cm/vendedores", auth);
     ctx.expect(res.json.pedidos.length === 1 && res.json.pedidos[0].id === row.id && res.json.pedidos[0].tomas.length > 0, JSON.stringify(res.json));
   }, { severity: "critical" });
+
+  await ctx.check("Equipo: graba desde el admin, pasa solo a revisión, se repite un corte y se borra", async () => {
+    const tomi = (await a.client.post("/api/admin/sellers", { name: "Tomi Equipo", team: true })).json.seller;
+    ctx.expect(tomi.team === true, "no quedó en el equipo");
+    const created = await a.client.post("/api/admin/content-requests", {
+      title: "Video del equipo", kind: "video", sellerIds: [tomi.id], steps: [{ title: "Uno" }, { title: "Dos" }],
+    });
+    const find = async () => (await a.client.get("/api/admin/content-requests")).json.requests.find((r) => r.id === created.json.id);
+    const request = await find();
+    const item = request.assignments[0];
+    ctx.expect(item.seller_team === true, "la lista no dice que es del equipo");
+    const base = `/api/admin/seller-requests/${item.id}`;
+    const upload = async (stepId) => {
+      const start = await a.client.post(`${base}/subida/iniciar`, { stepId, mime: "video/mp4", size: 5 });
+      ctx.expectStatus(start, 200);
+      const put = await fetch(start.json.uploadUrl, { method: "PUT", body: "hello", headers: { "content-type": "video/mp4" } });
+      ctx.expectStatus(await a.client.post(`${base}/subida/terminar`, { stepId, fileId: (await put.json()).id }), 200);
+    };
+    const [one, two] = request.steps.map((step) => step.id);
+    ctx.expectStatus(await t.client.post(`${base}/subida/iniciar`, { stepId: one, mime: "video/mp4", size: 5 }), 403, "un tutor no sube");
+    ctx.expectStatus(await t.client.del(base), 403, "un tutor no borra");
+    await upload(one);
+    ctx.expect((await find()).assignments[0].status === "todo", "con un corte de dos sigue por grabar");
+    ctx.expectStatus(await a.client.patch(base, { status: "redo", stepId: two, note: "x" }), 404, "repetir un corte sin archivo");
+    await upload(two);
+    ctx.expect((await find()).assignments[0].status === "uploaded", "completo debería pasar a revisión");
+    ctx.expectStatus(await a.client.patch(base, { status: "redo", stepId: two, note: "Con más luz" }), 200);
+    let now = (await find()).assignments[0];
+    ctx.expect(now.status === "redo" && now.note === "Corte 2: Con más luz", JSON.stringify(now));
+    ctx.expect(now.uploads.find((u) => u.step_id === two).redo_note === "Con más luz", "no marcó el corte");
+    await upload(two);
+    now = (await find()).assignments[0];
+    ctx.expect(now.status === "uploaded" && now.note === "" && now.uploads.every((u) => !u.redo_note), JSON.stringify(now));
+    ctx.expectStatus(await a.client.patch(base, { status: "published" }), 404, "no se publica sin estar listo");
+    ctx.expectStatus(await a.client.del(base), 200);
+    ctx.expect((await find()) === undefined, "debería borrarse el pedido entero");
+    ctx.expectStatus(await a.client.del(base), 404, "borrar dos veces");
+  }, { severity: "high" });
 }

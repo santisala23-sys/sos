@@ -281,7 +281,7 @@ export function AdminDashboard() {
           : tab === "cm"
             ? "Contenido para redes: revisá, aprobá y seguí lo que se publica."
           : tab === "sellers"
-            ? "Personas que venden con su cupón: invitalas y pedile contenido paso a paso."
+            ? "Videos del equipo y de los vendedores: pedir, grabar, revisar y publicar."
           : tab === "database"
             ? "Consumo de Neon contra los límites del plan gratuito."
         : "Gestioná usuarios, tienda, plantillas, escaneos y auditoría de seguridad.";

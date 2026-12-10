@@ -3,9 +3,7 @@ import { withApi } from "@/lib/api/with-api";
 import { findSellerRequestStep } from "@/lib/db/queries-sellers";
 import { isDriveConfigured, startResumableUpload } from "@/lib/google/drive";
 import { getSeller } from "@/lib/sellers/session";
-
-const MAX_VIDEO_BYTES = 800 * 1024 * 1024;
-const MAX_PHOTO_BYTES = 40 * 1024 * 1024;
+import { uploadProblem } from "@/lib/sellers/upload";
 
 /** Paso 1 de la subida: abre la sesión en Drive y devuelve a dónde mandar el archivo. */
 export const POST = withApi({ rateLimit: "api" }, async (request) => {
@@ -39,16 +37,8 @@ export const POST = withApi({ rateLimit: "api" }, async (request) => {
     return NextResponse.json({ error: "Este pedido ya está publicado" }, { status: 409 });
   }
 
-  const expected = step.kind === "video" ? "video/" : "image/";
-  if (!mime.startsWith(expected)) {
-    return NextResponse.json(
-      { error: step.kind === "video" ? "Tiene que ser un video" : "Tiene que ser una foto" },
-      { status: 400 },
-    );
-  }
-  if (size > (step.kind === "video" ? MAX_VIDEO_BYTES : MAX_PHOTO_BYTES)) {
-    return NextResponse.json({ error: "El archivo es muy pesado. Probá con uno más corto." }, { status: 413 });
-  }
+  const problem = uploadProblem(step.kind, mime, size);
+  if (problem) return NextResponse.json({ error: problem.error }, { status: problem.status });
   if (!isDriveConfigured()) {
     return NextResponse.json({ error: "La subida todavía no está lista. Avisale a SOSme." }, { status: 503 });
   }

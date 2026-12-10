@@ -17,7 +17,7 @@ export const GET = withApi({ requireAdmin: true, rateLimit: "admin" }, async () 
 });
 
 export const POST = withApi({ requireAdmin: true, rateLimit: "admin" }, async (request) => {
-  const body = (await request.json().catch(() => null)) as { name?: unknown; coupon?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { name?: unknown; coupon?: unknown; team?: unknown } | null;
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   if (!name || name.length > 60) {
     return NextResponse.json({ error: "Escribí el nombre del vendedor (hasta 60 letras)" }, { status: 400 });
@@ -32,7 +32,7 @@ export const POST = withApi({ requireAdmin: true, rateLimit: "admin" }, async (r
 
   const { token, hash } = newAccessToken();
   try {
-    const seller = await createSeller({ name, couponCode: coupon, tokenHash: hash });
+    const seller = await createSeller({ name, couponCode: coupon, tokenHash: hash, team: body?.team === true });
     const { access_token_hash: _hash, ...safe } = seller;
     return NextResponse.json({ seller: safe, link: accessLink(token) }, { status: 201 });
   } catch (error) {

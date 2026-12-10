@@ -657,4 +657,13 @@ async function applySellers(): Promise<void> {
       PRIMARY KEY (seller_id, item_id)
     )
   `;
+
+  // 060: equipo y repetir un corte puntual.
+  await sql`
+    ALTER TABLE sellers ADD COLUMN IF NOT EXISTS team BOOLEAN NOT NULL DEFAULT FALSE
+  `;
+  await sql`
+    ALTER TABLE seller_uploads
+      ADD COLUMN IF NOT EXISTS redo_note TEXT NOT NULL DEFAULT '' CHECK (char_length(redo_note) <= 300)
+  `;
 }

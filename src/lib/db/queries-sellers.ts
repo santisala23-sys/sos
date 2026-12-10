@@ -19,6 +19,8 @@ export type SellerRow = {
   coupon_code: string;
   access_token_hash: string;
   active: boolean;
+  /** Fundadores: graban desde el panel de admin y no cobran porcentaje. */
+  team: boolean;
   created_at: string;
   last_seen_at: string | null;
 };
@@ -48,6 +50,7 @@ export type SellerUpload = {
   mime: string;
   size_bytes: number | null;
   created_at: string;
+  redo_note: string;
 };
 
 export type SellerRequest = {
@@ -61,18 +64,19 @@ export type SellerRequest = {
   uploads: SellerUpload[];
 };
 
-const SELLER_COLUMNS = `id, name, coupon_code, access_token_hash, active, created_at, last_seen_at`;
+const SELLER_COLUMNS = `id, name, coupon_code, access_token_hash, active, team, created_at, last_seen_at`;
 
 export async function createSeller(data: {
   name: string;
   couponCode: string;
   tokenHash: string;
+  team?: boolean;
 }): Promise<SellerRow> {
   await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
-    INSERT INTO sellers (name, coupon_code, access_token_hash)
-    VALUES (${data.name}, ${data.couponCode}, ${data.tokenHash})
+    INSERT INTO sellers (name, coupon_code, access_token_hash, team)
+    VALUES (${data.name}, ${data.couponCode}, ${data.tokenHash}, ${data.team ?? false})
     RETURNING ${sql.unsafe(SELLER_COLUMNS)}
   `;
   return rows[0] as SellerRow;
@@ -85,7 +89,7 @@ export async function listSellers(): Promise<
   const sql = getSql();
   const rows = await sql`
     SELECT
-      s.id, s.name, s.coupon_code, s.access_token_hash, s.active, s.created_at, s.last_seen_at,
+      s.id, s.name, s.coupon_code, s.access_token_hash, s.active, s.team, s.created_at, s.last_seen_at,
       COUNT(sr.*) FILTER (WHERE sr.status IN ('todo', 'redo'))::int AS pending,
       COUNT(sr.*) FILTER (WHERE sr.status IN ('uploaded', 'editing', 'review'))::int AS waiting,
       COUNT(sr.*) FILTER (WHERE sr.status = 'published')::int AS published
@@ -124,7 +128,7 @@ export async function touchSeller(id: string): Promise<void> {
 
 export async function updateSeller(
   id: string,
-  patch: { name?: string; active?: boolean; tokenHash?: string },
+  patch: { name?: string; active?: boolean; team?: boolean; tokenHash?: string },
 ): Promise<SellerRow | null> {
   if (!isUuid(id)) return null;
   await ensureDeferredMigrations();
@@ -133,6 +137,7 @@ export async function updateSeller(
     UPDATE sellers SET
       name = COALESCE(${patch.name ?? null}, name),
       active = COALESCE(${patch.active ?? null}, active),
+      team = COALESCE(${patch.team ?? null}, team),
       access_token_hash = COALESCE(${patch.tokenHash ?? null}, access_token_hash)
     WHERE id = ${id}
     RETURNING ${sql.unsafe(SELLER_COLUMNS)}
@@ -190,7 +195,7 @@ const UPLOADS_JSON = `
   COALESCE((
     SELECT jsonb_agg(jsonb_build_object(
       'id', u.id, 'step_id', u.step_id, 'drive_file_id', u.drive_file_id,
-      'mime', u.mime, 'size_bytes', u.size_bytes, 'created_at', u.created_at
+      'mime', u.mime, 'size_bytes', u.size_bytes, 'created_at', u.created_at, 'redo_note', u.redo_note
     ) ORDER BY u.created_at)
     FROM seller_uploads u WHERE u.seller_request_id = sr.id
   ), '[]'::jsonb)
@@ -229,6 +234,7 @@ export type AdminContentRequest = {
     seller_id: string;
     seller_name: string;
     seller_coupon: string;
+    seller_team: boolean;
     status: SellerRequestStatus;
     note: string;
     final_drive_id: string | null;
@@ -246,6 +252,7 @@ export async function listContentRequestsForAdmin(): Promise<AdminContentRequest
       COALESCE((
         SELECT jsonb_agg(jsonb_build_object(
           'id', sr.id, 'seller_id', sr.seller_id, 'seller_name', s.name, 'seller_coupon', s.coupon_code,
+          'seller_team', s.team,
           'status', sr.status, 'note', sr.note, 'final_drive_id', sr.final_drive_id,
           'final_caption', sr.final_caption, 'updated_at', sr.updated_at, 'uploads', ${sql.unsafe(UPLOADS_JSON)}
         ) ORDER BY s.name)
@@ -275,7 +282,7 @@ export async function saveSellerUpload(data: {
     VALUES (${data.sellerRequestId}, ${data.stepId}, ${data.driveFileId}, ${data.mime}, ${data.sizeBytes})
     ON CONFLICT (seller_request_id, step_id)
     DO UPDATE SET drive_file_id = EXCLUDED.drive_file_id, mime = EXCLUDED.mime,
-      size_bytes = EXCLUDED.size_bytes, created_at = NOW()
+      size_bytes = EXCLUDED.size_bytes, created_at = NOW(), redo_note = ''
   `;
 }
 
@@ -358,4 +365,85 @@ export async function findSharablePiece(
   `;
   const row = rows[0] as { final_drive_id: string; kind: "video" | "foto" } | undefined;
   return row ? { driveId: row.final_drive_id, kind: row.kind } : null;
+}
+
+/** Marca un corte puntual para repetir. La nota del pedido junta todos los cortes marcados. */
+export async function requestStepRedo(
+  sellerRequestId: string,
+  stepId: string,
+  note: string,
+): Promise<boolean> {
+  if (!isUuid(sellerRequestId) || !isUuid(stepId)) return false;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const marked = await sql`
+    UPDATE seller_uploads u SET redo_note = ${note}
+    FROM seller_requests sr
+    WHERE u.seller_request_id = ${sellerRequestId} AND u.step_id = ${stepId}
+      AND sr.id = u.seller_request_id AND sr.status <> 'published'
+    RETURNING u.id
+  `;
+  if (marked.length === 0) return false;
+  await sql`
+    UPDATE seller_requests SET status = 'redo', updated_at = NOW(), note = (
+      SELECT left(string_agg('Corte ' || st.position || ': ' || u.redo_note, ' · ' ORDER BY st.position), 500)
+      FROM seller_uploads u JOIN content_request_steps st ON st.id = u.step_id
+      WHERE u.seller_request_id = ${sellerRequestId} AND u.redo_note <> ''
+    )
+    WHERE id = ${sellerRequestId}
+  `;
+  return true;
+}
+
+/** Lo mismo que findSellerRequestStep, para el admin que graba o sube por alguien. */
+export async function findRequestStepForAdmin(params: {
+  sellerRequestId: string;
+  stepId: string;
+}): Promise<{ kind: "video" | "foto"; status: SellerRequestStatus; coupon: string } | null> {
+  if (!isUuid(params.sellerRequestId) || !isUuid(params.stepId)) return null;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT cr.kind, sr.status, s.coupon_code AS coupon
+    FROM seller_requests sr
+    JOIN sellers s ON s.id = sr.seller_id
+    JOIN content_requests cr ON cr.id = sr.request_id
+    JOIN content_request_steps st ON st.request_id = cr.id
+    WHERE sr.id = ${params.sellerRequestId} AND st.id = ${params.stepId}
+    LIMIT 1
+  `;
+  return (
+    (rows[0] as { kind: "video" | "foto"; status: SellerRequestStatus; coupon: string } | undefined) ??
+    null
+  );
+}
+
+/** Cuando ya están todos los cortes y no queda ninguno por repetir, pasa solo a revisión. */
+export async function sendToReviewIfComplete(sellerRequestId: string): Promise<void> {
+  if (!isUuid(sellerRequestId)) return;
+  const sql = getSql();
+  await sql`
+    UPDATE seller_requests sr SET status = 'uploaded', note = '', updated_at = NOW()
+    WHERE sr.id = ${sellerRequestId} AND sr.status IN ('todo', 'redo')
+      AND NOT EXISTS (
+        SELECT 1 FROM content_request_steps st
+        LEFT JOIN seller_uploads u ON u.step_id = st.id AND u.seller_request_id = sr.id
+        WHERE st.request_id = sr.request_id AND (u.id IS NULL OR u.redo_note <> '')
+      )
+  `;
+}
+
+/** Borra el video de una persona. Si el pedido queda sin nadie, se borra también. Los archivos siguen en Drive. */
+export async function deleteSellerRequest(id: string): Promise<boolean> {
+  if (!isUuid(id)) return false;
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`DELETE FROM seller_requests WHERE id = ${id} RETURNING request_id`;
+  if (rows.length === 0) return false;
+  await sql`
+    DELETE FROM content_requests cr
+    WHERE cr.id = ${rows[0].request_id as string}
+      AND NOT EXISTS (SELECT 1 FROM seller_requests sr WHERE sr.request_id = cr.id)
+  `;
+  return true;
 }

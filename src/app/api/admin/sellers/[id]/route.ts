@@ -11,6 +11,7 @@ export const PATCH = withApi({ requireAdmin: true, rateLimit: "admin" }, async (
     name?: unknown;
     active?: unknown;
     newLink?: unknown;
+    team?: unknown;
   } | null;
   const name = typeof body?.name === "string" ? body.name.trim() : undefined;
   if (name !== undefined && (!name || name.length > 60)) {
@@ -21,6 +22,7 @@ export const PATCH = withApi({ requireAdmin: true, rateLimit: "admin" }, async (
   const seller = await updateSeller(id ?? "", {
     name,
     active: typeof body?.active === "boolean" ? body.active : undefined,
+    team: typeof body?.team === "boolean" ? body.team : undefined,
     tokenHash: fresh?.hash,
   });
   if (!seller) return NextResponse.json({ error: "No encontramos al vendedor" }, { status: 404 });

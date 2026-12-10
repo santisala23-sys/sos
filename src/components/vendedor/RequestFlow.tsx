@@ -8,35 +8,13 @@ import type { SellerRequest } from "@/lib/db/queries-sellers";
 import { drivePreviewUrl } from "@/lib/cm/types";
 import { cn } from "@/lib/utils/cn";
 import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
+import { uploadToDrive } from "@/lib/sellers/drive-upload";
 
 const BIG = "flex min-h-16 w-full items-center justify-center gap-3 rounded-full border-2 px-6 text-xl font-medium disabled:opacity-60";
 const PRIMARY = `${BIG} border-violeta bg-violeta text-crema`;
 const SECONDARY = `${BIG} border-petroleo bg-white text-petroleo`;
 
 type Phase = "pick" | "uploading" | "done" | "error";
-
-/** Sube el archivo directo a Drive con una sesión que abre nuestro servidor. */
-function uploadToDrive(uploadUrl: string, file: File, mime: string, onProgress: (pct: number) => void) {
-  return new Promise<string>((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("PUT", uploadUrl);
-    xhr.setRequestHeader("Content-Type", mime);
-    xhr.upload.onprogress = (event) => {
-      if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
-    };
-    xhr.onload = () => {
-      try {
-        const id = JSON.parse(xhr.responseText)?.id;
-        if (xhr.status >= 200 && xhr.status < 300 && typeof id === "string") resolve(id);
-        else reject(new Error("upload"));
-      } catch {
-        reject(new Error("upload"));
-      }
-    };
-    xhr.onerror = () => reject(new Error("upload"));
-    xhr.send(file);
-  });
-}
 
 function speak(text: string) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -53,8 +31,11 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
   const isVideo = kind === "video";
 
   const [index, setIndex] = useState(-1); // -1 = portada del pedido
+  const redoNotes = new Map(
+    request.uploads.filter((u) => u.redo_note).map((u) => [u.step_id, u.redo_note]),
+  );
   const [uploaded, setUploaded] = useState<Set<string>>(
-    () => new Set(request.uploads.map((upload) => upload.step_id)),
+    () => new Set(request.uploads.filter((u) => !u.redo_note).map((u) => u.step_id)),
   );
   const [phase, setPhase] = useState<Phase>("pick");
   const [progress, setProgress] = useState(0);
@@ -243,7 +224,11 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
         <p className="text-2xl font-light leading-snug">
           {steps.length === 1 ? "Es 1 corte." : `Son ${steps.length} cortes cortitos. Vamos de a uno.`}
         </p>
-        <button type="button" onClick={() => goTo(0)} className={PRIMARY}>
+        <button
+          type="button"
+          onClick={() => goTo(Math.max(0, steps.findIndex((item) => redoNotes.has(item.id))))}
+          className={PRIMARY}
+        >
           Empezar
           <ArrowRight className="h-6 w-6" aria-hidden />
         </button>
@@ -308,6 +293,11 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
 
       <h1 className="text-4xl font-medium leading-tight">{step!.title}</h1>
       {step!.instruction && <p className="text-2xl font-light leading-snug">{step!.instruction}</p>}
+      {redoNotes.has(step!.id) && !uploaded.has(step!.id) && (
+        <p className="rounded-2xl bg-amarillo p-5 text-xl font-medium leading-snug">
+          Hacelo de nuevo: {redoNotes.get(step!.id)}
+        </p>
+      )}
 
       <button type="button" onClick={() => speak(stepText)} className={SECONDARY}>
         <Volume2 className="h-6 w-6" aria-hidden />
