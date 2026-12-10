@@ -1,12 +1,13 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, ExternalLink, Play, RotateCcw, Trash2, Upload, Video as VideoIcon, X } from "lucide-react";
+import { Check, ExternalLink, Mic, Play, RotateCcw, Trash2, Upload, Video as VideoIcon, X } from "lucide-react";
 import { adminUi } from "@/components/admin/adminUi";
 import { call, errorText, type Video } from "@/components/admin/sellers/api";
 import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
 import { driveImageUrl, drivePreviewUrl } from "@/lib/cm/types";
 import { uploadToDrive } from "@/lib/sellers/drive-upload";
+import { isVoiceStep } from "@/lib/sellers/scripts";
 import { cn } from "@/lib/utils/cn";
 
 const DEFAULT_CAPTION = "Mirá lo que hacemos en SOSme 💜 sosme.com.ar";
@@ -34,12 +35,13 @@ function Take({ video, step, reload, onError }: {
   // El equipo graba acá mismo; los vendedores graban desde su link.
   const canRecord = item.seller_team && open;
   const isVideo = request.kind === "video";
+  const voice = isVoiceStep(step.title);
 
   async function send(file: File | undefined) {
     if (!file) return;
     onError(null);
     setProgress(0);
-    const mime = file.type || (isVideo ? "video/mp4" : "image/jpeg");
+    const mime = file.type || (voice ? "audio/mp4" : isVideo ? "video/mp4" : "image/jpeg");
     const base = `/api/admin/seller-requests/${item.id}/subida`;
     try {
       const { uploadUrl } = await call<{ uploadUrl: string }>(`${base}/iniciar`, "POST", {
@@ -79,8 +81,12 @@ function Take({ video, step, reload, onError }: {
             aria-label={playing ? `Cerrar corte ${step.position}` : `Ver corte ${step.position}`}
             className="relative h-24 w-16 shrink-0 overflow-hidden rounded-xl bg-petroleo"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={driveImageUrl(upload.drive_file_id, 300)} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+            {voice ? (
+              <Mic className="absolute left-1/2 top-3 h-5 w-5 -translate-x-1/2 text-white/80" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={driveImageUrl(upload.drive_file_id, 300)} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+            )}
             <span className="absolute inset-0 flex items-center justify-center text-white">
               {playing ? <X className="h-6 w-6 drop-shadow" /> : <Play className="h-6 w-6 drop-shadow" />}
             </span>
@@ -103,7 +109,7 @@ function Take({ video, step, reload, onError }: {
             <div className="flex flex-wrap gap-2">
               {canRecord && isVideo && (
                 <button type="button" className={adminUi.editBtn} onClick={() => (canRecordInBrowser() ? setRecording(true) : fileRef.current?.click())}>
-                  <VideoIcon className="h-3.5 w-3.5" />
+                  {voice ? <Mic className="h-3.5 w-3.5" /> : <VideoIcon className="h-3.5 w-3.5" />}
                   {upload ? "Grabar de nuevo" : "Grabar"}
                 </button>
               )}
@@ -130,7 +136,7 @@ function Take({ video, step, reload, onError }: {
           title={`Corte ${step.position}`}
           allow="autoplay; fullscreen"
           allowFullScreen
-          className="mx-auto aspect-[9/16] w-full max-w-xs rounded-xl bg-black"
+          className={cn("mx-auto w-full max-w-xs rounded-xl bg-black", voice ? "h-40" : "aspect-[9/16]")}
         />
       )}
 
@@ -150,11 +156,12 @@ function Take({ video, step, reload, onError }: {
       {recording && (
         <Recorder
           text={scriptOf(step)}
+          audioOnly={voice}
           onClose={() => setRecording(false)}
           onUse={(file) => { setRecording(false); void send(file); }}
         />
       )}
-      <input ref={fileRef} type="file" accept={isVideo ? "video/*" : "image/*"} hidden onChange={(e) => { void send(e.target.files?.[0]); e.target.value = ""; }} />
+      <input ref={fileRef} type="file" accept={voice ? "audio/*,video/*" : isVideo ? "video/*" : "image/*"} hidden onChange={(e) => { void send(e.target.files?.[0]); e.target.value = ""; }} />
     </li>
   );
 }

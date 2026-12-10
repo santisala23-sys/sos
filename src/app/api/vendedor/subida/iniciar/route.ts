@@ -37,7 +37,7 @@ export const POST = withApi({ rateLimit: "api" }, async (request) => {
     return NextResponse.json({ error: "Este pedido ya está publicado" }, { status: 409 });
   }
 
-  const problem = uploadProblem(step.kind, mime, size);
+  const problem = uploadProblem(step.kind, mime, size, step.title);
   if (problem) return NextResponse.json({ error: problem.error }, { status: problem.status });
   if (!isDriveConfigured()) {
     return NextResponse.json({ error: "La subida todavía no está lista. Avisale a SOSme." }, { status: 503 });

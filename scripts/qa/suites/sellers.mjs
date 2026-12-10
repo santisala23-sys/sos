@@ -283,4 +283,37 @@ export default async function sellersSuite(ctx) {
     ctx.expect((await find()) === undefined, "debería borrarse el pedido entero");
     ctx.expectStatus(await a.client.del(base), 404, "borrar dos veces");
   }, { severity: "high" });
+
+  await ctx.check("Voz: un corte «Voz:» acepta audio y los demás no", async () => {
+    const who = (await a.client.post("/api/admin/sellers", { name: "Voz Equipo", team: true })).json.seller;
+    const { id } = (await a.client.post("/api/admin/content-requests", {
+      title: "Voz", kind: "video", sellerIds: [who.id], steps: [{ title: "Voz: «Creá tu cuenta»" }, { title: "Mostralo" }],
+    })).json;
+    const request = (await a.client.get("/api/admin/content-requests")).json.requests.find((r) => r.id === id);
+    const base = `/api/admin/seller-requests/${request.assignments[0].id}/subida/iniciar`;
+    const [spoken, filmed] = request.steps.map((step) => step.id);
+    ctx.expectStatus(await a.client.post(base, { stepId: spoken, mime: "audio/mp4", size: 5 }), 200);
+    ctx.expectStatus(await a.client.post(base, { stepId: spoken, mime: "image/jpeg", size: 5 }), 400, "foto como voz");
+    ctx.expectStatus(await a.client.post(base, { stepId: filmed, mime: "audio/mp4", size: 5 }), 400, "audio en un corte filmado");
+  }, { severity: "high" });
+
+  await ctx.check("Mac: carga una toma al panel solo con su clave, sin duplicar el video", async () => {
+    const anon = createClient("http://localhost:3100");
+    const who = (await a.client.post("/api/admin/sellers", { name: "Toma Mac", team: true })).json.seller;
+    const body = { persona: "toma mac", guion: "tutorial-mascota", corte: 1, mime: "video/quicktime", size: 5 };
+    ctx.expectStatus(await anon.post("/api/cm/vendedores/toma", body), 401, "sin clave");
+    ctx.expectStatus(await a.client.post("/api/cm/vendedores/toma", body), 401, "la sesión de admin no alcanza");
+    const { token } = (await a.client.post("/api/admin/cm/token", {})).json;
+    const auth = { headers: { authorization: `Bearer ${token}` } };
+    ctx.expectStatus(await anon.post("/api/cm/vendedores/toma", { ...body, persona: "Nadie" }, auth), 404);
+    const start = await anon.post("/api/cm/vendedores/toma", body, auth);
+    ctx.expectStatus(start, 200);
+    const put = await fetch(start.json.uploadUrl, { method: "PUT", body: "hello", headers: { "content-type": "video/quicktime" } });
+    const { sellerRequestId, stepId } = start.json;
+    ctx.expectStatus(await anon.post("/api/cm/vendedores/toma", { accion: "terminar", sellerRequestId, stepId, fileId: (await put.json()).id }, auth), 200);
+    const again = await anon.post("/api/cm/vendedores/toma", body, auth);
+    ctx.expect(again.json.sellerRequestId === sellerRequestId, "duplicó el video");
+    const mine = (await a.client.get("/api/admin/content-requests")).json.requests.flatMap((r) => r.assignments.filter((i) => i.seller_id === who.id));
+    ctx.expect(mine.length === 1 && mine[0].uploads.length === 1 && mine[0].status === "todo", JSON.stringify(mine));
+  }, { severity: "critical" });
 }

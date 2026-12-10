@@ -22,7 +22,7 @@ export const POST = withApi({ requireAdmin: true, rateLimit: "admin" }, async (r
   if (step.status === "published") {
     return NextResponse.json({ error: "Este video ya está publicado" }, { status: 409 });
   }
-  const problem = uploadProblem(step.kind, mime, size);
+  const problem = uploadProblem(step.kind, mime, size, step.title);
   if (problem) return NextResponse.json({ error: problem.error }, { status: problem.status });
   if (!isDriveConfigured()) {
     return NextResponse.json({ error: "Falta configurar Drive" }, { status: 503 });

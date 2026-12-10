@@ -3,12 +3,13 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Camera, CheckCircle2, Download, Film, Image as ImageIcon, Send, Share2, Volume2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Camera, CheckCircle2, Download, Film, Image as ImageIcon, Mic, Send, Share2, Volume2 } from "lucide-react";
 import type { SellerRequest } from "@/lib/db/queries-sellers";
 import { drivePreviewUrl } from "@/lib/cm/types";
 import { cn } from "@/lib/utils/cn";
 import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
 import { uploadToDrive } from "@/lib/sellers/drive-upload";
+import { isVoiceStep } from "@/lib/sellers/scripts";
 
 const BIG = "flex min-h-16 w-full items-center justify-center gap-3 rounded-full border-2 px-6 text-xl font-medium disabled:opacity-60";
 const PRIMARY = `${BIG} border-violeta bg-violeta text-crema`;
@@ -47,7 +48,8 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
 
   const step = steps[index];
   const lastIndex = steps.length - 1;
-  const accept = isVideo ? "video/*" : "image/*";
+  const voice = !!step && isVoiceStep(step.title);
+  const accept = voice ? "audio/*,video/*" : isVideo ? "video/*" : "image/*";
 
   async function api(path: string, body?: unknown) {
     const res = await fetch(path, {
@@ -65,7 +67,7 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
     setPhase("uploading");
     setProgress(0);
     setMessage(null);
-    const mime = file.type || (isVideo ? "video/mp4" : "image/jpeg");
+    const mime = file.type || (voice ? "audio/mp4" : isVideo ? "video/mp4" : "image/jpeg");
     try {
       const { uploadUrl } = await api("/api/vendedor/subida/iniciar", {
         sellerRequestId: request.id,
@@ -326,10 +328,10 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
             onClick={() => (isVideo && canRecordInBrowser() ? setRecording(true) : cameraRef.current?.click())}
             className={PRIMARY}
           >
-            {isVideo ? <Film className="h-7 w-7" aria-hidden /> : <Camera className="h-7 w-7" aria-hidden />}
-            {isVideo ? "Grabar video" : "Sacar foto"}
+            {voice ? <Mic className="h-7 w-7" aria-hidden /> : isVideo ? <Film className="h-7 w-7" aria-hidden /> : <Camera className="h-7 w-7" aria-hidden />}
+            {voice ? "Grabar mi voz" : isVideo ? "Grabar video" : "Sacar foto"}
           </button>
-          {isVideo && (
+          {isVideo && !voice && (
             <button type="button" onClick={() => cameraRef.current?.click()} className={SECONDARY}>
               <Camera className="h-7 w-7" aria-hidden />
               Grabar con la cámara del celular
@@ -383,6 +385,7 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
       {recording && (
         <Recorder
           text={script}
+          audioOnly={voice}
           onClose={() => setRecording(false)}
           onUse={(file) => { setRecording(false); void handleFile(file); }}
         />

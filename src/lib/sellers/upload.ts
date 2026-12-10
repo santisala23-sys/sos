@@ -1,3 +1,5 @@
+import { isVoiceStep } from "@/lib/sellers/scripts";
+
 export const MAX_VIDEO_BYTES = 800 * 1024 * 1024;
 export const MAX_PHOTO_BYTES = 40 * 1024 * 1024;
 
@@ -6,8 +8,13 @@ export function uploadProblem(
   kind: "video" | "foto",
   mime: string,
   size: number,
+  stepTitle = "",
 ): { error: string; status: number } | null {
-  if (!mime.startsWith(kind === "video" ? "video/" : "image/")) {
+  if (isVoiceStep(stepTitle)) {
+    if (!mime.startsWith("audio/") && !mime.startsWith("video/")) {
+      return { error: "Tiene que ser un audio", status: 400 };
+    }
+  } else if (!mime.startsWith(kind === "video" ? "video/" : "image/")) {
     return { error: kind === "video" ? "Tiene que ser un video" : "Tiene que ser una foto", status: 400 };
   }
   if (size > (kind === "video" ? MAX_VIDEO_BYTES : MAX_PHOTO_BYTES)) {

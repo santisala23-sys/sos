@@ -13,16 +13,28 @@ const END = [
   say("Mirá a la cámara y decí: «¿Viste qué útil?»", "Sonreí. Podés repetirlo."),
 ];
 
+/** Los cortes que empiezan con «Voz:» graban solo audio, sin cámara. */
+export const isVoiceStep = (title: string) => /^voz:/i.test(title.trim());
+
+const voice = (line: string) => say(`Voz: «${line}»`, "Solo se graba tu voz. Hablá cerca del celular.");
+
 export const VIDEO_SCRIPTS: VideoScript[] = [
   {
     key: "tutorial-mascota",
     title: "Cómo crear la cuenta y el perfil de tu mascota",
-    intro: "Un solo video cortito, con el llaverito a mano.",
+    intro: "Primero el video de presentación y después 7 frases cortitas solo con tu voz.",
     steps: [
       say(
         "Decí: «Hola, soy Tomi, de SOSme. Te muestro cómo crear tu cuenta y el perfil de tu mascota»",
-        "Mostrá el llaverito al final.",
+        "Con cámara. Mostrá el llaverito al final.",
       ),
+      voice("Escaneá el QR del llaverito"),
+      voice("Creá tu cuenta"),
+      voice("Subí una foto y poné el nombre de tu mascota"),
+      voice("Dejá tu teléfono de contacto"),
+      voice("Contá qué hacer si la encuentran"),
+      voice("¡Listo, ya está activado!"),
+      voice("Y quien la encuentre puede llamarte"),
     ],
   },
   {

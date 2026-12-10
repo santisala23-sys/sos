@@ -1,11 +1,12 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, RotateCcw, SwitchCamera, X } from "lucide-react";
+import { Check, Mic, RotateCcw, SwitchCamera, X } from "lucide-react";
 
 const BIG = "flex min-h-16 w-full items-center justify-center gap-3 rounded-full px-6 text-xl font-medium";
 const MAX_SECONDS = 60;
 const TYPES = ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+const AUDIO_TYPES = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
 
 type Phase = "starting" | "ready" | "countdown" | "recording" | "review" | "error";
 
@@ -14,8 +15,10 @@ export function canRecordInBrowser() {
 }
 
 /** Graba con la frase en pantalla. La letra se ve arriba, cerca de la cámara, y no queda en el video. */
-export function Recorder({ text, onUse, onClose }: {
+export function Recorder({ text, onUse, onClose, audioOnly = false }: {
   text: string;
+  /** Solo la voz: no abre la cámara. */
+  audioOnly?: boolean;
   onUse: (file: File) => void;
   onClose: () => void;
 }) {
@@ -37,7 +40,7 @@ export function Recorder({ text, onUse, onClose }: {
     let cancelled = false;
     navigator.mediaDevices
       .getUserMedia({
-        video: { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
+        video: audioOnly ? false : { facingMode: facing, width: { ideal: 1920 }, height: { ideal: 1080 } },
         audio: { echoCancellation: true, noiseSuppression: true },
       })
       .then((stream) => {
@@ -51,20 +54,21 @@ export function Recorder({ text, onUse, onClose }: {
       cancelled = true;
       stopCamera();
     };
-  }, [facing, stopCamera]);
+  }, [facing, audioOnly, stopCamera]);
 
   useEffect(() => () => { if (take) URL.revokeObjectURL(take.url); }, [take]);
 
   const start = useCallback(() => {
     const stream = streamRef.current;
     if (!stream) return setPhase("error");
-    const mimeType = TYPES.find((type) => MediaRecorder.isTypeSupported(type));
+    const mimeType = (audioOnly ? AUDIO_TYPES : TYPES).find((type) => MediaRecorder.isTypeSupported(type));
     const recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond: 8_000_000 });
     const chunks: Blob[] = [];
     recorder.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
     recorder.onstop = () => {
-      const type = (recorder.mimeType || mimeType || "video/mp4").split(";")[0]!;
-      const file = new File(chunks, `toma.${type.endsWith("webm") ? "webm" : "mp4"}`, { type });
+      const type = (recorder.mimeType || mimeType || (audioOnly ? "audio/mp4" : "video/mp4")).split(";")[0]!;
+      const extension = type.endsWith("webm") ? "webm" : audioOnly ? "m4a" : "mp4";
+      const file = new File(chunks, `toma.${extension}`, { type });
       setTake({ file, url: URL.createObjectURL(file) });
       setPhase("review");
     };
@@ -72,7 +76,7 @@ export function Recorder({ text, onUse, onClose }: {
     recorder.start();
     setSeconds(0);
     setPhase("recording");
-  }, []);
+  }, [audioOnly]);
 
   const stop = useCallback(() => {
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
@@ -91,14 +95,16 @@ export function Recorder({ text, onUse, onClose }: {
 
   return (
     <div className="fixed inset-0 z-[100] flex flex-col bg-black" role="dialog" aria-modal="true" aria-label="Grabar">
-      <video
-        ref={liveRef}
-        autoPlay
-        muted
-        playsInline
-        className={`absolute inset-0 h-full w-full object-cover ${facing === "user" ? "-scale-x-100" : ""} ${take && phase === "review" ? "invisible" : ""}`}
-      />
-      {phase === "review" && take && (
+      {!audioOnly && (
+        <video
+          ref={liveRef}
+          autoPlay
+          muted
+          playsInline
+          className={`absolute inset-0 h-full w-full object-cover ${facing === "user" ? "-scale-x-100" : ""} ${take && phase === "review" ? "invisible" : ""}`}
+        />
+      )}
+      {!audioOnly && phase === "review" && take && (
         <video src={take.url} controls autoPlay playsInline className="absolute inset-0 h-full w-full object-contain" />
       )}
 
@@ -113,12 +119,16 @@ export function Recorder({ text, onUse, onClose }: {
         </button>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center">
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-6 px-4">
+        {audioOnly && phase !== "countdown" && phase !== "review" && phase !== "error" && (
+          <Mic className={`h-32 w-32 ${phase === "recording" ? "animate-pulse text-red-500" : "text-white/70"}`} aria-hidden />
+        )}
+        {audioOnly && phase === "review" && take && <audio src={take.url} controls autoPlay className="w-full max-w-sm" />}
         {phase === "countdown" && <span className="text-9xl font-medium text-white drop-shadow-lg" aria-live="assertive">{count}</span>}
       </div>
 
       <div className="relative space-y-3 p-4 pb-8">
-        {phase === "starting" && <p className="text-center text-xl font-medium text-white">Abriendo la cámara… Si te pregunta, tocá «Permitir».</p>}
+        {phase === "starting" && <p className="text-center text-xl font-medium text-white">{audioOnly ? "Abriendo el micrófono…" : "Abriendo la cámara…"} Si te pregunta, tocá «Permitir».</p>}
 
         {phase === "ready" && (
           <>
@@ -126,10 +136,12 @@ export function Recorder({ text, onUse, onClose }: {
               <span className="h-6 w-6 rounded-full bg-white" aria-hidden />
               Grabar
             </button>
-            <button type="button" onClick={() => { setPhase("starting"); setFacing(facing === "user" ? "environment" : "user"); }} className={`${BIG} bg-white/90 text-petroleo`}>
-              <SwitchCamera className="h-7 w-7" aria-hidden />
-              Dar vuelta la cámara
-            </button>
+            {!audioOnly && (
+              <button type="button" onClick={() => { setPhase("starting"); setFacing(facing === "user" ? "environment" : "user"); }} className={`${BIG} bg-white/90 text-petroleo`}>
+                <SwitchCamera className="h-7 w-7" aria-hidden />
+                Dar vuelta la cámara
+              </button>
+            )}
           </>
         )}
 
@@ -156,7 +168,7 @@ export function Recorder({ text, onUse, onClose }: {
         {phase === "error" && (
           <>
             <p className="rounded-2xl bg-amarillo p-4 text-xl font-medium leading-snug text-petroleo" role="alert">
-              No pudimos abrir la cámara acá. Tocá «Volver» y usá «Grabar con la cámara del celular».
+              {audioOnly ? "No pudimos abrir el micrófono acá. Tocá «Volver» y usá «Elegir de mi galería» o «Subir archivo»." : "No pudimos abrir la cámara acá. Tocá «Volver» y usá «Grabar con la cámara del celular»."}
             </p>
             <button type="button" onClick={onClose} className={`${BIG} bg-white text-petroleo`}>Volver</button>
           </>

@@ -318,12 +318,12 @@ export async function findSellerRequestStep(params: {
   sellerId: string;
   sellerRequestId: string;
   stepId: string;
-}): Promise<{ kind: "video" | "foto"; status: SellerRequestStatus } | null> {
+}): Promise<{ kind: "video" | "foto"; status: SellerRequestStatus; title: string } | null> {
   if (!isUuid(params.sellerId) || !isUuid(params.sellerRequestId) || !isUuid(params.stepId)) return null;
   await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
-    SELECT cr.kind, sr.status
+    SELECT cr.kind, sr.status, st.title
     FROM seller_requests sr
     JOIN content_requests cr ON cr.id = sr.request_id
     JOIN content_request_steps st ON st.request_id = cr.id
@@ -331,7 +331,7 @@ export async function findSellerRequestStep(params: {
       AND st.id = ${params.stepId}
     LIMIT 1
   `;
-  return (rows[0] as { kind: "video" | "foto"; status: SellerRequestStatus } | undefined) ?? null;
+  return (rows[0] as { kind: "video" | "foto"; status: SellerRequestStatus; title: string } | undefined) ?? null;
 }
 
 /** Cuántos archivos subió el vendedor en un pedido, o null si el pedido no es suyo. */
@@ -399,12 +399,12 @@ export async function requestStepRedo(
 export async function findRequestStepForAdmin(params: {
   sellerRequestId: string;
   stepId: string;
-}): Promise<{ kind: "video" | "foto"; status: SellerRequestStatus; coupon: string } | null> {
+}): Promise<{ kind: "video" | "foto"; status: SellerRequestStatus; coupon: string; title: string } | null> {
   if (!isUuid(params.sellerRequestId) || !isUuid(params.stepId)) return null;
   await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
-    SELECT cr.kind, sr.status, s.coupon_code AS coupon
+    SELECT cr.kind, sr.status, s.coupon_code AS coupon, st.title
     FROM seller_requests sr
     JOIN sellers s ON s.id = sr.seller_id
     JOIN content_requests cr ON cr.id = sr.request_id
@@ -413,7 +413,7 @@ export async function findRequestStepForAdmin(params: {
     LIMIT 1
   `;
   return (
-    (rows[0] as { kind: "video" | "foto"; status: SellerRequestStatus; coupon: string } | undefined) ??
+    (rows[0] as { kind: "video" | "foto"; status: SellerRequestStatus; coupon: string; title: string } | undefined) ??
     null
   );
 }
@@ -446,4 +446,25 @@ export async function deleteSellerRequest(id: string): Promise<boolean> {
       AND NOT EXISTS (SELECT 1 FROM seller_requests sr WHERE sr.request_id = cr.id)
   `;
   return true;
+}
+
+/** Pedido sin publicar de una persona con ese título y esa cantidad de cortes, con el id de cada corte. */
+export async function findOpenSellerRequest(
+  sellerId: string,
+  title: string,
+  stepCount: number,
+): Promise<{ id: string; stepIds: string[] } | null> {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT sr.id, array_agg(st.id::text ORDER BY st.position) AS step_ids
+    FROM seller_requests sr
+    JOIN content_requests cr ON cr.id = sr.request_id
+    JOIN content_request_steps st ON st.request_id = cr.id
+    WHERE sr.seller_id = ${sellerId} AND cr.title = ${title} AND sr.status <> 'published'
+    GROUP BY sr.id
+    HAVING COUNT(*) = ${stepCount}
+    ORDER BY MAX(sr.created_at) DESC
+    LIMIT 1
+  `;
+  return rows[0] ? { id: rows[0].id as string, stepIds: rows[0].step_ids as string[] } : null;
 }
