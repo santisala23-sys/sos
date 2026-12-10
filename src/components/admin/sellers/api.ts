@@ -1,4 +1,5 @@
 import type { AdminContentRequest } from "@/lib/db/queries-sellers";
+import { uploadToDrive } from "@/lib/sellers/drive-upload";
 
 export type Person = {
   id: string;
@@ -28,3 +29,23 @@ export async function call<T>(url: string, method: string, body?: unknown): Prom
 }
 
 export const errorText = (error: unknown) => (error instanceof Error ? error.message : "Algo salió mal");
+
+/** Sube un archivo a un corte desde el admin. */
+export async function uploadTake(
+  sellerRequestId: string,
+  stepId: string,
+  file: File,
+  fallbackMime: string,
+  onProgress: (pct: number) => void,
+) {
+  const mime = file.type || fallbackMime;
+  const base = `/api/admin/seller-requests/${sellerRequestId}/subida`;
+  try {
+    const { uploadUrl } = await call<{ uploadUrl: string }>(`${base}/iniciar`, "POST", { stepId, mime, size: file.size });
+    const fileId = await uploadToDrive(uploadUrl, file, mime, onProgress);
+    await call(`${base}/terminar`, "POST", { stepId, fileId });
+  } catch (error) {
+    if (errorText(error) === "upload") throw new Error("No se pudo subir a Drive. Probá de nuevo.");
+    throw error;
+  }
+}

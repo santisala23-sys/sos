@@ -3,10 +3,10 @@
 import { useRef, useState } from "react";
 import { Check, ExternalLink, Mic, Play, RotateCcw, Trash2, Upload, Video as VideoIcon, X } from "lucide-react";
 import { adminUi } from "@/components/admin/adminUi";
-import { call, errorText, type Video } from "@/components/admin/sellers/api";
+import { call, errorText, uploadTake, type Video } from "@/components/admin/sellers/api";
+import { GuidedRecording } from "@/components/admin/sellers/GuidedRecording";
 import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
 import { driveImageUrl, drivePreviewUrl } from "@/lib/cm/types";
-import { uploadToDrive } from "@/lib/sellers/drive-upload";
 import { isVoiceStep } from "@/lib/sellers/scripts";
 import { cn } from "@/lib/utils/cn";
 
@@ -32,8 +32,8 @@ function Take({ video, step, reload, onError }: {
   const [progress, setProgress] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const open = item.status !== "published";
-  // El equipo graba acá mismo; los vendedores graban desde su link.
-  const canRecord = item.seller_team && open;
+  // Desde el admin se puede grabar por cualquiera; los vendedores también tienen su link.
+  const canRecord = open;
   const isVideo = request.kind === "video";
   const voice = isVoiceStep(step.title);
 
@@ -41,19 +41,12 @@ function Take({ video, step, reload, onError }: {
     if (!file) return;
     onError(null);
     setProgress(0);
-    const mime = file.type || (voice ? "audio/mp4" : isVideo ? "video/mp4" : "image/jpeg");
-    const base = `/api/admin/seller-requests/${item.id}/subida`;
     try {
-      const { uploadUrl } = await call<{ uploadUrl: string }>(`${base}/iniciar`, "POST", {
-        stepId: step.id, mime, size: file.size,
-      });
-      const fileId = await uploadToDrive(uploadUrl, file, mime, setProgress);
-      await call(`${base}/terminar`, "POST", { stepId: step.id, fileId });
+      await uploadTake(item.id, step.id, file, voice ? "audio/mp4" : isVideo ? "video/mp4" : "image/jpeg", setProgress);
       setPlaying(false);
       await reload();
     } catch (error) {
-      const text = errorText(error);
-      onError(text === "upload" ? "No se pudo subir a Drive. Probá de nuevo." : text);
+      onError(errorText(error));
     } finally {
       setProgress(null);
     }
@@ -85,7 +78,7 @@ function Take({ video, step, reload, onError }: {
               <Mic className="absolute left-1/2 top-3 h-5 w-5 -translate-x-1/2 text-white/80" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={driveImageUrl(upload.drive_file_id, 300)} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" />
+              <img src={driveImageUrl(upload.drive_file_id, 300)} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover" onError={(e) => { e.currentTarget.style.visibility = "hidden"; }} />
             )}
             <span className="absolute inset-0 flex items-center justify-center text-white">
               {playing ? <X className="h-6 w-6 drop-shadow" /> : <Play className="h-6 w-6 drop-shadow" />}
@@ -172,6 +165,7 @@ export function VideoCard({ video, reload }: { video: Video; reload: () => Promi
   const [finalLink, setFinalLink] = useState("");
   const [caption, setCaption] = useState(item.final_caption || DEFAULT_CAPTION);
   const [error, setError] = useState<string | null>(null);
+  const [guided, setGuided] = useState(false);
 
   const total = request.steps.length;
   const done = item.uploads.length;
@@ -211,6 +205,16 @@ export function VideoCard({ video, reload }: { video: Video; reload: () => Promi
           <Trash2 className="h-4 w-4" />
         </button>
       </div>
+
+      {(item.status === "todo" || item.status === "redo") && (
+        <button type="button" className={cn(adminUi.primaryBtn, "w-full justify-center sm:w-auto")} onClick={() => setGuided(true)}>
+          <VideoIcon className="h-4 w-4" />
+          {done === 0 ? "Comenzar grabación" : "Seguir grabando"}
+        </button>
+      )}
+      {guided && (
+        <GuidedRecording video={video} onClose={() => { setGuided(false); void reload(); }} />
+      )}
 
       {item.status === "redo" && item.note && <p className="text-sm text-neutral-600">Le pediste: {item.note}</p>}
 
