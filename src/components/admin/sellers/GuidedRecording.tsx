@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, Mic, Upload, Video as VideoIcon, X } from "lucide-react";
 import { errorText, uploadTake, type Video } from "@/components/admin/sellers/api";
 import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
-import { isVoiceStep } from "@/lib/sellers/scripts";
+import { isVoiceStep, readingOf } from "@/lib/sellers/scripts";
 
 const BIG = "flex min-h-16 w-full items-center justify-center gap-3 rounded-full border-2 px-6 text-xl font-medium";
 const PRIMARY = `${BIG} border-violeta bg-violeta text-crema`;
@@ -27,7 +27,8 @@ export function GuidedRecording({ video, onClose }: { video: Video; onClose: () 
 
   const step = steps[index]!;
   const voice = isVoiceStep(step.title);
-  const script = step.title.match(/«(.+)»/)?.[1] ?? step.title;
+  const reading = readingOf(step);
+  const script = reading.text;
   const redoNote = item.uploads.find((u) => u.step_id === step.id)?.redo_note;
   const ready = done.has(step.id);
 
@@ -86,8 +87,9 @@ export function GuidedRecording({ video, onClose }: { video: Video; onClose: () 
 
             <div className="rounded-3xl bg-white p-6">
               <p className="text-base font-medium text-violeta">Tenés que decir</p>
-              <p className="mt-2 text-3xl font-medium leading-snug">{script}</p>
-              {step.instruction && <p className="mt-3 text-lg font-light leading-snug">{step.instruction}</p>}
+              <p className={`mt-2 font-medium leading-snug ${script.length > 140 ? "text-2xl" : "text-3xl"}`}>{script}</p>
+              {reading.short !== script && <p className="mt-3 text-lg font-light leading-snug">{reading.short}</p>}
+              {reading.hint && <p className="mt-3 text-lg font-light leading-snug">{reading.hint}</p>}
             </div>
 
             {redoNote && !ready && <p className="rounded-2xl bg-amarillo p-4 text-lg font-medium">Hacelo de nuevo: {redoNote}</p>}

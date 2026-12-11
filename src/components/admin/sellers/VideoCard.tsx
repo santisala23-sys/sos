@@ -7,7 +7,7 @@ import { call, errorText, uploadTake, type Video } from "@/components/admin/sell
 import { GuidedRecording } from "@/components/admin/sellers/GuidedRecording";
 import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
 import { driveImageUrl, drivePreviewUrl } from "@/lib/cm/types";
-import { isVoiceStep } from "@/lib/sellers/scripts";
+import { isVoiceStep, readingOf } from "@/lib/sellers/scripts";
 import { cn } from "@/lib/utils/cn";
 
 const DEFAULT_CAPTION = "Mirá lo que hacemos en SOSme 💜 sosme.com.ar";
@@ -15,7 +15,8 @@ const DEFAULT_CAPTION = "Mirá lo que hacemos en SOSme 💜 sosme.com.ar";
 type Step = Video["request"]["steps"][number];
 
 /** Lo que se lee al grabar: lo que está entre «comillas», si lo hay. */
-const scriptOf = (step: Step) => step.title.match(/«(.+)»/)?.[1] ?? step.title;
+const scriptOf = (step: Step) => readingOf(step).text;
+const labelOf = (step: Step) => readingOf(step).short;
 
 function Take({ video, step, reload, onError }: {
   video: Video;
@@ -91,7 +92,7 @@ function Take({ video, step, reload, onError }: {
         )}
         <div className="min-w-0 flex-1 space-y-2">
           <p className="text-sm text-petroleo">
-            <strong>{step.position}.</strong> {scriptOf(step)}
+            <strong>{step.position}.</strong> {labelOf(step)}
           </p>
           {upload?.redo_note && (
             <p className="rounded-xl bg-amarillo px-3 py-1 text-xs font-medium text-petroleo">Repetir: {upload.redo_note}</p>

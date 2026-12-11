@@ -9,7 +9,7 @@ import { drivePreviewUrl } from "@/lib/cm/types";
 import { cn } from "@/lib/utils/cn";
 import { canRecordInBrowser, Recorder } from "@/components/vendedor/Recorder";
 import { uploadToDrive } from "@/lib/sellers/drive-upload";
-import { isVoiceStep } from "@/lib/sellers/scripts";
+import { isVoiceStep, readingOf } from "@/lib/sellers/scripts";
 
 const BIG = "flex min-h-16 w-full items-center justify-center gap-3 rounded-full border-2 px-6 text-xl font-medium disabled:opacity-60";
 const PRIMARY = `${BIG} border-violeta bg-violeta text-crema`;
@@ -263,7 +263,7 @@ export function RequestFlow({ request }: { request: SellerRequest }) {
 
   const stepText = [step!.title, step!.instruction].filter(Boolean).join(". ");
   // En pantalla va solo lo que hay que decir: lo que está entre «comillas», si lo hay.
-  const script = step!.title.match(/«(.+)»/)?.[1] ?? step!.title;
+  const script = readingOf(step!).text;
 
   return (
     <div className="space-y-5">

@@ -110,7 +110,7 @@ export function Recorder({ text, onUse, onClose, audioOnly = false }: {
 
       <div className="relative flex items-start gap-3 p-4">
         {phase !== "review" && phase !== "error" ? (
-          <p className="flex-1 rounded-3xl bg-black/65 p-4 text-center text-3xl font-medium leading-snug text-white">{text}</p>
+          <p className={`flex-1 overflow-y-auto rounded-3xl bg-black/65 p-4 text-center font-medium leading-snug text-white ${text.length > 140 ? "max-h-[45vh] text-xl" : "text-3xl"}`}>{text}</p>
         ) : (
           <span className="flex-1" />
         )}

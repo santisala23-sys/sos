@@ -50,14 +50,14 @@ export function NewVideoForm({ people, onCreated, onCancel }: {
       <label className="block space-y-1">
         <span className={adminUi.label}>Guion</span>
         <select className={cn(adminUi.inputPlain, "w-full")} value={scriptKey} onChange={(e) => setScriptKey(e.target.value)}>
-          {VIDEO_SCRIPTS.map((s) => <option key={s.key} value={s.key}>{s.title}</option>)}
+          {VIDEO_SCRIPTS.map((s) => <option key={s.key} value={s.key}>{s.label ?? s.title}</option>)}
           <option value={OWN}>Escribir uno nuevo</option>
         </select>
       </label>
 
       {script ? (
         <ol className="list-decimal space-y-1 rounded-2xl bg-celeste/30 p-3 pl-8 text-sm text-petroleo">
-          {script.steps.map((step) => <li key={step.title}>{step.title}</li>)}
+          {script.steps.map((step) => <li key={step.title}>{step.title}{step.instruction.startsWith("«") && <span className="block text-petroleo/70">{step.instruction}</span>}</li>)}
         </ol>
       ) : (
         <div className="space-y-2">
