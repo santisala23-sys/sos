@@ -666,4 +666,28 @@ async function applySellers(): Promise<void> {
     ALTER TABLE seller_uploads
       ADD COLUMN IF NOT EXISTS redo_note TEXT NOT NULL DEFAULT '' CHECK (char_length(redo_note) <= 300)
   `;
+
+  // 061: veterinarias para activación de mascotas.
+  await sql`
+    CREATE TABLE IF NOT EXISTS veterinarians (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      name TEXT NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 160),
+      address TEXT NOT NULL DEFAULT '' CHECK (char_length(address) <= 200),
+      phone TEXT NOT NULL DEFAULT '' CHECK (char_length(phone) <= 40),
+      sort_order INT NOT NULL DEFAULT 0,
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+
+  await sql`
+    CREATE INDEX IF NOT EXISTS veterinarians_active_sort_idx
+      ON veterinarians (is_active, sort_order, name)
+  `;
+
+  await sql`
+    ALTER TABLE qr_profiles
+      ADD COLUMN IF NOT EXISTS veterinary_id UUID REFERENCES veterinarians (id) ON DELETE SET NULL
+  `;
 }

@@ -20,6 +20,7 @@ import {
   parsePetBirthDate,
   parsePetBreed,
 } from "@/lib/pet-weight-validate";
+import { resolvePetVeterinaryId } from "@/lib/admin/parse-veterinary-body";
 import {
   sensitiveConsentFields,
   validateSensitiveDataConsent,
@@ -143,6 +144,20 @@ export async function PATCH(request: Request, { params }: RouteContext) {
       patch.allergies = null;
       patch.medical_notes = null;
       patch.blood_type = null;
+    }
+
+    if (body.veterinary_id !== undefined) {
+      if (resolvedType !== "pet") {
+        return NextResponse.json(
+          { error: "La veterinaria solo aplica a mascotas" },
+          { status: 400 },
+        );
+      }
+      const vet = await resolvePetVeterinaryId(body.veterinary_id);
+      if (!vet.ok) {
+        return NextResponse.json({ error: vet.error }, { status: 400 });
+      }
+      patch.veterinary_id = vet.veterinaryId;
     }
 
     if (body.pet_breed !== undefined || body.pet_birth_date !== undefined) {

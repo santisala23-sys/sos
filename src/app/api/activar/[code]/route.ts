@@ -20,6 +20,7 @@ import {
 import { resolveProfileType } from "@/lib/profile-types";
 import { inviteTutor } from "@/lib/invites/invite-secondary-tutor";
 import { parseTutorInvite } from "@/lib/invites/tutor-invite";
+import { resolvePetVeterinaryId } from "@/lib/admin/parse-veterinary-body";
 
 export const GET = withApi(
   { rateLimit: "api" },
@@ -65,6 +66,7 @@ export const POST = withApi(
       avatar?: { mime?: string; data?: string } | null;
       pet_breed?: string | null;
       pet_birth_date?: string | null;
+      veterinary_id?: string | null;
       health_insurance?: string | null;
       tutor_invite?: unknown;
       holder_relation?: unknown;
@@ -224,6 +226,15 @@ export const POST = withApi(
       }
     }
 
+    let resolvedVeterinaryId: string | null = null;
+    if (isPet && body.veterinary_id !== undefined) {
+      const vet = await resolvePetVeterinaryId(body.veterinary_id);
+      if (!vet.ok) {
+        return NextResponse.json({ error: vet.error }, { status: 400 });
+      }
+      resolvedVeterinaryId = vet.veterinaryId;
+    }
+
     const { claimActivationForUser } = await import("@/lib/db/queries-activation");
 
     try {
@@ -243,6 +254,7 @@ export const POST = withApi(
         pet_breed: resolvedPetBreed,
         pet_birth_date: resolvedPetBirthDate,
         holder_relation: holderRelation,
+        veterinary_id: isPet ? resolvedVeterinaryId : null,
       });
 
       if (avatar?.data && avatar?.mime && result.profile?.id) {

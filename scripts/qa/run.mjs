@@ -135,6 +135,7 @@ const SUITES = [
   "store",
   "admin",
   "expenses",
+  "veterinaries",
   "sellers",
   "support",
   "cm",

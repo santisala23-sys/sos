@@ -18,6 +18,7 @@ import {
   ShieldAlert,
   ShoppingBag,
   ShoppingCart,
+  Stethoscope,
   Store,
   TrendingDown,
   Users,
@@ -34,6 +35,7 @@ export type AdminTab =
   | "tickets"
   | "sales"
   | "expenses"
+  | "veterinaries"
   | "cm"
   | "sellers"
   | "users"
@@ -58,6 +60,7 @@ const NAV_GROUPS: {
       { id: "overview", label: "Overview", icon: <BarChart3 className="h-4 w-4" /> },
       { id: "users", label: "Usuarios", icon: <Users className="h-4 w-4" /> },
       { id: "profiles", label: "QRs activos", icon: <QrCode className="h-4 w-4" /> },
+      { id: "veterinaries", label: "Veterinarias", icon: <Stethoscope className="h-4 w-4" /> },
       { id: "activity", label: "Escaneos", icon: <Activity className="h-4 w-4" /> },
     ],
   },

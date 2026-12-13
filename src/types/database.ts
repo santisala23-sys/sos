@@ -78,6 +78,8 @@ export interface QrProfile {
   /** Ficha clínica opcional (solo mascotas). */
   pet_breed?: string | null;
   pet_birth_date?: string | null;
+  /** Mascotas: veterinaria habitual cargada en activación. */
+  veterinary_id?: string | null;
   sensitive_data_consent_at?: string | null;
   sensitive_data_consent_version?: string | null;
   is_active: boolean;

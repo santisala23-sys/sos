@@ -100,6 +100,10 @@ export function PersonPetProfileForm({
   const [name, setName] = useState(profile?.beneficiary_name ?? "");
   const [petBreed, setPetBreed] = useState(profile?.pet_breed ?? "");
   const [petBirthDate, setPetBirthDate] = useState(profile?.pet_birth_date ?? "");
+  const [veterinaryId, setVeterinaryId] = useState(profile?.veterinary_id ?? "");
+  const [veterinaries, setVeterinaries] = useState<
+    { id: string; name: string; address: string; phone: string }[]
+  >([]);
   const [bloodType, setBloodType] = useState(profile?.blood_type ?? "");
   const [allergyItems, setAllergyItems] = useState(() => parseAllergies(profile?.allergies));
   const [medicalNotes, setMedicalNotes] = useState(profile?.medical_notes ?? "");
@@ -143,6 +147,14 @@ export function PersonPetProfileForm({
       })
       .catch(() => {});
   }, [isEditing, isPet]);
+
+  useEffect(() => {
+    if (!isPet) return;
+    void fetch("/api/veterinaries")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => setVeterinaries(data?.veterinaries ?? []))
+      .catch(() => {});
+  }, [isPet]);
 
   function chooseRelation(next: HolderRelation) {
     setRelation(next);
@@ -252,7 +264,11 @@ export function PersonPetProfileForm({
           }),
       instructions: instructions.trim(),
       ...(isPet
-        ? { pet_breed: petBreed.trim() || null, pet_birth_date: petBirthDate || null }
+        ? {
+            pet_breed: petBreed.trim() || null,
+            pet_birth_date: petBirthDate || null,
+            veterinary_id: veterinaryId || null,
+          }
         : {
             allergies: allergies.trim() || null,
             blood_type: bloodType || null,
@@ -399,6 +415,26 @@ export function PersonPetProfileForm({
                   max={new Date().toISOString().slice(0, 10)}
                 />
               </Field>
+              {veterinaries.length > 0 && (
+                <Field
+                  label="Veterinaria"
+                  hint="Opcional. Indica con qué veterinaria está asociado tu perro."
+                >
+                  <select
+                    value={veterinaryId}
+                    onChange={(e) => setVeterinaryId(e.target.value)}
+                    className={cn(fieldClass, "min-h-[50px]")}
+                  >
+                    <option value="">Sin veterinaria asignada</option>
+                    {veterinaries.map((vet) => (
+                      <option key={vet.id} value={vet.id}>
+                        {vet.name}
+                        {vet.address ? ` — ${vet.address}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              )}
             </FormSection>
           )}
         </>

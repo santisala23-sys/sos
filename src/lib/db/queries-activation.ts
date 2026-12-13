@@ -138,6 +138,7 @@ export async function claimActivationForUser(
     pet_breed?: string | null;
     pet_birth_date?: string | null;
     holder_relation?: HolderRelation | null;
+    veterinary_id?: string | null;
   },
 ): Promise<{ profile: QrProfile; activation: QrActivationRow }> {
   const code = normalizeActivationCode(rawCode);
@@ -202,6 +203,7 @@ export async function claimActivationForUser(
     pet_breed: profileData.pet_breed ?? null,
     pet_birth_date: profileData.pet_birth_date ?? null,
     holder_relation: profileData.holder_relation ?? null,
+    veterinary_id: profileData.veterinary_id ?? null,
   }).catch((error: unknown) => {
     // Dos personas activando el mismo código a la vez: el perfil de la segunda choca con el slug único.
     if (/duplicate key|unique/i.test(error instanceof Error ? error.message : "")) {
