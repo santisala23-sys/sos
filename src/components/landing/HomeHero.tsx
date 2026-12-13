@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { VetSocialProofBanner } from "@/components/landing/VetSocialProofBanner";
 import { botonContorno, botonPrimario, lead, wrap } from "@/components/landing/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -20,7 +21,8 @@ export function HomeHero() {
               <b className="rounded-full bg-petroleo px-2.5 py-1 font-medium text-amarillo">Lanzamiento</b>
               50% off y el primer año Pro incluido
             </a>
-            <h1 className="titulo-marca my-[22px] text-[clamp(52px,6.6vw,92px)]">
+            <VetSocialProofBanner />
+            <h1 className="titulo-marca mb-[22px] mt-4 text-[clamp(52px,6.6vw,92px)]">
               Si alguien lo encuentra, <span className="subrayado-marca">te enterás vos.</span>
             </h1>
             <p className={lead}>
