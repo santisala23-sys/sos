@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { VetSocialProofCard } from "@/components/landing/VetSocialProofCard";
 import { HowItWorksSteps } from "@/components/landing/HowItWorksSteps";
 import { botonPrimario, eyebrow, h2, lead, section, wrap } from "@/components/landing/ui";
 import { cn } from "@/lib/utils/cn";
@@ -146,6 +147,7 @@ export function HealthBookSection({
             ))}
           </ol>
           <Link href={cta.href} className={cn(botonPrimario, "!whitespace-normal text-center")}>{cta.label}</Link>
+          <VetSocialProofCard />
         </div>
         <div className="flex items-end justify-center">
           {TELEFONOS.map((tel) => (
