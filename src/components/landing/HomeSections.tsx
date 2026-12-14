@@ -147,7 +147,6 @@ export function HealthBookSection({
             ))}
           </ol>
           <Link href={cta.href} className={cn(botonPrimario, "!whitespace-normal text-center")}>{cta.label}</Link>
-          <VetSocialProofCard />
         </div>
         <div className="flex items-end justify-center">
           {TELEFONOS.map((tel) => (
@@ -161,6 +160,7 @@ export function HealthBookSection({
             />
           ))}
         </div>
+        <VetSocialProofCard />
       </div>
     </section>
   );

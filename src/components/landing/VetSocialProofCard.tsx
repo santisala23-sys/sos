@@ -14,28 +14,24 @@ const TOASTS = [
     badge: "Mañana",
   },
   {
-    kind: "verified" as const,
-    title: "Vacuna antirrábica",
-    detail: "Bruno · cargada por su veterinaria",
-    badge: "Verificada",
-  },
-  {
-    kind: "verified" as const,
-    title: "Control anual",
-    detail: "Luna · cargado por su veterinaria",
-    badge: "Verificada",
-  },
-  {
-    kind: "verified" as const,
+    kind: "reminder" as const,
     title: "Desparasitación",
-    detail: "Toby · cargada por su veterinaria",
-    badge: "Verificada",
+    detail: "Bruno tiene turno mañana",
+    badge: "Turno",
+  },
+  {
+    kind: "verified" as const,
+    title: "¡Gracias, Tobi!",
+    detail: "Por tu visita en Veterinaria San Roque",
+    badge: "Visita",
   },
 ];
 
+/** Pausa mínima entre avisos, para que un scroll rápido no los muestre juntos. */
+const TOAST_GAP_MS = 350;
+
 export function VetSocialProofCard() {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [active, setActive] = useState(false);
   const [count, setCount] = useState(TARGET_COUNT);
   const ranRef = useRef(false);
 
@@ -50,7 +46,6 @@ export function VetSocialProofCard() {
     function run() {
       if (ranRef.current) return;
       ranRef.current = true;
-      setActive(true);
       if (reduce) {
         setCount(TARGET_COUNT);
         return;
@@ -85,35 +80,44 @@ export function VetSocialProofCard() {
     return () => io.disconnect();
   }, []);
 
+  const listRef = useRef<HTMLDivElement | null>(null);
+  const [reached, setReached] = useState(0);
+  const [shown, setShown] = useState(0);
+
+  // Cada aviso se habilita cuando la lista sube un poco más en la pantalla.
+  useEffect(() => {
+    function onScroll() {
+      const el = listRef.current;
+      if (!el) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setReached(TOASTS.length);
+        setShown(TOASTS.length);
+        return;
+      }
+      const top = el.getBoundingClientRect().top / window.innerHeight;
+      const n = TOASTS.filter((_, i) => top < 0.9 - i * 0.16).length;
+      setReached((prev) => Math.max(prev, n));
+    }
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (shown >= reached) return;
+    const id = window.setTimeout(() => setShown((n) => n + 1), shown === 0 ? 0 : TOAST_GAP_MS);
+    return () => window.clearTimeout(id);
+  }, [reached, shown]);
+
   return (
     <div
       ref={rootRef}
-      className={cn(
-        "sv-card mt-8 max-w-[540px] rounded-[28px] border border-[#E7E3F3] bg-white p-7 shadow-[0_18px_40px_-24px_rgba(100,101,254,.45)]",
-        active && "sv-on",
-      )}
+      className="grid items-center gap-7 rounded-[28px] border border-[#E7E3F3] bg-white p-7 shadow-[0_18px_40px_-24px_rgba(100,101,254,.45)] lg:col-span-2 lg:grid-cols-[.9fr_1.1fr] lg:gap-[60px] lg:p-10"
     >
-      <style>{`
-        .sv-toast {
-          opacity: 0;
-          transform: translateY(14px);
-        }
-        .sv-on .sv-toast {
-          animation: svToastIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
-        }
-        .sv-on .sv-toast:nth-child(1) { animation-delay: 0s; }
-        .sv-on .sv-toast:nth-child(2) { animation-delay: 0.45s; }
-        .sv-on .sv-toast:nth-child(3) { animation-delay: 0.9s; }
-        .sv-on .sv-toast:nth-child(4) { animation-delay: 1.35s; }
-        @keyframes svToastIn {
-          to { opacity: 1; transform: none; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .sv-toast { opacity: 1; transform: none; }
-          .sv-on .sv-toast { animation: none; }
-        }
-      `}</style>
-
       <div className="flex items-center gap-[18px]">
         <span
           className="min-w-[1.2ch] text-[68px] font-extrabold leading-none tracking-tight text-[#6465FE]"
@@ -127,48 +131,51 @@ export function VetSocialProofCard() {
         </p>
       </div>
 
-      <p className="mb-3 mt-[22px] text-[13px] font-bold uppercase tracking-[0.1em] text-[#6465FE]">
-        Así te llega cada visita
-      </p>
+      <div ref={listRef}>
+        <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.1em] text-[#6465FE]">
+          Así te llega cada visita
+        </p>
 
-      <div className="flex flex-col gap-2.5">
-        {TOASTS.map((toast) => (
-          <div
-            key={toast.title + toast.detail}
-            className={cn(
-              "sv-toast flex items-center gap-3 rounded-2xl px-3.5 py-3",
-              toast.kind === "reminder" ? "bg-amber-50/90 ring-1 ring-amber-200/80" : "bg-[#F6F4FB]",
-            )}
-          >
-            <span
+        <div className="flex flex-col gap-2.5">
+          {TOASTS.map((toast, i) => (
+            <div
+              key={toast.title + toast.detail}
               className={cn(
-                "flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full",
-                toast.kind === "reminder" ? "bg-amber-500" : "bg-[#6465FE]",
+                "flex items-center gap-3 rounded-2xl px-3.5 py-3 transition-[opacity,transform] duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]",
+                i < shown ? "translate-x-0 opacity-100" : "translate-x-16 opacity-0",
+                toast.kind === "reminder" ? "bg-amber-50/90 ring-1 ring-amber-200/80" : "bg-[#F6F4FB]",
               )}
-              aria-hidden
             >
-              {toast.kind === "reminder" ? (
-                <Bell className="h-[17px] w-[17px] text-crema" strokeWidth={2.4} />
-              ) : (
-                <Check className="h-[18px] w-[18px] text-crema" strokeWidth={2.6} />
-              )}
-            </span>
-            <div className="min-w-0 flex-1">
-              <strong className="block text-[15px] text-petroleo">{toast.title}</strong>
-              <span className="text-sm text-[#4E7480]">{toast.detail}</span>
+              <span
+                className={cn(
+                  "flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full",
+                  toast.kind === "reminder" ? "bg-amber-500" : "bg-[#6465FE]",
+                )}
+                aria-hidden
+              >
+                {toast.kind === "reminder" ? (
+                  <Bell className="h-[17px] w-[17px] text-crema" strokeWidth={2.4} />
+                ) : (
+                  <Check className="h-[18px] w-[18px] text-crema" strokeWidth={2.6} />
+                )}
+              </span>
+              <div className="min-w-0 flex-1">
+                <strong className="block text-[15px] text-petroleo">{toast.title}</strong>
+                <span className="text-sm text-[#4E7480]">{toast.detail}</span>
+              </div>
+              <em
+                className={cn(
+                  "ml-auto shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold not-italic",
+                  toast.kind === "reminder"
+                    ? "bg-amarillo text-petroleo"
+                    : "bg-menta text-petroleo",
+                )}
+              >
+                {toast.badge}
+              </em>
             </div>
-            <em
-              className={cn(
-                "ml-auto shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold not-italic",
-                toast.kind === "reminder"
-                  ? "bg-amarillo text-petroleo"
-                  : "bg-menta text-petroleo",
-              )}
-            >
-              {toast.badge}
-            </em>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
     </div>
   );
