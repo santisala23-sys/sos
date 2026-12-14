@@ -6,7 +6,7 @@ type VetSocialProofBannerProps = {
   className?: string;
 };
 
-/** Prueba social veterinarias — hero home. */
+/** Acceso a la libreta veterinaria — hero home. */
 export function VetSocialProofBanner({ className }: VetSocialProofBannerProps) {
   return (
     <Link
@@ -23,8 +23,8 @@ export function VetSocialProofBanner({ className }: VetSocialProofBannerProps) {
         <ShieldCheck className="h-4 w-4" strokeWidth={2.25} />
       </span>
       <span>
-        <strong className="font-semibold text-violet-800">+7 veterinarias</strong>
-        {" ya cargan vacunas y visitas con SOSme"}
+        <strong className="font-semibold text-violet-800">Tu veterinaria</strong>
+        {" puede cargar vacunas y visitas en SOSme"}
       </span>
     </Link>
   );

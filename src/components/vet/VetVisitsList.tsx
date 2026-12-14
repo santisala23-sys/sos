@@ -131,7 +131,7 @@ export function VetVisitsList({
           {visit.verified_by_vet ? (
             <p className="mt-2 inline-flex flex-wrap items-center gap-1.5 text-xs font-medium text-emerald-700">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden />
-              Verificado por veterinario
+              Cargado por veterinario
               {visit.vet_name
                 ? ` · ${visit.vet_name}${
                     visit.vet_license ? ` (Mat. ${visit.vet_license})` : ""

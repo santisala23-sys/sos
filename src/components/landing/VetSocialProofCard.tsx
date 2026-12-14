@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Bell, Check } from "lucide-react";
+import { Bell, Check, Stethoscope } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
-
-const TARGET_COUNT = 7;
 
 const TOASTS = [
   {
@@ -31,55 +29,6 @@ const TOASTS = [
 const TOAST_GAP_MS = 350;
 
 export function VetSocialProofCard() {
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const [count, setCount] = useState(TARGET_COUNT);
-  const ranRef = useRef(false);
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el || ranRef.current) return;
-
-    const reduce =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    function run() {
-      if (ranRef.current) return;
-      ranRef.current = true;
-      if (reduce) {
-        setCount(TARGET_COUNT);
-        return;
-      }
-      setCount(0);
-      let t0: number | null = null;
-      const duration = 900;
-      function step(t: number) {
-        if (t0 === null) t0 = t;
-        const p = Math.min((t - t0) / duration, 1);
-        const eased = 1 - Math.pow(1 - p, 3);
-        setCount(Math.round(TARGET_COUNT * eased));
-        if (p < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    if (typeof IntersectionObserver === "undefined") {
-      run();
-      return;
-    }
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          run();
-          io.disconnect();
-        }
-      },
-      { threshold: 0.35 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
   const listRef = useRef<HTMLDivElement | null>(null);
   const [reached, setReached] = useState(0);
   const [shown, setShown] = useState(0);
@@ -115,25 +64,20 @@ export function VetSocialProofCard() {
 
   return (
     <div
-      ref={rootRef}
       className="grid items-center gap-7 rounded-[28px] border border-[#E7E3F3] bg-white p-7 shadow-[0_18px_40px_-24px_rgba(100,101,254,.45)] lg:col-span-2 lg:grid-cols-[.9fr_1.1fr] lg:gap-[60px] lg:p-10"
     >
       <div className="flex items-center gap-[18px]">
-        <span
-          className="min-w-[1.2ch] text-[68px] font-extrabold leading-none tracking-tight text-[#6465FE]"
-          aria-hidden
-        >
-          {count}
+        <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-[#6465FE] text-crema" aria-hidden>
+          <Stethoscope className="h-8 w-8" strokeWidth={2} />
         </span>
         <p className="m-0 text-lg leading-snug text-petroleo">
-          <b className="font-bold">veterinarias</b> ya cargan vacunas y visitas con SOSme
-          <span className="sr-only"> ({TARGET_COUNT} veterinarias)</span>
+          <b className="font-bold">Tu veterinaria</b> puede cargar vacunas y visitas en SOSme
         </p>
       </div>
 
       <div ref={listRef}>
         <p className="mb-3 text-[13px] font-bold uppercase tracking-[0.1em] text-[#6465FE]">
-          Así te llega cada visita
+          Ejemplo de los avisos
         </p>
 
         <div className="flex flex-col gap-2.5">

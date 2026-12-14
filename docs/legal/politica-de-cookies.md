@@ -1,7 +1,7 @@
 # Política de Cookies y Tecnologías Similares — SOSme
 
-**Versión:** 1.0  
-**Fecha de vigencia:** 30 de junio de 2026
+**Versión:** 1.1  
+**Fecha de vigencia:** 14 de diciembre de 2026
 
 ## Índice
 
@@ -63,7 +63,7 @@ Podés revocar permisos desde la configuración del navegador o desuscribirte de
 |---------|--------|-----------|
 | **Google** | Login OAuth | Autenticación; sujetas a [políticas de Google](https://policies.google.com/privacy) |
 | **Google Tag Manager / Analytics** | Solo si aceptás cookies de analytics | Medición de uso del sitio; requiere consentimiento explícito |
-| **Google Maps** | Al abrir enlace de ubicación | Mapa externo; no embebemos API con tracking propio |
+| **Google Maps** | Al abrir un enlace de ubicación, y al confirmar la dirección de envío en la compra | Mostrar el mapa. En la compra el mapa se muestra dentro de la página y Google puede usar sus propias cookies, aunque hayas elegido solo las necesarias. Podés evitarlo escribiendo la dirección sin elegir una sugerencia |
 
 No usamos cookies de publicidad. Las de analytics solo se activan si las aceptás en el banner.
 

@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 const LIBRETA = [
   ["Abrís la libreta y compartís el QR", "Desde el panel ves vacunas, próximas dosis e historial. El acceso del veterinario es otro QR, distinto al de la chapita, y dura 24 horas."],
   ["El veterinario ve el historial y carga la visita", "Con el enlace temporal consulta el historial, elige el tipo de control y registra qué hizo e indicaciones para el hogar."],
-  ["Te avisamos y queda guardado", "Recibís una notificación al instante. Tocás y volvés a la libreta con la visita ya cargada y verificada."],
+  ["Te avisamos y queda guardado", "Recibís una notificación al instante. Tocás y volvés a la libreta con la visita ya cargada."],
 ];
 
 export default async function MascotasServicePage() {

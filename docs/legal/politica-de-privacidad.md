@@ -1,8 +1,8 @@
 # Política de Privacidad — SOSme
 
-**Versión:** 1.3  
-**Fecha de vigencia:** 3 de noviembre de 2026  
-**Última actualización:** 3 de noviembre de 2026
+**Versión:** 1.4  
+**Fecha de vigencia:** 14 de diciembre de 2026  
+**Última actualización:** 14 de diciembre de 2026
 
 ## Índice
 
@@ -78,6 +78,11 @@ Tratamos datos con licitud, lealtad, finalidad determinada, proporcionalidad, ca
 | **Auditoría seguridad** | Login fallido, rate limit, acceso admin | Usuarios | Prevención fraude | Interés legítimo | **12 meses** | Admin |
 | **Rate limiting** | Clave bucket, contador, ventana temporal | — | Protección abuso | Interés legítimo | **24 horas** rolling | Neon |
 | **Consentimientos legales** | `accepted_terms_at`, versión política, consentimiento datos sensibles | Tutor | Prueba de cumplimiento | Obligación legal / consentimiento | **5 años** tras baja | Neon |
+| **Compras en la tienda** | Nombre, email, teléfono, dirección de envío, productos, importes, forma y estado del pago | Comprador (con o sin cuenta) | Preparar, cobrar, entregar y facturar el pedido | Ejecución de la compra; obligación legal (facturación) | El que exijan las normas fiscales y de consumo | Vercel, Neon, proveedor de correo, Mercado Pago si se elige, correo o transporte |
+| **Solicitudes de arrepentimiento** | Nombre, email, número de pedido, mensaje | Comprador | Gestionar la devolución | Obligación legal (Ley 24.240) | El que exijan las normas de consumo | Vercel, Neon, proveedor de correo |
+| **Consultas de soporte** | Mensaje, teléfono si se informa, página desde la que se envió | Tutor | Responder consultas y reclamos | Ejecución del servicio | Mientras la cuenta esté activa | Vercel, Neon |
+| **Datos del veterinario** | Nombre y matrícula que escribe al cargar una visita (SOSme no los verifica) | Veterinario | Identificar quién cargó la visita | Consentimiento | Igual que el perfil de la mascota | Tutor |
+| **Colaboradores de contenido** | Nombre, fotos y videos que suben | Colaborador invitado | Producir publicaciones de SOSme | Consentimiento | Hasta que pida su eliminación o finalice la colaboración | Google (Drive), redes sociales si se publica |
 
 *Los plazos detallados y procedimientos de eliminación están en la [Política de Retención y Eliminación](/retencion-datos).*
 
@@ -90,7 +95,11 @@ Tratamos datos con licitud, lealtad, finalidad determinada, proporcionalidad, ca
 | **Vercel Inc.** | Hosting, edge, ejecución serverless | EE.UU. / global | Tráfico HTTP, cookies sesión, logs infra |
 | **Neon Tech** | Base de datos PostgreSQL | EE.UU. (US East) | Todos los datos persistentes |
 | **Google LLC** | OAuth 2.0 (opcional) | EE.UU. / global | Email, nombre, avatar si usás «Continuar con Google» |
-| **Google Maps** | Enlaces externos a mapas (no API embebida con tracking propio) | Global | Solo coordenadas en URL al abrir enlace |
+| **Google Maps** | Enlaces a mapas y mapa que confirma la dirección de envío al comprar | Global | Coordenadas o dirección buscada, y datos técnicos del navegador |
+| **Georef (datos.gob.ar)** | Sugerencias de direcciones al comprar | Argentina | Texto de la dirección que se escribe |
+| **Google Drive** | Almacenamiento de fotos y videos de colaboradores | EE.UU. / global | Archivos subidos |
+| **Proveedor de correo** | Envío de mails de cuenta y de pedidos | Puede estar fuera de Argentina | Email, nombre y contenido del mail |
+| **Mercado Pago** | Cobro online, cuando se elige | Argentina / global | Datos del pedido y del pago |
 | **Webhook configurable** | Integración alertas (`ALERT_WEBHOOK_URL`) | Definido por Operador | Payload de alertas |
 | **Push services** | Entrega Web Push (navegador/OS) | Según dispositivo | Notificaciones |
 
@@ -123,7 +132,7 @@ Podés ejercer **Acceso, Rectificación, Cancelación, Oposición**, revocar con
 - Derecho que querés ejercer
 - Acreditación de identidad razonable
 
-Respondemos en un plazo máximo de **10 días corridos** (Ley 25.326), prorrogables 5 días si es complejo.
+Según la Ley 25.326, respondemos los pedidos de **acceso** dentro de los **10 días corridos**, y los de **rectificación, actualización o supresión** dentro de los **5 días hábiles**.
 
 **Eliminación de cuenta:** podés solicitar la baja desde tu panel de control. Ver [Política de Retención](/retencion-datos).
 

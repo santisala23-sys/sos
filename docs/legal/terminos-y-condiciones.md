@@ -1,8 +1,8 @@
 # Términos y Condiciones de Uso — SOSme
 
-**Versión:** 1.7  
-**Fecha de vigencia:** 4 de diciembre de 2026  
-**Última actualización:** 4 de diciembre de 2026
+**Versión:** 1.8  
+**Fecha de vigencia:** 14 de diciembre de 2026  
+**Última actualización:** 14 de diciembre de 2026
 
 ## Índice
 
@@ -331,6 +331,6 @@ Además de nuestros canales de contacto, podés presentar un reclamo ante la aut
 
 ## 20. Contacto
 
-Consultas sobre estos Términos: **somososme@gmail.com**
+Consultas y reclamos: área de **Atención al Cliente**, lunes a viernes de 9 a 18 h (hora de Argentina), en **somososme@gmail.com** o desde [Contacto](/contacto).
 
 Ejercicio de derechos de protección de datos (ARCO): ver [Política de Privacidad](/privacidad) y [Política de Retención y Eliminación](/retencion-datos).

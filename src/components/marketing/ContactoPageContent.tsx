@@ -127,6 +127,10 @@ export function ContactoPageContent({ loggedIn = false }: ContactoPageContentPro
                   Completá el formulario y te abrimos el chat con SOSme con tu
                   consulta ya escrita. Respondemos a la brevedad.
                 </p>
+                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-violet-100">
+                  Consultas y reclamos: área de Atención al Cliente, lunes a viernes de 9 a 18 h. También
+                  por mail a {CONTACT_EMAIL}.
+                </p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <span className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold backdrop-blur-sm">
                     <Clock3 className="h-4 w-4" aria-hidden />
