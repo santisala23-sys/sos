@@ -92,7 +92,7 @@ export function QrCodeDisplay({ slug, beneficiaryName }: QrCodeDisplayProps) {
       text-align: center;
     }
     h1 { font-size: 22px; margin: 0 0 8px; }
-    .brand { font-size: 13px; color: #6d28d9; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+    .brand { font-size: 13px; color: #6465fe; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
     .sub { color: #525252; font-size: 14px; margin: 0 0 20px; }
     .qr {
       display: inline-block;

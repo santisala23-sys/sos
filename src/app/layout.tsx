@@ -1,18 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin", "latin-ext"],
-  variable: "--font-plus-jakarta",
-  display: "swap",
-});
 import { GoogleTagManager } from "@/components/analytics/GoogleTagManager";
 import { getAppUrl } from "@/lib/utils/app-url";
 import { CookieConsentBanner } from "@/components/legal/CookieConsentBanner";
 import { FloatingWhatsAppButton } from "@/components/shared/FloatingWhatsAppButton";
 import { MobileNavigationLoading } from "@/components/shared/MobileNavigationLoading";
-import { MarketingBackground } from "@/components/marketing/MarketingBackground";
+import { clash, pramukh } from "@/components/landing/fonts";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getAppUrl()),
@@ -61,7 +55,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f6f4fb",
+  themeColor: "#fffff5",
 };
 
 export default function RootLayout({
@@ -70,15 +64,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className={`h-full ${plusJakarta.variable}`}>
+    <html lang="es" className={`h-full ${clash.variable} ${pramukh.variable}`}>
       <body className="min-h-full flex flex-col bg-background font-sans text-foreground antialiased">
-        <MarketingBackground>
+        <div className="relative flex min-h-dvh flex-1 flex-col overflow-clip">
           <GoogleTagManager />
           {children}
           <MobileNavigationLoading />
           <FloatingWhatsAppButton />
           <CookieConsentBanner />
-        </MarketingBackground>
+        </div>
       </body>
     </html>
   );

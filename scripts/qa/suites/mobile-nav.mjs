@@ -21,7 +21,7 @@ export default async function mobileNavSuite(ctx) {
     );
 
     for (const file of [
-      "src/components/marketing/MarketingNavbar.tsx",
+      "src/components/landing/HomeNav.tsx",
       "src/components/auth/AuthNavbar.tsx",
       "src/components/dashboard/DashboardNavbar.tsx",
     ]) {

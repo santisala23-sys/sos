@@ -1,15 +1,21 @@
-import { MarketingFooter } from "@/components/marketing/MarketingFooter";
-import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
+import type { Metadata } from "next";
+import { HomeFooter } from "@/components/landing/HomeClosing";
+import { HomeNav } from "@/components/landing/HomeNav";
+import { TemaMarca } from "@/components/landing/TemaMarca";
 import { StoreCatalogSection } from "@/components/store/StoreCatalogSection";
+
+export const metadata: Metadata = { title: "Tienda" };
 
 export default async function TiendaPage() {
   return (
-    <>
-      <MarketingNavbar variant="subpage" />
-      <main>
+    <TemaMarca>
+      <HomeNav base="/" comprarHref="#catalogo" />
+      <main className="flex-1">
         <StoreCatalogSection />
       </main>
-      <MarketingFooter />
-    </>
+      <div className="bg-petroleo">
+        <HomeFooter base="/" />
+      </div>
+    </TemaMarca>
   );
 }

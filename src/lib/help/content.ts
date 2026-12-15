@@ -1,3 +1,5 @@
+import { FREE_SHIPPING_LABEL } from "@/lib/store/shipping";
+
 export type HelpFaqItem = {
   id: string;
   question: string;
@@ -128,6 +130,29 @@ export const HELP_FAQ: HelpFaqItem[] = [
       "Al activar un producto SOSme incluís 12 meses de Plan Pro sin cargo: hasta 4 co-tutores y, en mascotas, la libreta sanitaria. Para renovar cuesta lo mismo que el producto que compraste. Si no lo renovás, el perfil de emergencia sigue funcionando (QR, alertas, ubicación y chat) con hasta 2 co-tutores; en mascotas la libreta sanitaria queda en pausa y los datos se conservan.",
   },
   {
+    id: "faq-comprar",
+    question: "¿Cómo compro un producto y cómo lo pago?",
+    answer: `En la Tienda agregás los productos al carrito y completás tus datos; no hace falta crear una cuenta. Podés pagar por transferencia o, si está disponible en ese momento, con Mercado Pago. Elegís envío o retiro (en CABA o Valentín Alsina). ${FREE_SHIPPING_LABEL}; en los demás envíos cotizamos el costo y te avisamos el total antes de que pagues.`,
+  },
+  {
+    id: "faq-pedido-seguimiento",
+    question: "¿Cómo sigo mi pedido?",
+    answer:
+      "Con el enlace de tu pedido, que ves al terminar la compra. Guardalo: ahí aparece el estado, el detalle y lo que falte pagar. Si tenés una duda, desde esa misma pantalla podés escribirnos por WhatsApp.",
+  },
+  {
+    id: "faq-arrepentimiento",
+    question: "¿Puedo arrepentirme de una compra?",
+    answer:
+      "Sí. Tenés 10 días corridos desde la compra o desde que recibís el producto, sin dar motivos. Usá el Botón de arrepentimiento, al pie de la página de inicio.",
+  },
+  {
+    id: "faq-veterinaria",
+    question: "¿Puedo asociar mi mascota a una veterinaria?",
+    answer:
+      "Sí, es opcional. Al activar o editar el perfil de la mascota, si hay veterinarias disponibles vas a ver el campo Veterinaria para elegir la tuya.",
+  },
+  {
     id: "faq-ubicacion",
     question: "¿Siempre llega la ubicación exacta?",
     answer:
@@ -178,7 +203,7 @@ export const HELP_MANUAL: HelpManualChapter[] = [
         id: "acceso-login",
         title: "Iniciar sesión",
         paragraphs: [
-          "Entrá a sosme.com.ar y tocá Iniciar sesión (arriba a la derecha) o Crear cuenta si todavía no tenés usuario.",
+          "Entrá a sosme.com.ar y tocá Mi panel, arriba (en el celular está dentro del menú). Ahí iniciás sesión o creás tu cuenta si todavía no tenés usuario.",
           "Una vez dentro, el menú te lleva a Panel. Esa es tu pantalla principal de tutor.",
         ],
       },

@@ -4,13 +4,13 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
-  Clock3,
   Mail,
   MessageCircle,
   Sparkles,
   Users,
 } from "lucide-react";
-import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
+import { HomeNav } from "@/components/landing/HomeNav";
+import { eyebrow, lead } from "@/components/landing/ui";
 import { Button } from "@/components/ui/Button";
 import {
   CONTACT_EMAIL,
@@ -100,50 +100,22 @@ export function ContactoPageContent({ loggedIn = false }: ContactoPageContentPro
 
   return (
     <>
-      {!loggedIn && <MarketingNavbar variant="subpage" />}
+      {!loggedIn && <HomeNav base="/" comprarHref="/#catalogo" />}
 
       <main>
-        <section className="relative overflow-hidden px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-12 lg:px-8">
-          <div className="mx-auto max-w-[88rem]">
-            <div className="relative overflow-hidden rounded-[2rem] border border-white/90 bg-gradient-to-br from-violet-600 via-violet-700 to-indigo-800 px-6 py-10 text-white shadow-2xl shadow-violet-600/30 sm:px-10 sm:py-14">
-              <div
-                className="pointer-events-none absolute inset-0 opacity-20"
-                aria-hidden
-                style={{
-                  backgroundImage:
-                    "radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.35) 1px, transparent 0)",
-                  backgroundSize: "24px 24px",
-                }}
-              />
-              <div className="relative max-w-3xl">
-                <p className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.18em] text-violet-100">
-                  <MessageCircle className="h-3.5 w-3.5" aria-hidden />
-                  Contacto SOSme
-                </p>
-                <h1 className="mt-5 text-4xl font-black tracking-tight sm:text-5xl">
-                  Hablemos por WhatsApp
-                </h1>
-                <p className="mt-4 max-w-2xl text-lg leading-relaxed text-violet-100">
-                  Completá el formulario y te abrimos el chat con SOSme con tu
-                  consulta ya escrita. Respondemos a la brevedad.
-                </p>
-                <p className="mt-3 max-w-2xl text-sm leading-relaxed text-violet-100">
-                  Consultas y reclamos: área de Atención al Cliente, lunes a viernes de 9 a 18 h. También
-                  por mail a {CONTACT_EMAIL}.
-                </p>
-                <div className="mt-8 flex flex-wrap gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold backdrop-blur-sm">
-                    <Clock3 className="h-4 w-4" aria-hidden />
-                    Respuesta humana, sin bots
-                  </span>
-                  <span className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-sm font-semibold backdrop-blur-sm">
-                    <Sparkles className="h-4 w-4" aria-hidden />
-                    Más perfiles, tienda y marcas
-                  </span>
-                </div>
-              </div>
-            </div>
-          </div>
+        <section className="mx-auto max-w-[88rem] px-4 pb-8 pt-9 sm:px-6 sm:pb-10 lg:px-8 lg:pt-16">
+          <p className={cn(eyebrow, "text-violeta")}>Contacto SOSme</p>
+          <h1 className="titulo-marca mt-4">
+            Hablemos por <span className="subrayado-marca">WhatsApp</span>
+          </h1>
+          <p className={cn(lead, "mt-5")}>
+            Completá el formulario y te abrimos el chat con SOSme con tu consulta ya
+            escrita. Respondemos a la brevedad.
+          </p>
+          <p className="mt-3 max-w-2xl text-sm leading-relaxed">
+            Consultas y reclamos: área de Atención al Cliente, lunes a viernes de 9 a 18 h.
+            También por mail a {CONTACT_EMAIL}.
+          </p>
         </section>
 
         <section className="mx-auto max-w-[88rem] px-4 pb-24 sm:px-6 lg:px-8">

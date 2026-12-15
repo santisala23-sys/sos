@@ -381,7 +381,7 @@ export function EmergencyProfileView({
   }
 
   if (!mounted) {
-    return <div className="min-h-dvh bg-[#f6f4fb]" />;
+    return <div className="min-h-dvh bg-crema" />;
   }
 
   return (

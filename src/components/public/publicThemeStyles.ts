@@ -4,7 +4,7 @@ export function publicThemeStyles(isLight: boolean) {
   return {
     page: cn(
       "relative mx-auto min-h-dvh max-w-lg overflow-x-clip",
-      isLight ? "bg-[#f6f4fb] text-neutral-900" : "bg-neutral-950 text-white",
+      isLight ? "bg-crema text-neutral-900" : "tema-oscuro bg-neutral-950 text-white",
     ),
     headerAssistance: cn(
       "relative border-b px-5 pb-6 pt-10 text-center shadow-lg",

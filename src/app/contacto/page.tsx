@@ -1,5 +1,6 @@
 import { ContactoPageContent } from "@/components/marketing/ContactoPageContent";
-import { MarketingFooter } from "@/components/marketing/MarketingFooter";
+import { HomeFooter } from "@/components/landing/HomeClosing";
+import { TemaMarca } from "@/components/landing/TemaMarca";
 import { DashboardNavbar } from "@/components/dashboard/DashboardNavbar";
 import { getSession } from "@/lib/auth/session";
 
@@ -8,10 +9,14 @@ export default async function ContactoPage() {
   const loggedIn = Boolean(session);
 
   return (
-    <>
+    <TemaMarca>
       {loggedIn ? <DashboardNavbar /> : null}
       <ContactoPageContent loggedIn={loggedIn} />
-      {!loggedIn && <MarketingFooter />}
-    </>
+      {!loggedIn && (
+        <div className="bg-petroleo">
+          <HomeFooter base="/" />
+        </div>
+      )}
+    </TemaMarca>
   );
 }

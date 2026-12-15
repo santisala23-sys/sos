@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { MarkdownContent } from "@/components/legal/MarkdownContent";
 import { LegalFooter } from "@/components/legal/LegalFooter";
-import { MarketingNavbar } from "@/components/marketing/MarketingNavbar";
+import { HomeFooter } from "@/components/landing/HomeClosing";
+import { HomeNav } from "@/components/landing/HomeNav";
+import { TemaMarca } from "@/components/landing/TemaMarca";
 import {
   LEGAL_DOCUMENTS,
   type LegalDocumentSlug,
@@ -22,8 +24,8 @@ export async function LegalPage({ slug }: LegalPageProps) {
   const doc = await loadLegalDocument(slug);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <MarketingNavbar variant="subpage" />
+    <TemaMarca>
+      <HomeNav base="/" comprarHref="/#catalogo" />
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
         <MarkdownContent source={doc.content} />
@@ -32,7 +34,10 @@ export async function LegalPage({ slug }: LegalPageProps) {
         </p>
       </main>
 
-      <LegalFooter legalName={doc.legalName} />
-    </div>
+      <LegalFooter compact legalName={doc.legalName} />
+      <div className="bg-petroleo">
+        <HomeFooter base="/" />
+      </div>
+    </TemaMarca>
   );
 }
