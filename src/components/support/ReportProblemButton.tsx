@@ -62,8 +62,14 @@ export function ReportProblemButton() {
     return () => window.removeEventListener(ABRIR_REPORTE, openFromLink);
   }, []);
 
-  // En la libreta tapa botones en el celular.
-  if (pathname.endsWith("/libreta")) return null;
+  // En la libreta y en la actividad tapa botones en el celular.
+  if (
+    pathname.endsWith("/libreta") ||
+    pathname.startsWith("/dashboard/actividad") ||
+    pathname.startsWith("/dashboard/logs")
+  ) {
+    return null;
+  }
 
   function open() {
     setError(null);

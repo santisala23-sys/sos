@@ -373,7 +373,11 @@ export async function listScanLogsForUser(
   await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
-    SELECT sl.*, qp.beneficiary_name, qp.slug
+    SELECT sl.*, qp.beneficiary_name, qp.slug,
+      (
+        SELECT COUNT(*)::int FROM scan_messages sm
+        WHERE sm.scan_log_id = sl.id AND sm.sender = 'public'
+      ) AS public_messages
     FROM scan_logs sl
     JOIN qr_profiles qp ON qp.id = sl.profile_id
     WHERE qp.tutor_id = ${userId}
@@ -389,6 +393,20 @@ export async function listScanLogsForUser(
     LIMIT ${limit}
   `;
   return rows as ScanLogWithProfile[];
+}
+
+/** Sin control de permisos: llamar después de comprobar que puede ver el perfil. */
+export async function findQrProfileAvatar(
+  profileId: string,
+): Promise<{ b64: string; mime: string } | null> {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT encode(avatar_data, 'base64') AS b64, avatar_mime AS mime
+    FROM qr_profiles
+    WHERE id = ${profileId} AND avatar_data IS NOT NULL
+  `;
+  const row = rows[0] as { b64: string; mime: string | null } | undefined;
+  return row ? { b64: row.b64, mime: row.mime ?? "image/jpeg" } : null;
 }
 
 export async function countUnreadScanLogsForUser(userId: string): Promise<number> {

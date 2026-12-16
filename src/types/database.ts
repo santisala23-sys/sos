@@ -160,6 +160,8 @@ export interface ScanLog {
 export type ScanLogWithProfile = ScanLog & {
   beneficiary_name: string;
   slug: string;
+  /** Solo en la lista de actividad. */
+  public_messages?: number;
 };
 
 export type QrProfileInsert = Pick<
