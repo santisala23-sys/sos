@@ -21,7 +21,7 @@
 
 Esta Política establece cuánto tiempo conservamos datos personales en SOSme y cómo podés solicitar su eliminación o exportación.
 
-**Responsable:** {{legal_name}} — {{privacy_email}}
+**Contacto:** {{privacy_email}}
 
 ## 2. Plazos de retención por categoría
 

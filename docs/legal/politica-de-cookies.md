@@ -25,7 +25,7 @@ Las **cookies** son archivos pequeños que el navegador guarda en tu dispositivo
 
 ## 2. Quién las utiliza
 
-**{{legal_name}}** opera SOSme en {{website_url}}
+**SOSme** funciona en {{website_url}}
 
 ## 3. Inventario detallado
 

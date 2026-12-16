@@ -34,7 +34,7 @@ export async function LegalPage({ slug }: LegalPageProps) {
         </p>
       </main>
 
-      <LegalFooter compact legalName={doc.legalName} />
+      <LegalFooter compact />
       <div className="bg-petroleo">
         <HomeFooter base="/" />
       </div>

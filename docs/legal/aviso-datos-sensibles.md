@@ -18,8 +18,7 @@ Este aviso aplica cuando un **Tutor** carga en un perfil de tipo **persona** dat
 
 ## 2. Identificación del Operador
 
-**Responsable del tratamiento:** {{legal_name}}
-**Domicilio:** {{address}}
+**Responsable del tratamiento:** SOSme
 **Contacto privacidad:** somososme@gmail.com
 
 ## 3. Finalidad

@@ -95,11 +95,6 @@ export function HomeFooter({ base = "" }: { base?: string }) {
           <Link href="/arrepentimiento" className="inline-flex rounded-full border-2 border-crema px-5 py-2.5 font-medium">
             Botón de arrepentimiento
           </Link>
-          {/* Data Fiscal (F960/D): enlace e imagen que entrega ARCA. */}
-          <a href="http://qr.afip.gob.ar/?qr=rjtLYuO3mfaglv7GMT0rGw,," target="_blank" rel="noopener noreferrer">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="https://www.afip.gob.ar/images/f960/DATAWEB.jpg" alt="Data Fiscal" width={60} height={82} loading="lazy" />
-          </a>
         </div>
         <div className="col-span-2 flex justify-between border-t border-crema/15 pt-[22px] text-[13px] opacity-70 lg:col-span-4">
           <span>© {new Date().getFullYear()} SOSme</span>

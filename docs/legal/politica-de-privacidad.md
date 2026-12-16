@@ -25,9 +25,7 @@
 
 | Campo | Dato |
 |-------|------|
-| Responsable | **{{legal_name}}** |
-| CUIT/CUIL | **{{cuit}}** |
-| Domicilio | **{{address}}** |
+| Responsable | **SOSme** |
 | Email privacidad / ARCO | **{{privacy_email}}** |
 | Sitio web | {{website_url}} |
 

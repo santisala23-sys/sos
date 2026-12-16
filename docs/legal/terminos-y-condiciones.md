@@ -31,7 +31,7 @@
 
 ## 1. Identificación del prestador
 
-El servicio **SOSme** (en adelante, el **Servicio**) es operado por **{{legal_name}}** (en adelante, el **Operador**), con domicilio en **{{address}}**, CUIT/CUIL **{{cuit}}**.
+El servicio **SOSme** (en adelante, el **Servicio**) es operado por **SOSme** (en adelante, el **Operador**). Contacto: **{{privacy_email}}**.
 
 Contacto general y legal: **{{privacy_email}}**
 
