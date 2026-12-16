@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { notifyCookieConsentUpdated } from "@/components/analytics/GoogleTagManager";
 import { COOKIE_CONSENT_COOKIE, type CookieConsent } from "@/lib/legal/cookie-consent";
@@ -51,6 +52,8 @@ function saveConsent(analytics: boolean) {
 export function CookieConsentBanner() {
   const [visible, setVisible] = useState(false);
   const [saving, setSaving] = useState(false);
+  // En la página de emergencia (/p/...) el aviso es corto para no tapar los contactos.
+  const compact = usePathname()?.startsWith("/p/") ?? false;
 
   useEffect(() => {
     setVisible(!hasConsentCookie());
@@ -66,6 +69,32 @@ export function CookieConsentBanner() {
     } finally {
       setSaving(false);
     }
+  }
+
+  if (compact) {
+    return (
+      <div className="fixed inset-x-0 bottom-0 z-50 px-2 pb-2">
+        <section
+          className="mx-auto max-w-lg rounded-2xl border border-neutral-200 bg-white/95 p-2.5 shadow-xl backdrop-blur"
+          aria-label="Aviso de cookies"
+        >
+          <p className="text-xs text-neutral-800">
+            Usamos cookies necesarias y, si aceptás, de analytics.{" "}
+            <Link href="/cookies" className="font-semibold text-violet-700 underline">
+              Política de Cookies
+            </Link>
+          </p>
+          <div className="mt-2 grid grid-cols-2 gap-2">
+            <Button type="button" variant="secondary" size="sm" disabled={saving} onClick={() => accept(false)}>
+              Solo necesarias
+            </Button>
+            <Button type="button" size="sm" disabled={saving} onClick={() => accept(true)}>
+              Aceptar todas
+            </Button>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   return (

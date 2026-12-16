@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ChangeEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ReactNode,
+} from "react";
 import { Camera, ImagePlus, Mic, Send, Square, X } from "lucide-react";
 import type { ScanMessage } from "@/types/database";
 import { formatDateTime } from "@/lib/utils/format";
@@ -19,6 +26,10 @@ type ScanMessageThreadProps = {
   slug?: string;
   mode: "public" | "tutor";
   dark?: boolean;
+  /** Vista pública: sin título propio y sin lista hasta que haya mensajes. */
+  compact?: boolean;
+  /** Se muestra debajo del chat cuando ya hay mensajes (solo en compact). */
+  afterMessages?: ReactNode;
 };
 
 type PendingMedia = {
@@ -67,6 +78,8 @@ export function ScanMessageThread({
   slug,
   mode,
   dark = false,
+  compact = false,
+  afterMessages,
 }: ScanMessageThreadProps) {
   const [messages, setMessages] = useState<ScanMessage[]>([]);
   const [draft, setDraft] = useState("");
@@ -503,21 +516,23 @@ export function ScanMessageThread({
       className={`flex max-w-full min-w-0 flex-col rounded-xl border ${containerClass} overflow-hidden`}
       aria-label="Conversación del evento"
     >
-      <div className="border-b border-inherit px-4 py-3">
-        <p className={`text-sm font-semibold ${dark ? "text-neutral-200" : "text-neutral-800"}`}>
-          Conversación en vivo
-        </p>
-        <p className={`text-xs ${dark ? "text-neutral-500" : "text-neutral-500"}`}>
-          {mode === "public"
-            ? "Escribí, mandá una foto o un audio. La familia puede responder desde su panel."
-            : "Respondé con texto, foto o audio; quien escaneó ve los mensajes al instante."}
-        </p>
-      </div>
+      {!compact && (
+        <div className="border-b border-inherit px-4 py-3">
+          <p className={`text-sm font-semibold ${dark ? "text-neutral-200" : "text-neutral-800"}`}>
+            Conversación en vivo
+          </p>
+          <p className={`text-xs ${dark ? "text-neutral-500" : "text-neutral-500"}`}>
+            {mode === "public"
+              ? "Escribí, mandá una foto o un audio. La familia puede responder desde su panel."
+              : "Respondé con texto, foto o audio; quien escaneó ve los mensajes al instante."}
+          </p>
+        </div>
+      )}
 
       <div
         ref={listRef}
         onScroll={handleListScroll}
-        className={`flex max-h-64 min-h-[120px] flex-col gap-2 overflow-y-auto overscroll-y-contain px-3 py-3 ${
+        className={`${compact && messages.length === 0 ? "hidden" : "flex"} max-h-64 ${compact ? "" : "min-h-[120px]"} flex-col gap-2 overflow-y-auto overscroll-y-contain px-3 py-3 ${
           dark ? "bg-neutral-950/50" : "bg-neutral-50"
         }`}
       >
@@ -681,9 +696,9 @@ export function ScanMessageThread({
         </div>
       ) : (
         <div
-          className={`flex min-w-0 flex-col gap-2 border-t border-inherit p-3 sm:flex-row sm:items-end ${dark ? "bg-neutral-900" : "bg-white"}`}
+          className={`flex min-w-0 gap-2 border-t border-inherit p-3 ${compact ? "flex-row items-end" : "flex-col sm:flex-row sm:items-end"} ${dark ? "bg-neutral-900" : "bg-white"}`}
         >
-          <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className={`flex min-w-0 flex-1 gap-2 ${compact ? "flex-col-reverse" : "flex-col"}`}>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
@@ -735,7 +750,7 @@ export function ScanMessageThread({
             type="button"
             disabled={!canSend}
             onClick={() => void handleSend()}
-            className="w-full shrink-0 gap-1 px-4 sm:w-auto sm:min-w-[7.5rem]"
+            className={compact ? "h-11 shrink-0 gap-1 self-start px-4" : "w-full shrink-0 gap-1 px-4 sm:w-auto sm:min-w-[7.5rem]"}
             aria-label="Enviar mensaje"
           >
             <Send className="h-4 w-4" aria-hidden />
@@ -748,6 +763,10 @@ export function ScanMessageThread({
         <p className="px-3 pb-3 text-sm text-red-600" role="alert">
           {error}
         </p>
+      )}
+
+      {compact && messages.length > 0 && afterMessages && (
+        <div className="border-t border-inherit p-3">{afterMessages}</div>
       )}
 
       {cameraOpen && (

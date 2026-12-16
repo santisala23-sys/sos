@@ -55,67 +55,44 @@ function ContactRow({
   const disabled = loading || error;
 
   if (emergency) {
+    const boton = cn(
+      "flex min-h-[48px] min-w-0 items-center justify-center gap-2 rounded-full px-3 text-base font-semibold transition-transform",
+      disabled ? "pointer-events-none opacity-50" : "active:scale-[0.98]",
+    );
     return (
       <div
         className={cn(
-          "rounded-2xl border p-4",
-          isLight
-            ? "border-neutral-200 bg-neutral-50 shadow-sm"
-            : "border-neutral-700/80 bg-neutral-950/60",
+          "rounded-2xl border px-3 py-3",
+          isLight ? "border-celeste bg-white" : "border-neutral-800 bg-neutral-900/80",
         )}
       >
-        {label && (
-          <p className="text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-            {label}
-          </p>
-        )}
-        <p
-          className={cn(
-            "mt-1 text-lg font-bold",
-            isLight ? "text-neutral-900" : "text-white",
-          )}
-        >
-          {contact.name}
-        </p>
+        <div className="mb-2 flex min-w-0 items-baseline justify-between gap-3">
+          <p className="min-w-0 break-words text-lg font-semibold">{contact.name}</p>
+          {label && <p className="shrink-0 text-[11px] opacity-70">{label}</p>}
+        </div>
         {error ? (
-          <button
-            type="button"
-            onClick={onRetry}
-            className="mt-3 text-sm text-amber-500 underline"
-          >
+          <button type="button" onClick={onRetry} className="text-sm underline">
             No se pudieron cargar los contactos. Reintentar
           </button>
         ) : (
-          <div className="mt-4 flex min-w-0 flex-col gap-2.5 sm:grid sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-2">
             <a
               href={disabled ? undefined : contact.telUrl}
               aria-disabled={disabled}
-              className={cn(
-                "flex min-h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-green-600 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-green-900/30 transition-transform",
-                disabled
-                  ? "pointer-events-none opacity-50"
-                  : "active:scale-[0.98]",
-              )}
+              className={cn(boton, isLight ? "bg-petroleo text-crema" : "bg-violet-600 text-white")}
             >
               <Phone className="h-5 w-5 shrink-0" aria-hidden />
-              {loading ? "Cargando…" : "Llamar"}
+              {loading ? "…" : "Llamar"}
             </a>
             <a
               href={disabled ? undefined : contact.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               aria-disabled={disabled}
-              className={cn(
-                "flex min-h-[52px] w-full min-w-0 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-3 py-3 text-sm font-bold text-white shadow-lg shadow-green-900/20 transition-transform",
-                disabled
-                  ? "pointer-events-none opacity-50"
-                  : "active:scale-[0.98]",
-              )}
+              className={cn(boton, "bg-[#25D366] text-[#0b3d22]")}
             >
               <WhatsAppIcon className="h-5 w-5 shrink-0" />
-              <span className="truncate">
-                {loading ? "Cargando…" : "WhatsApp"}
-              </span>
+              <span className="truncate">{loading ? "…" : "WhatsApp"}</span>
             </a>
           </div>
         )}

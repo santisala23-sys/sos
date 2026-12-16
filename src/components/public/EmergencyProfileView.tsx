@@ -2,14 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import {
-  AlertTriangle,
-  Droplet,
-  HeartPulse,
-  MapPin,
-  MessageCircle,
-  Phone,
-} from "lucide-react";
+import { AlertTriangle, MapPin, MessageCircle } from "lucide-react";
 import type { PublicEmergencyProfile } from "@/types/database";
 import { Button } from "@/components/ui/Button";
 import { ContactActions } from "@/components/public/ContactActions";
@@ -83,6 +76,22 @@ export function EmergencyProfileView({
       ? describePetAge(normalizePetBirthDateIso(profile.pet_birth_date) ?? profile.pet_birth_date)
       : null;
   const typeConfig = getProfileTypeConfig(profile.profile_type);
+
+  // Lo que hay que leer primero. Si no cargaron nada, el recuadro no aparece.
+  const instructions = profile.instructions?.trim();
+  const allergies = typeConfig.showAllergies ? profile.allergies?.trim() : "";
+  const medicalNotes = typeConfig.showMedicalNotes ? profile.medical_notes?.trim() : "";
+  const bloodType = typeConfig.showBloodType ? profile.blood_type?.trim() : "";
+  const healthInsurance = typeConfig.showHealthInsurance ? profile.health_insurance?.trim() : "";
+  const hasKeyInfo = Boolean(instructions || allergies || medicalNotes || bloodType);
+  const keyTitle = isPetProfile
+    ? "Si me encontraste"
+    : isObjectProfile
+      ? typeConfig.instructionsLabel
+      : "Importante";
+  const petSummary = isPetProfile
+    ? [profile.pet_breed?.trim(), petAgeLabel].filter(Boolean).join(" · ")
+    : "";
 
   const triggerScanAlert = useCallback(async () => {
     if (scanTriggered.current) return;
@@ -386,125 +395,126 @@ export function EmergencyProfileView({
 
   return (
     <div className={`${t.page} overflow-x-hidden`}>
-      <div
-        className={`pointer-events-none absolute inset-x-0 top-0 h-72 bg-gradient-to-b ${
-          isLight
-            ? "from-violet-200/50 via-indigo-100/30 to-transparent"
-            : "from-violet-950/60 via-indigo-950/20 to-transparent"
-        }`}
-        aria-hidden
-      />
-
-      <header className={t.headerAssistance}>
-        <PublicThemeToggle
-          isLight={isLight}
-          onToggle={toggle}
-          className="absolute right-4 top-4 z-10"
-        />
-        <p className={t.badge}>
-          <HeartPulse className="h-3.5 w-3.5" aria-hidden />
-          {typeConfig.publicTypeLabel}
-        </p>
-        <h1 className="mt-4 break-words text-3xl font-black leading-tight tracking-tight sm:text-4xl">
-          {profile.beneficiary_name}
-        </h1>
-        {isPetProfile && (profile.pet_breed?.trim() || petAgeLabel) && (
-          <p className="mt-2 text-base font-medium text-white/90 sm:text-lg">
-            {[profile.pet_breed?.trim(), petAgeLabel].filter(Boolean).join(" · ")}
-          </p>
-        )}
+      <header
+        className={`relative flex flex-col items-center rounded-b-3xl px-4 pb-2 text-white ${
+          isLight ? "bg-violet-600" : "bg-violet-800"
+        } ${profile.avatar_b64 ? "" : "pt-6"}`}
+      >
         {profile.avatar_b64 && (
-          <div className="mt-5 flex justify-center">
+          <div className="h-[122px] w-[110px] overflow-hidden rounded-b-full border-[3px] border-t-0 border-crema">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`data:${profile.avatar_mime ?? "image/jpeg"};base64,${profile.avatar_b64}`}
               alt={profile.beneficiary_name}
-              className="h-28 w-28 rounded-full border-4 border-white/80 object-cover shadow-lg sm:h-32 sm:w-32"
+              className="h-full w-full object-cover"
             />
           </div>
         )}
+        <h1
+          className={`font-titulo relative max-w-full break-words rounded-full bg-menta px-5 py-1 text-center text-2xl font-bold leading-tight text-petroleo ${
+            profile.avatar_b64 ? "-mt-3.5" : "mb-3"
+          }`}
+        >
+          {profile.beneficiary_name}
+        </h1>
       </header>
 
-      <aside className={t.strip}>
-        {previewMode ? (
-          <>
-            <strong className={t.stripStrong}>Vista previa del tutor</strong> — así
-            ven quienes escanean el QR. No se registra escaneo ni alertas.
-          </>
-        ) : (
-          <>
-            Si compartís la ubicación exacta, se avisa al tutor. En emergencia grave llamá al{" "}
-            <strong className={t.stripStrong}>911</strong>.{" "}
-            <Link href="/aviso-escaneadores-publicos" className={t.stripLink}>
-              Qué datos se registran
-            </Link>
-          </>
-        )}
-      </aside>
-
-      {sessionRestored && sessionReady && (
-        <p className={t.statusViolet}>
-          Retomaste la conversación anterior en este dispositivo.
-        </p>
+      {previewMode && (
+        <aside className={t.strip}>
+          <strong className={t.stripStrong}>Vista previa del tutor</strong> — así
+          ven quienes escanean el QR. No se registra escaneo ni alertas.
+        </aside>
       )}
 
-      <main
-        className={`relative space-y-5 px-4 py-5 ${
-          previewMode
-            ? "pb-8"
-            : showOfficialEmergency
-              ? "pb-[calc(12rem+env(safe-area-inset-bottom))]"
-              : "pb-[calc(10.5rem+env(safe-area-inset-bottom))]"
-        }`}
-      >
+      <main className="relative space-y-2.5 px-3.5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-2.5">
         {!sessionReady && <p className={t.loading}>Cargando...</p>}
 
         {sessionReady && (
           <>
-            {!previewMode && !isObjectProfile && (
+            {hasKeyInfo && (
               <section
-                aria-labelledby="share-location-heading"
-                className={`rounded-2xl border-2 p-4 shadow-xl ${
-                  locationShared && !poorLocation
-                    ? isLight ? "border-green-300 bg-green-50" : "border-green-500/40 bg-green-950/50"
-                    : isLight ? "border-amber-400 bg-amber-50 shadow-amber-500/20" : "border-amber-500/70 bg-amber-950/40"
+                aria-labelledby="key-info-heading"
+                className={`overflow-hidden rounded-2xl border-[2.5px] border-red-700 ${
+                  isLight ? "bg-white text-neutral-900" : "bg-neutral-900 text-white"
                 }`}
               >
+                <h2
+                  id="key-info-heading"
+                  className="font-titulo flex items-center gap-2 bg-red-700 px-3.5 py-2 text-xl font-bold leading-none text-white"
+                >
+                  <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden />
+                  {keyTitle}
+                </h2>
+                <div className="space-y-1 break-words px-3.5 py-2.5 text-base leading-snug">
+                  {instructions && <p className="whitespace-pre-wrap">{instructions}</p>}
+                  {allergies && (
+                    <p>
+                      <strong>{typeConfig.allergiesLabel}:</strong>{" "}
+                      {parseAllergies(allergies).join(", ") || allergies}
+                    </p>
+                  )}
+                  {medicalNotes && (
+                    <p className="whitespace-pre-wrap">
+                      <strong>Condiciones / medicación:</strong> {medicalNotes}
+                    </p>
+                  )}
+                  {bloodType && (
+                    <p>
+                      <strong>Grupo sanguíneo:</strong> {bloodType}
+                    </p>
+                  )}
+                </div>
+              </section>
+            )}
+
+            <section aria-label="Contactos de emergencia">
+              <ContactActions
+                profile={profile}
+                alertType="scan"
+                latitude={coords?.latitude}
+                longitude={coords?.longitude}
+                scanLogId={scanLogId}
+                variant="emergency"
+                isLight={isLight}
+              />
+            </section>
+
+            {!previewMode && !isObjectProfile && (
+              <section aria-label="Ubicación" className="space-y-1.5">
                 {locationShared && !poorLocation ? (
-                  <p id="share-location-heading" role="status" className={`flex items-center gap-2 text-sm font-semibold ${isLight ? "text-green-800" : "text-green-300"}`}>
+                  <p
+                    role="status"
+                    className={`flex items-center justify-center gap-2 rounded-full border px-4 py-3 text-sm font-semibold ${
+                      isLight ? "border-green-300 bg-green-50 text-green-800" : "border-green-500/40 bg-green-950/50 text-green-300"
+                    }`}
+                  >
                     <MapPin className="h-5 w-5 shrink-0" aria-hidden />
                     Ubicación compartida con la familia
                     {coords?.accuracy != null && ` (${describeAccuracy(coords.accuracy)})`}
                   </p>
                 ) : (
-                  <div className="space-y-3">
-                    <div>
-                      <h2 id="share-location-heading" className={`text-lg font-black ${isLight ? "text-neutral-900" : "text-white"}`}>
-                        {poorLocation ? "La ubicación salió poco precisa" : "¿Dónde estás?"}
-                      </h2>
-                      <p className={`mt-0.5 text-sm ${isLight ? "text-neutral-700" : "text-neutral-300"}`} role={poorLocation || geoPhase === "denied" ? "alert" : undefined}>
-                        {poorLocation
-                          ? `La enviamos, pero tu teléfono la dio con un margen de ${describeAccuracy(coords!.accuracy!)}. Activá el GPS y la «ubicación precisa» para este navegador, y volvé a intentar.`
-                          : geoPhase === "denied"
-                            ? "No pudimos enviar tu ubicación a la familia. Revisá el permiso de ubicación e intentá de nuevo."
-                            : "Compartí tu ubicación así la familia sabe a dónde ir."}
-                      </p>
-                    </div>
-                    <Button
+                  <>
+                    <button
                       type="button"
-                      size="xl"
                       disabled={geoPhase === "loading"}
                       onClick={handleShareLocation}
-                      className="w-full gap-2 whitespace-nowrap !bg-none bg-amber-500 !px-3 py-4 text-lg font-black text-black shadow-lg shadow-amber-500/30 hover:bg-amber-400"
+                      className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-petroleo bg-menta px-4 text-base font-semibold text-petroleo active:scale-[0.98] disabled:opacity-60"
                     >
-                      <MapPin className="h-6 w-6 shrink-0" aria-hidden />
+                      <MapPin className="h-5 w-5 shrink-0" aria-hidden />
                       {geoPhase === "loading"
                         ? "Obteniendo GPS..."
                         : poorLocation
                           ? "Enviar de nuevo"
-                          : "Compartir mi ubicación"}
-                    </Button>
-                  </div>
+                          : "Enviar mi ubicación"}
+                    </button>
+                    {(poorLocation || geoPhase === "denied") && (
+                      <p role="alert" className="px-2 text-center text-sm">
+                        {poorLocation
+                          ? `La enviamos, pero tu teléfono la dio con un margen de ${describeAccuracy(coords!.accuracy!)}. Activá el GPS y la «ubicación precisa» para este navegador, y volvé a intentar.`
+                          : "No pudimos enviar tu ubicación a la familia. Revisá el permiso de ubicación e intentá de nuevo."}
+                      </p>
+                    )}
+                  </>
                 )}
               </section>
             )}
@@ -573,184 +583,105 @@ export function EmergencyProfileView({
               </section>
             )}
 
-            <section aria-labelledby="contacts-heading" className={t.card}>
-              <div className={t.cardHeader}>
-                <div className="flex items-center gap-2">
-                  <span className={t.iconWrapGreen}>
-                    <Phone className="h-4 w-4" aria-hidden />
-                  </span>
-                  <div>
-                    <h2 id="contacts-heading" className={t.cardTitle}>
-                      Contactos de emergencia
-                    </h2>
-                    <p className={t.cardSubtitle}>
-                      Llamá o escribí por WhatsApp a la familia
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="min-w-0 p-4">
-                <ContactActions
-                  profile={profile}
-                  alertType="scan"
-                  latitude={coords?.latitude}
-                  longitude={coords?.longitude}
-                  scanLogId={scanLogId}
-                  variant="emergency"
-                  isLight={isLight}
-                />
-              </div>
-            </section>
-
             {scanLogId && scanToken && !previewMode && (
-              <section aria-labelledby="chat-heading" className={t.card}>
-                <div className={t.cardHeader}>
-                  <div className="flex items-center gap-2">
-                    <span className={t.iconWrapViolet}>
-                      <MessageCircle className="h-4 w-4" aria-hidden />
-                    </span>
-                    <div>
-                      <h2 id="chat-heading" className={t.cardTitle}>
-                        Mensaje a la familia
-                      </h2>
-                      <p className={t.cardSubtitle}>
-                        Coordiná la asistencia en tiempo real
-                      </p>
-                    </div>
-                  </div>
-                </div>
-                <div className="min-w-0 max-w-full overflow-hidden p-4">
-                  <ScannerPushPrompt
-                    scanToken={scanToken}
-                    scanLogId={scanLogId}
-                    dark={!isLight}
-                  />
-                  <div className="mt-4">
-                    <ScanMessageThread
-                      scanLogId={scanLogId}
+              <section
+                aria-labelledby="chat-heading"
+                className={`rounded-2xl p-3 ${isLight ? "bg-celeste" : "bg-neutral-900"}`}
+              >
+                <h2
+                  id="chat-heading"
+                  className="font-titulo flex items-center gap-2 text-xl font-bold leading-none"
+                >
+                  <MessageCircle className="h-5 w-5 shrink-0" aria-hidden />
+                  Chat con la familia
+                </h2>
+                <p className="mb-2 mt-1 text-xs">
+                  {sessionRestored
+                    ? "Retomaste la conversación anterior en este dispositivo."
+                    : "Escribiles desde acá, sin usar tu número."}
+                </p>
+                <ScanMessageThread
+                  scanLogId={scanLogId}
+                  scanToken={scanToken}
+                  mode="public"
+                  dark={!isLight}
+                  compact
+                  afterMessages={
+                    <ScannerPushPrompt
                       scanToken={scanToken}
-                      mode="public"
+                      scanLogId={scanLogId}
                       dark={!isLight}
                     />
-                  </div>
-                </div>
+                  }
+                />
               </section>
             )}
 
-            {typeConfig.showBloodType && profile.blood_type?.trim() && (
-              <section aria-labelledby="blood-type-heading" className={t.card}>
-                <div className="p-5">
-                  <h2 id="blood-type-heading" className={t.sectionHeadingViolet}>
-                    Tipo de sangre
-                  </h2>
-                  <div className={t.infoBlood}>
-                    <Droplet className={t.bloodIcon} aria-hidden />
-                    <p className={t.bloodType}>{profile.blood_type}</p>
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {typeConfig.showAllergies && profile.allergies?.trim() && (
-              <section aria-labelledby="allergies-heading" className={t.card}>
-                <div className="p-5">
-                  <h2 id="allergies-heading" className={t.sectionHeadingRed}>
-                    ⚠️ {typeConfig.allergiesLabel}
-                  </h2>
-                  <div className={t.infoAllergies}>
-                    {parseAllergies(profile.allergies).length > 1 ? (
-                      <ul className="list-disc space-y-1 pl-5">
-                        {parseAllergies(profile.allergies).map((item, index) => (
-                          <li key={`${index}-${item}`}>{item}</li>
-                        ))}
-                      </ul>
-                    ) : (
-                      profile.allergies
-                    )}
-                  </div>
-                </div>
-              </section>
-            )}
-
-            {typeConfig.showMedicalNotes && profile.medical_notes?.trim() && (
-              <section aria-labelledby="medical-heading" className={t.card}>
-                <div className="p-5">
-                  <h2 id="medical-heading" className={t.sectionHeadingMuted}>
-                    {typeConfig.medicalNotesLabel}
-                  </h2>
-                  <p className={t.infoMedical}>{profile.medical_notes}</p>
-                </div>
-              </section>
-            )}
-
-            {typeConfig.showHealthInsurance &&
-              profile.health_insurance?.trim() && (
-                <section
-                  aria-labelledby="health-insurance-heading"
-                  className={t.card}
-                >
-                  <div className="p-5">
-                    <h2
-                      id="health-insurance-heading"
-                      className={t.sectionHeadingViolet}
-                    >
-                      {typeConfig.healthInsuranceLabel}
-                    </h2>
-                    <p className={t.infoMedical}>{profile.health_insurance}</p>
-                  </div>
-                </section>
-              )}
-
-            {profile.instructions?.trim() && (
-            <section aria-labelledby="instructions-heading" className={t.card}>
-              <div className="p-5">
-                <h2 id="instructions-heading" className={t.sectionHeadingYellow}>
-                  {typeConfig.instructionsLabel}
+            {petSummary && (
+              <section aria-labelledby="about-heading" className={`rounded-2xl border px-3 py-2.5 ${isLight ? "border-celeste bg-white" : "border-neutral-800 bg-neutral-900/80"}`}>
+                <h2 id="about-heading" className="font-titulo text-xl font-bold leading-none">
+                  Sobre {profile.beneficiary_name}
                 </h2>
-                <div className={t.infoInstructions}>{profile.instructions}</div>
-              </div>
-            </section>
+                <p className="mt-1 text-sm">{petSummary}</p>
+              </section>
             )}
           </>
+        )}
+
+        {!previewMode && (
+          <div className="space-y-2">
+            <Button
+              type="button"
+              variant="danger"
+              size="xl"
+              disabled={sosLoading || sosSent}
+              onClick={handleSos}
+              className="w-full gap-2 whitespace-normal !rounded-full px-4 py-4 text-lg leading-tight"
+            >
+              <AlertTriangle className="h-6 w-6 shrink-0" aria-hidden />
+              {sosSent
+                ? "Alerta enviada a la familia"
+                : sosLoading
+                  ? "Enviando alerta..."
+                  : "NECESITO AYUDA / SOS"}
+            </Button>
+            <p className="text-center text-xs">
+              {showOfficialEmergency ? (
+                "Abajo tenés los números oficiales. Llamá al 911 si la situación es grave."
+              ) : (
+                <>
+                  En una emergencia grave llamá al <strong>911</strong>.
+                </>
+              )}
+            </p>
+          </div>
         )}
 
         {showOfficialEmergency && !previewMode && (
           <OfficialEmergencyNumbers isLight={isLight} />
         )}
 
+        {sessionReady && healthInsurance && (
+          <section aria-labelledby="health-insurance-heading" className={`rounded-2xl border px-3 py-2.5 ${isLight ? "border-celeste bg-white" : "border-neutral-800 bg-neutral-900/80"}`}>
+            <h2 id="health-insurance-heading" className="font-titulo text-xl font-bold leading-none">
+              {typeConfig.healthInsuranceLabel}
+            </h2>
+            <p className="mt-1 break-words text-sm">{healthInsurance}</p>
+          </section>
+        )}
+
+        <div className="flex items-center justify-between gap-3 pt-2">
+          <p className="text-xs">
+            {!previewMode && (
+              <Link href="/aviso-escaneadores-publicos" className={t.stripLink}>
+                Qué datos se registran
+              </Link>
+            )}
+          </p>
+          <PublicThemeToggle isLight={isLight} onToggle={toggle} />
+        </div>
         <p className={t.footerBrand}>{typeConfig.publicHeader} · SOSme</p>
       </main>
-
-      {!previewMode && (
-      <footer className={t.footer}>
-        <p className={t.footerNote}>
-          {showOfficialEmergency
-            ? "Arriba tenés los números oficiales. Llamá al 911 si la situación es grave."
-            : (
-              <>
-                En emergencia grave, llamá al{" "}
-                <strong className={t.footerNoteStrong}>911</strong> además de usar este
-                botón.
-              </>
-            )}
-        </p>
-        <Button
-          type="button"
-          variant="danger"
-          size="xl"
-          disabled={sosLoading || sosSent}
-          onClick={handleSos}
-          className="w-full gap-2 whitespace-normal px-4 py-5 text-lg leading-tight sm:gap-3 sm:py-6 sm:text-2xl"
-        >
-          <AlertTriangle className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" aria-hidden />
-          {sosSent
-            ? "Alerta enviada a la familia"
-            : sosLoading
-              ? "Enviando alerta..."
-              : "NECESITO AYUDA / SOS"}
-        </Button>
-      </footer>
-      )}
     </div>
   );
 }
