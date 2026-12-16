@@ -172,6 +172,8 @@ export default async function scanSuite(ctx) {
   }, { severity: "critical" });
 
   await ctx.check("SOS con ubicación inválida avisa igual, sin mapa", async () => {
+    // Sin esto el SOS se une a un escaneo de los últimos 5 minutos y hereda su ubicación.
+    await ctx.sql("UPDATE scan_logs SET scanned_at = scanned_at - INTERVAL '10 minutes' WHERE profile_id = $1", [p.id]);
     const before = await ctx.pushCount(push);
     const res = await ctx.client().post("/api/alerts/sos", { slug: p.slug, userAgent: "QA", latitude: 999, longitude: "abc" });
     ctx.expectStatus(res, 200);

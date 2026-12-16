@@ -40,7 +40,7 @@ const LOOK: Record<ServiceSlug, Look> = {
   mascotas: {
     headline: ["Si se pierde,", "te enterás vos."],
     closing: ["Activá la libreta de", "tu mascota"],
-    phone: { src: "step-02-profile.png", alt: "Perfil de emergencia de una mascota abierto en el celular de quien la encontró" },
+    phone: { src: "escaneo-bruno.png", alt: "Perfil de emergencia de una mascota abierto en el celular de quien la encontró" },
     featurePhone: { src: "step-01-location.png", alt: "Pantalla que pide compartir la ubicación" },
     scenarios: "bg-petroleo text-crema",
     storeTitle: ["Chapitas", "con QR"],

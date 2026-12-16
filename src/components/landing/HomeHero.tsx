@@ -50,7 +50,7 @@ export function HomeHero() {
               Te llega el aviso cuando quien lo encuentra comparte su ubicación.
             </div>
             <Image
-              src="/images/landing/nueva/step-02-profile.png"
+              src="/images/landing/nueva/escaneo-bruno.png"
               alt="Perfil de emergencia de una mascota abierto en el celular de quien la encontró"
               width={429}
               height={900}

@@ -17,14 +17,14 @@ const PASOS = [
   {
     title: "Alguien lo escanea con la cámara",
     text: "Ve el perfil en el navegador y te contacta con un toque. No necesita registrarse.",
-    image: "perfil-persona-contactos.png",
-    alt: "Botones para llamar o escribir por WhatsApp a los contactos de emergencia",
+    image: "escaneo-bruno.png",
+    alt: "Perfil de emergencia de una mascota abierto en el celular de quien escanea",
   },
   {
     title: "Te llega el aviso con la ubicación",
     text: "Si quien escanea comparte dónde está, te llega una alerta con la ubicación exacta.",
-    image: "step-01-location.png",
-    alt: "Pantalla que pide compartir la ubicación",
+    image: "aviso-ubicacion.png",
+    alt: "Notificación en el celular del dueño: compartieron la ubicación de la mascota",
   },
 ];
 
