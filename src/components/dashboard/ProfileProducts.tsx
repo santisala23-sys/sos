@@ -1,34 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Camera, Plus, QrCode, X } from "lucide-react";
+import { Plus, QrCode } from "lucide-react";
 import type { ProfileProduct } from "@/lib/db/queries-activation";
 import { parseActivationInput } from "@/lib/activation/codes";
 import { Button } from "@/components/ui/Button";
-import { QrScanner } from "@/components/dashboard/QrScanner";
-
-function Option({
-  name,
-  checked,
-  onSelect,
-  children,
-}: {
-  name: string;
-  checked: boolean;
-  onSelect: () => void;
-  children: React.ReactNode;
-}) {
-  return (
-    <label
-      className={`flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 text-base text-neutral-900 ${
-        checked ? "border-violet-500 bg-violet-50" : "border-neutral-300 bg-white"
-      }`}
-    >
-      <input type="radio" name={name} checked={checked} onChange={onSelect} className="h-5 w-5 shrink-0 accent-violet-600" />
-      <span>{children}</span>
-    </label>
-  );
-}
+import {
+  ADD_QR,
+  ReplaceQrChoice,
+  replacedProduct,
+  type QrChoice,
+} from "@/components/dashboard/ReplaceQrChoice";
 
 /** QR de productos vinculados al perfil: sumar uno nuevo o reemplazar uno viejo. */
 export function ProfileProducts({ profileId }: { profileId: string }) {
@@ -36,12 +18,10 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
   const [products, setProducts] = useState<ProfileProduct[]>([]);
   const [open, setOpen] = useState(false);
   const [code, setCode] = useState("");
-  const [replacing, setReplacing] = useState(false);
-  const [chosen, setChosen] = useState("");
+  const [choice, setChoice] = useState<QrChoice>(ADD_QR);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
-  const [scanning, setScanning] = useState(false);
 
   useEffect(() => {
     async function load() {
@@ -51,26 +31,13 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
     void load();
   }, [endpoint]);
 
-  // Con un solo QR no hay nada que elegir; con varios, se elige a mano.
-  const replaces = !replacing ? "" : products.length === 1 ? products[0].id : chosen;
-  const old = products.find((product) => product.id === replaces);
+  const old = replacedProduct(products, choice);
 
   function close() {
     setOpen(false);
-    setScanning(false);
     setCode("");
-    setReplacing(false);
-    setChosen("");
+    setChoice(ADD_QR);
     setError(null);
-  }
-
-  // Solo sirven los enlaces de activación: el QR de un perfil no es un producto nuevo.
-  function handleScan(text: string) {
-    if (!text.includes("/activar/")) return false;
-    setCode(parseActivationInput(text));
-    setError(null);
-    setScanning(false);
-    return true;
   }
 
   async function handleSubmit(e: React.FormEvent) {
@@ -80,7 +47,7 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
       setError("Ingresá el código del QR nuevo.");
       return;
     }
-    if (replacing && !old) {
+    if (choice.replacing && !old) {
       setError("Elegí cuál QR querés reemplazar.");
       return;
     }
@@ -91,7 +58,7 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
       const res = await fetch(endpoint, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ code: normalized, replaces: replaces || null }),
+        body: JSON.stringify({ code: normalized, replaces: old?.id ?? null }),
       });
       const data = (await res.json().catch(() => ({}))) as {
         error?: string;
@@ -137,6 +104,11 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
         <p className="mt-2 text-sm text-neutral-600">Todavía no hay productos vinculados.</p>
       )}
 
+      <p className="mt-3 text-sm text-neutral-600">
+        ¿Tenés un producto nuevo? Escaneá su QR con la <strong>cámara de tu celular</strong>: ahí elegís este perfil y si
+        lo agregás o reemplazás uno anterior. También podés escribir su código acá.
+      </p>
+
       {done && <p role="status" className="mt-3 text-sm font-semibold text-green-800">{done}</p>}
 
       {!open ? (
@@ -150,22 +122,10 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
           className="mt-4 min-h-12 w-full gap-2"
         >
           <Plus className="h-4 w-4" aria-hidden />
-          Asignar un QR nuevo
+          Escribir el código
         </Button>
       ) : (
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={() => setScanning((value) => !value)}
-            className="min-h-12 w-full gap-2"
-          >
-            {scanning ? <X className="h-4 w-4" aria-hidden /> : <Camera className="h-4 w-4" aria-hidden />}
-            {scanning ? "Cerrar cámara" : "Escanear con la cámara"}
-          </Button>
-
-          {scanning && <QrScanner onRead={handleScan} />}
-
           <label className="block text-sm font-bold text-neutral-800">
             Código del QR nuevo
             <input
@@ -182,37 +142,7 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
             />
           </label>
 
-          {products.length > 0 && (
-            <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-bold text-neutral-800">¿Qué querés hacer?</legend>
-              <Option name="action" checked={!replacing} onSelect={() => setReplacing(false)}>
-                Agregarlo y conservar {products.length === 1 ? "el que ya tengo" : "los que ya tengo"}
-              </Option>
-              <Option name="action" checked={replacing} onSelect={() => setReplacing(true)}>
-                {products.length === 1
-                  ? `Reemplazar el ${products[0].activation_code}`
-                  : "Reemplazar uno de los anteriores"}
-              </Option>
-            </fieldset>
-          )}
-
-          {replacing && products.length > 1 && (
-            <fieldset className="space-y-2">
-              <legend className="mb-1 text-sm font-bold text-neutral-800">¿Cuál reemplazás?</legend>
-              {products.map((product) => (
-                <Option key={product.id} name="replaced" checked={chosen === product.id} onSelect={() => setChosen(product.id)}>
-                  <span className="font-mono tracking-wider">{product.activation_code}</span>
-                </Option>
-              ))}
-            </fieldset>
-          )}
-
-          {old && (
-            <p role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
-              El QR <strong>{old.activation_code}</strong> va a dejar de abrir este perfil y no se puede volver a activar.
-              Los QR que hayas descargado o impreso desde «Ver y descargar QR» siguen funcionando.
-            </p>
-          )}
+          <ReplaceQrChoice products={products} choice={choice} onChange={setChoice} />
 
           {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
 
@@ -221,7 +151,7 @@ export function ProfileProducts({ profileId }: { profileId: string }) {
               Cancelar
             </Button>
             <Button type="submit" disabled={saving} className="min-h-12">
-              {saving ? "Guardando..." : replacing ? "Reemplazar QR" : "Agregar QR"}
+              {saving ? "Guardando..." : choice.replacing ? "Reemplazar QR" : "Agregar QR"}
             </Button>
           </div>
         </form>

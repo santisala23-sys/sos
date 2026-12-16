@@ -6,12 +6,19 @@ import { useRouter } from "next/navigation";
 import { CheckCircle2, QrCode } from "lucide-react";
 import type {
   ActivationPublicView,
+  ProfileProduct,
   UnlinkedProfileOption,
 } from "@/lib/db/queries-activation";
 import type { QrProfile } from "@/types/database";
 import { Button } from "@/components/ui/Button";
 import { botonContorno, botonPrimario } from "@/components/landing/ui";
 import { QrProfileForm } from "@/components/dashboard/QrProfileForm";
+import {
+  ADD_QR,
+  ReplaceQrChoice,
+  replacedProduct,
+  type QrChoice,
+} from "@/components/dashboard/ReplaceQrChoice";
 import type { ProfileFormResult } from "@/components/dashboard/profile-form/PersonPetProfileForm";
 import { TutorInviteSuccess } from "@/components/invites/TutorInviteSuccess";
 import { getActivationTypeCopy } from "@/lib/profile-types";
@@ -36,6 +43,9 @@ export function ActivationClaimView({
   const copy = getActivationTypeCopy(activation.profileType);
   const [linkingId, setLinkingId] = useState<string | null>(null);
   const [linkError, setLinkError] = useState<string | null>(null);
+  // Perfil que ya tiene productos: antes de vincular se pregunta si agrega o reemplaza.
+  const [picked, setPicked] = useState<{ id: string; products: ProfileProduct[] } | null>(null);
+  const [choice, setChoice] = useState<QrChoice>(ADD_QR);
   const [created, setCreated] = useState<
     ({ profile?: QrProfile } & ProfileFormResult) | null
   >(null);
@@ -73,6 +83,56 @@ export function ActivationClaimView({
         return;
       }
       goToDashboard(data.profile);
+    } catch {
+      setLinkError("No se pudo vincular el perfil. Probá de nuevo.");
+    } finally {
+      setLinkingId(null);
+    }
+  }
+
+  async function pickProfile(profile: UnlinkedProfileOption) {
+    if (linkingId) return;
+    if (profile.product_count === 0) {
+      void handleLink(profile.id);
+      return;
+    }
+    setLinkError(null);
+    setPicked(null);
+    setChoice(ADD_QR);
+    try {
+      const res = await fetch(`/api/qr-profiles/${profile.id}/products`);
+      if (!res.ok) throw new Error();
+      const data = (await res.json()) as { products: ProfileProduct[] };
+      setPicked({ id: profile.id, products: data.products });
+    } catch {
+      setLinkError("No pudimos cargar ese perfil. Probá de nuevo.");
+    }
+  }
+
+  async function confirmPicked(profile: UnlinkedProfileOption) {
+    if (!picked || linkingId) return;
+    const old = replacedProduct(picked.products, choice);
+    if (choice.replacing && !old) {
+      setLinkError("Elegí cuál QR querés reemplazar.");
+      return;
+    }
+    setLinkError(null);
+    setLinkingId(profile.id);
+    try {
+      const res = await fetch(`/api/qr-profiles/${profile.id}/products`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, replaces: old?.id ?? null }),
+      });
+      const data = (await res.json().catch(() => ({}))) as { error?: string };
+      if (!res.ok) {
+        setLinkError(data.error ?? "No se pudo vincular el perfil");
+        return;
+      }
+      router.push(
+        `/dashboard?activado=${profile.slug}${dashboardHashForProfileType(activation.profileType)}`,
+      );
+      router.refresh();
     } catch {
       setLinkError("No se pudo vincular el perfil. Probá de nuevo.");
     } finally {
@@ -183,7 +243,7 @@ export function ActivationClaimView({
           </h2>
           <p className="mt-1 text-sm text-neutral-600">
             Podés vincular este QR a un perfil que ya existe, aunque tenga otros
-            productos. Todos abren el mismo perfil.
+            productos. Si perdiste o cambiaste el anterior, podés reemplazarlo.
           </p>
           <ul className="mt-5 space-y-3">
             {linkableProfiles.map((profile) => (
@@ -191,7 +251,8 @@ export function ActivationClaimView({
                 <button
                   type="button"
                   disabled={Boolean(linkingId)}
-                  onClick={() => void handleLink(profile.id)}
+                  onClick={() => void pickProfile(profile)}
+                  aria-expanded={profile.product_count > 0 ? picked?.id === profile.id : undefined}
                   className="flex w-full items-center justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-left transition hover:border-violet-300 hover:bg-violet-50 disabled:opacity-60"
                 >
                   <span>
@@ -200,7 +261,7 @@ export function ActivationClaimView({
                     </span>
                     <span className="mt-0.5 block text-sm text-neutral-500">
                       {profile.product_count > 0
-                        ? `Ya tiene ${profile.product_count === 1 ? "un producto" : `${profile.product_count} productos`}: este QR abre el mismo perfil`
+                        ? `Ya tiene ${profile.product_count === 1 ? "un producto" : `${profile.product_count} productos`}: agregá este o reemplazá`
                         : "Vincular este producto"}
                     </span>
                   </span>
@@ -208,6 +269,19 @@ export function ActivationClaimView({
                     {linkingId === profile.id ? "Vinculando…" : "Usar este"}
                   </span>
                 </button>
+                {picked?.id === profile.id && (
+                  <div className="mt-3 space-y-4">
+                    <ReplaceQrChoice products={picked.products} choice={choice} onChange={setChoice} />
+                    <Button
+                      type="button"
+                      onClick={() => void confirmPicked(profile)}
+                      disabled={Boolean(linkingId)}
+                      className="min-h-12 w-full"
+                    >
+                      {linkingId === profile.id ? "Guardando..." : choice.replacing ? "Reemplazar QR" : "Agregar QR"}
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ul>
