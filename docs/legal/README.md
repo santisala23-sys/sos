@@ -33,4 +33,3 @@
 
 ## Aviso
 
-Esta documentación fue redactada como borrador listo para revisión. **No constituye asesoramiento legal.** Recomendamos su revisión por un abogado matriculado en Argentina antes de publicar en producción.

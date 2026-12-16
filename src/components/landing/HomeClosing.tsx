@@ -7,7 +7,7 @@ import { buildWhatsAppUrl } from "@/lib/utils/contact";
 
 const PREGUNTAS = [
   ["¿Quien lo escanea tiene que bajarse una app?", "No. Lo abre con la cámara del celular y ve el perfil en el navegador. No se registra ni instala nada."],
-  ["¿Tiene GPS?", "No. SOSme no rastrea. Cuando alguien escanea el QR y comparte su ubicación, te llega una alerta con la ubicación exacta."],
+  ["¿Tiene GPS?", "No. SOSme no rastrea. Cuando alguien escanea el QR te llega un aviso, y si comparte su ubicación recibís dónde está."],
   ["¿Qué datos se ven?", "Los que vos elijas cargar: nombre, foto, contactos, salud e instrucciones. Al llamar o escribir por WhatsApp, quien escanea ve el número."],
   ["¿Cuánto cuesta renovar el Plan Pro?", "El primer año viene incluido. Para renovar, cuesta lo mismo que el producto que compraste."],
   ["¿Y si no renuevo el Plan Pro?", "El perfil de emergencia sigue funcionando igual. En personas, con hasta 2 tutores. En mascotas, también con hasta 2 tutores, pero sin la libreta sanitaria."],

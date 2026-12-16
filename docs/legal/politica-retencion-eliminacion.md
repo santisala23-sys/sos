@@ -14,7 +14,6 @@
 7. [Backups](#7-backups)
 8. [Estado actual del producto](#8-estado-actual-del-producto)
 9. [Contacto](#9-contacto)
-10. [No constituye asesoramiento legal](#10-no-constituye-asesoramiento-legal)
 
 ---
 
@@ -32,16 +31,14 @@ Esta Política establece cuánto tiempo conservamos datos personales en SOSme y 
 | Cuenta tras solicitud de baja | Eliminación en **30 días hábiles**; datos residuales en logs hasta plazos abajo | Borrado o anonimización |
 | Perfiles QR | Mientras exista la cuenta o hasta eliminación manual/solicitud | DELETE en cascada |
 | Libreta sanitaria (mascota) | Mientras exista el perfil | Borrado con perfil |
-| `scan_logs` y mensajes asociados | **24 meses** desde `scanned_at` | Job de purga programado (*pendiente implementación*) |
+| `scan_logs` y mensajes asociados | **24 meses** desde `scanned_at` | Purga automática diaria |
 | Push subscriptions (Tutor) | Hasta desuscripción o baja cuenta | DELETE |
 | Push subscriptions (Escáner) | Hasta **48 h** / fin sesión / CASCADE con scan_log | DELETE |
 | Sesión escaneo (localStorage/cookie) | **48 horas** | Expiración automática cliente |
-| `api_request_logs` | **90 días** | Purga (*pendiente implementación*) |
-| `security_audit_logs` | **12 meses** | Purga (*pendiente implementación*) |
+| `api_request_logs` | **90 días** | Purga automática diaria |
+| `security_audit_logs` | **12 meses** | Purga automática diaria |
 | `rate_limit_buckets` | **24 horas** rolling | Expiración automática |
 | Registro consentimientos legales | **5 años** tras baja | Archivo por obligación probatoria |
-
-*Nota técnica:* los jobs de purga automática pueden no estar implementados aún. Hasta entonces, aplicamos eliminación manual o bajo solicitud ARCO.
 
 ## 3. Eliminación en cascada
 
@@ -53,14 +50,12 @@ Según el esquema de base de datos:
 
 ## 4. Cómo solicitar baja de cuenta
 
-**Procedimiento actual (sin self-service):**
+**Por email:**
 
 1. Enviá email desde tu cuenta registrada a **somososme@gmail.com**
 2. Asunto sugerido: «Solicitud de baja y eliminación de datos — SOSme»
 3. Indicá email de cuenta y si querés eliminar todos los perfiles
 4. Confirmaremos identidad y procesaremos en **30 días hábiles** como máximo
-
-**Texto sugerido:** ver [textos-ui.md](./textos-ui.md)
 
 Tras la baja:
 
@@ -84,8 +79,6 @@ Neon y Vercel pueden mantener backups temporales. Tras eliminación en producci�
 
 ## 8. Estado actual del producto
 
-Funcionalidades **no disponibles hoy** (redacción transitoria):
-
 | Funcionalidad | Estado | Alternativa |
 |---------------|--------|-------------|
 | Eliminar cuenta desde dashboard | ✅ Implementado (solicitud de baja) | También disponible por email |
@@ -98,7 +91,3 @@ Compromiso: mejorar el detalle del proceso, auditoría y confirmaciones de baja 
 ## 9. Contacto
 
 **somososme@gmail.com**
-
-## 10. No constituye asesoramiento legal
-
-Borrador orientativo. Revisar con asesor legal antes de publicar.

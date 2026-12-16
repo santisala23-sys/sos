@@ -528,7 +528,7 @@ export function PushNotificationPanel({ push }: PushProps) {
                   ? "En iPhone/iPad Safari no permite push desde una pestaña. Instalá la app en inicio y abrila desde el ícono."
                   : hasAccountDevices
                     ? "Tu cuenta ya recibe alertas en otros dispositivos. Podés sumar este también."
-                    : "Recibí avisos cuando compartan la ubicación exacta, haya un SOS o un mensaje nuevo."}
+                    : "Recibí avisos cuando escaneen el QR, compartan la ubicación, haya un SOS o un mensaje nuevo."}
               </p>
             </div>
           </div>

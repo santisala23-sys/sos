@@ -154,9 +154,9 @@ El Operador trata estos datos únicamente para las finalidades descritas en la P
 
 Quien escanee un QR (**Escáner**) sin crear cuenta:
 
-- Genera un registro de escaneo (`scan_log`) con User-Agent del navegador
-- Puede quedar registrada una **zona aproximada** (ciudad o región) inferida de la conexión, si el servicio de hosting la informa. No es GPS, puede faltar y puede ser imprecisa. El Tutor la ve en el panel marcada como aproximada. Si no se informa, el registro queda sin mapa. Esa zona no genera una notificación push
-- Puede compartir **ubicación GPS exacta** de forma opcional, solo si toca el botón y el dispositivo la autoriza. Ese envío es el que notifica al Tutor. Si el GPS falla, está apagado o lo rechaza, se le avisa que la ubicación exacta no se envió. El registro sigue en el panel, con la zona aproximada si hubo o sin mapa, y sin esa notificación
+- Genera un registro de escaneo (`scan_log`) con User-Agent del navegador y envía una notificación push al Tutor (como máximo una cada 5 minutos por perfil)
+- Puede quedar registrada una **zona aproximada** (ciudad o región) inferida de la conexión, si el servicio de hosting la informa. No es GPS, puede faltar y puede ser imprecisa. El Tutor la ve en el panel marcada como aproximada. Si no se informa, el registro queda sin mapa. Esa zona no es la ubicación del celular
+- Puede compartir **ubicación GPS exacta** de forma opcional, solo si toca el botón y el dispositivo la autoriza. Ese envío le manda al Tutor otra notificación, con el mapa. Si el GPS falla, está apagado o lo rechaza, se le avisa que la ubicación exacta no se envió. El registro sigue en el panel, con la zona aproximada si hubo o sin mapa, y no se envía la notificación de ubicación
 - Puede enviar alertas SOS, notas y mensajes en un chat vinculado al evento. Esos avisos sí se envían aunque no haya GPS
 - Recibe un token de sesión de escaneo (48 h) almacenado en localStorage y cookie
 

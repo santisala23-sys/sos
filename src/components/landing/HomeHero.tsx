@@ -47,7 +47,7 @@ export function HomeHero() {
             </div>
             <div className="absolute -left-5 top-10 hidden max-w-[250px] rounded-[20px] bg-crema px-[18px] py-3.5 text-[15px] leading-snug shadow-[0_18px_40px_rgba(33,80,90,.16)] lg:block">
               <b className="block text-base font-medium">“Encontré a Bruno”</b>
-              Te llega el aviso cuando quien lo encuentra comparte su ubicación.
+              Te llega el aviso cuando lo escanean, y la ubicación si la comparten.
             </div>
             <Image
               src="/images/landing/nueva/escaneo-bruno.png"

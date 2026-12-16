@@ -31,7 +31,7 @@ Si vos o alguien más está en **peligro de vida**, sufrís una **emergencia mé
 
 - Mostrar contactos e instrucciones a quien escanea un QR
 - Mostrar en el panel del Tutor que alguien escaneó el perfil, a veces con una zona aproximada marcada como tal
-- Avisar al Tutor cuando quien escanea comparte la ubicación GPS exacta, y también ante un SOS o un mensaje. La ubicación puede faltar o ser imprecisa
+- Avisar al Tutor cuando alguien escanea el QR (como máximo un aviso cada 5 minutos por perfil) y cuando comparte la ubicación GPS exacta, y también ante un SOS o un mensaje. La ubicación puede faltar o ser imprecisa
 - Facilitar comunicación por chat durante un evento de escaneo
 
 ### SOSme NO garantiza:
@@ -57,7 +57,3 @@ El Operador de SOSme (**{{legal_name}}**) no asume responsabilidad por daños, l
 
 **Contacto:** somososme@gmail.com  
 **Documentos relacionados:** [Términos y Condiciones](/terminos) · [Política de Privacidad](/privacidad)
-
-## No constituye asesoramiento legal
-
-Este aviso es un borrador orientativo. Recomendamos su revisión por un abogado matriculado en Argentina antes de publicar.

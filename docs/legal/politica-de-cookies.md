@@ -16,7 +16,6 @@
 9. [Banner de cookies](#9-banner-de-cookies)
 10. [Cambios](#10-cambios)
 11. [Contacto](#11-contacto)
-12. [No constituye asesoramiento legal](#12-no-constituye-asesoramiento-legal)
 
 ---
 
@@ -92,7 +91,3 @@ Actualizaremos esta Política cuando cambien las tecnologías usadas. Versión y
 ## 11. Contacto
 
 **{{privacy_email}}**
-
-## 12. No constituye asesoramiento legal
-
-Borrador orientativo. Revisar con asesor legal antes de publicar.

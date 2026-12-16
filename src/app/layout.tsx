@@ -15,7 +15,7 @@ export const metadata: Metadata = {
     template: "%s | SOSme",
   },
   description:
-    "Creá perfiles QR para personas y mascotas. Contacto directo y alerta cuando comparten la ubicación exacta.",
+    "Creá perfiles QR para personas y mascotas. Contacto directo y aviso cuando escanean el QR.",
   applicationName: "SOSme",
   manifest: "/manifest.json",
   icons: {
@@ -33,7 +33,7 @@ export const metadata: Metadata = {
     siteName: "SOSme",
     title: "SOSme — Tu QR personal de emergencia y contacto",
     description:
-      "SOSme vincula un código QR a tu perfil de emergencia. Quien lo escanea sabe cómo contactarte y recibís la alerta cuando comparte la ubicación exacta.",
+      "SOSme vincula un código QR a tu perfil de emergencia. Quien lo escanea sabe cómo contactarte y recibís un aviso cuando lo escanean.",
     images: [
       {
         url: "/icon.png",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary",
     title: "SOSme — Tu QR personal de emergencia y contacto",
     description:
-      "SOSme vincula un código QR a tu perfil de emergencia. Quien lo escanea sabe cómo contactarte y recibís la alerta cuando comparte la ubicación exacta.",
+      "SOSme vincula un código QR a tu perfil de emergencia. Quien lo escanea sabe cómo contactarte y recibís un aviso cuando lo escanean.",
     images: ["/icon.png"],
   },
 };

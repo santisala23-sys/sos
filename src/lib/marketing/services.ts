@@ -66,7 +66,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     eyebrow: "Personas",
     heroHeadline: "La llevan puesta. Si pasa algo, te enterás vos.",
     heroSupport:
-      "Armás el perfil de un niño, un adulto mayor, una persona con discapacidad o alguien que sale a la calle. Quien escanea ve a quién llamar y los datos importantes. Si comparte la ubicación exacta, te llega la notificación.",
+      "Armás el perfil de un niño, un adulto mayor, una persona con discapacidad o alguien que sale a la calle. Quien escanea ve a quién llamar y los datos importantes. Te llega una notificación cuando lo escanean, y otra si comparten la ubicación exacta.",
     image: "/images/landing/nueva/elena-parque.jpg",
     imageAlt:
       "Adulta mayor sonriendo con credencial ESCANEAME y código QR SOSme en el cuello",
@@ -104,8 +104,8 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
         text: "En el cuello, la mochila, la credencial o el casco.",
       },
       {
-        title: "Si comparten la ubicación, te llega",
-        text: "La notificación sale cuando comparten su ubicación exacta. Igual pueden llamarte o escribirte por WhatsApp.",
+        title: "Si lo escanean, te enterás",
+        text: "Te llega una notificación, y otra si comparten su ubicación exacta. Además pueden llamarte o escribirte por WhatsApp.",
       },
     ],
     featuresTitle: "Qué pasa cuando escanean",
@@ -113,7 +113,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       {
         icon: Bell,
         title: "Te llega la alerta",
-        text: "Cuando comparten la ubicación exacta.",
+        text: "Cuando lo escanean y cuando comparten la ubicación exacta.",
       },
       {
         icon: Phone,
@@ -150,7 +150,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     eyebrow: "Mascotas",
     heroHeadline: "Si se pierde, te enterás vos.",
     heroSupport:
-      "Quien escanea la chapita te contacta y, si comparte la ubicación exacta, te llega la notificación. La libreta no se abre con ese QR: vacunas y veterinario quedan en tu panel, con un acceso aparte para el veterinario de 24 horas.",
+      "Cuando escanean la chapita te llega una notificación; quien la escanea puede contactarte y compartir la ubicación exacta. La libreta no se abre con ese QR: vacunas y veterinario quedan en tu panel, con un acceso aparte para el veterinario de 24 horas.",
     image: "/images/landing/use-case-mascotas.jpg",
     imageAlt:
       "Golden retriever con collar violeta y chapita rosa ESCANEAME SOSme en un parque",
@@ -188,8 +188,8 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
         text: "En el collar. Quien lo escanea no ve vacunas ni el historial del veterinario.",
       },
       {
-        title: "Si comparten la ubicación, te llega",
-        text: "La notificación sale cuando comparten su ubicación exacta. Igual pueden llamarte o escribirte por WhatsApp.",
+        title: "Si lo escanean, te enterás",
+        text: "Te llega una notificación, y otra si comparten su ubicación exacta. Además pueden llamarte o escribirte por WhatsApp.",
       },
     ],
     featuresTitle: "Qué pasa cuando escanean la chapita",
@@ -197,7 +197,7 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
       {
         icon: Bell,
         title: "Te llega la alerta",
-        text: "Cuando comparten la ubicación exacta.",
+        text: "Cuando lo escanean y cuando comparten la ubicación exacta.",
       },
       {
         icon: Phone,
@@ -268,7 +268,7 @@ export const USE_CASE_CARDS = [
     title: "Mascotas",
     description: "Si se pierde, te enterás vos.",
     detail:
-      "Si comparten la ubicación, te llega el aviso. La libreta y el veterinario quedan aparte.",
+      "Si lo escanean, te llega el aviso. La libreta y el veterinario quedan aparte.",
     accentFrom: SERVICES.mascotas.accentFrom,
     accentTo: SERVICES.mascotas.accentTo,
     bannerSlides: SERVICES.mascotas.heroSlides ?? [

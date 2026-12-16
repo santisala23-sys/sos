@@ -146,4 +146,4 @@
 
 ---
 
-*Documento confidencial. No constituye asesoramiento legal.*
+*Documento confidencial.*

@@ -82,7 +82,7 @@ export function profileShareEmail(
     : `<strong>${escapeHtml(ownerLabel)}</strong> te compartió acceso al perfil de <strong>${escapeHtml(params.profileName)}</strong> en SOSme.`;
 
   const alertNote = params.permissions.can_receive_alerts
-    ? " Si tenés notificaciones activadas, también recibirás alertas cuando compartan la ubicación exacta, haya un SOS o un mensaje."
+    ? " Si tenés notificaciones activadas, también recibirás alertas cuando escaneen el QR, compartan la ubicación exacta, haya un SOS o un mensaje."
     : "";
 
   const html = sosmeEmailLayout({

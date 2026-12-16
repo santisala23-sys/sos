@@ -18,7 +18,6 @@
 10. [Menores](#10-menores)
 11. [Cookies y tecnologías similares](#11-cookies-y-tecnologías-similares)
 12. [Cambios a esta Política](#12-cambios-a-esta-política)
-13. [No constituye asesoramiento legal](#13-no-constituye-asesoramiento-legal)
 
 ---
 
@@ -68,7 +67,7 @@ Tratamos datos con licitud, lealtad, finalidad determinada, proporcionalidad, ca
 | **Perfil QR — asistencia** | Instrucciones de ayuda | Beneficiario / Tutor | Vista pública | Ejecución | Igual que perfil | Escáneres |
 | **Datos sensibles de salud (persona)** | Alergias, condiciones/medicación, tipo de sangre, obra social / prepaga (solo texto) | Beneficiario | Emergencia, información médica | **Consentimiento expreso** | Igual que perfil | Escáneres; Tutor; admin autorizado |
 | **Libreta sanitaria (mascota)** | Vacunas, visitas, preventivos, adjuntos de visita | Tutor / dueño | Historial veterinario privado | Ejecución del servicio | Igual que perfil | Tutor; veterinario con enlace temporal |
-| **Escaneo (`scan_log`)** | Fecha/hora, tipo scan/SOS, User-Agent, zona aproximada por IP si el hosting la informa (visible en el panel, marcada como aproximada; no dispara push), GPS solo si quien escanea lo autoriza (ese envío sí notifica al Tutor), nota escáner | Escáner (indirecto) | Historial Tutor y notificación al compartir GPS, seguridad | Interés legítimo (zona aproximada); consentimiento (GPS) | **24 meses** desde el evento (ver retención) | Tutor; admin; webhook |
+| **Escaneo (`scan_log`)** | Fecha/hora, tipo scan/SOS, User-Agent, zona aproximada por IP si el hosting la informa (visible en el panel, marcada como aproximada), GPS solo si quien escanea lo autoriza. Abrir el perfil notifica al Tutor (como máximo una vez cada 5 minutos por perfil) y compartir el GPS envía otra notificación, nota escáner | Escáner (indirecto) | Historial Tutor, notificación al escanear y al compartir GPS, seguridad | Interés legítimo (zona aproximada); consentimiento (GPS) | **24 meses** desde el evento (ver retención) | Tutor; admin; webhook |
 | **Chat (`scan_messages`)** | Mensajes público ↔ tutor por evento | Escáner / Tutor | Comunicación durante incidente | Ejecución del servicio | **24 meses** o hasta eliminación del scan_log | Tutor; Escáner con sesión |
 | **Sesión escaneo** | JWT 48h en localStorage + cookie por slug | Escáner | Autorizar chat y push escáner | Ejecución | **48 horas** | Solo dispositivo del escáner |
 | **Push Tutor** | Endpoint, claves p256dh/auth | Tutor | Notificaciones de alertas | Consentimiento (navegador) | Hasta desuscripción o baja cuenta | Proveedor push del navegador |
@@ -149,7 +148,3 @@ Ver [Política de Cookies](/cookies). Usamos cookies estrictamente necesarias, l
 ## 12. Cambios a esta Política
 
 Publicaremos la versión actualizada con fecha de vigencia. Cambios relevantes serán notificados por medios razonables. Registramos la versión aceptada al registrarte (`privacy_policy_version`).
-
-## 13. No constituye asesoramiento legal
-
-Este documento es un borrador orientativo. **No constituye asesoramiento legal.** Recomendamos revisión por abogado matriculado en Argentina antes de publicar.

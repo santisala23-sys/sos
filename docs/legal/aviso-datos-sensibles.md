@@ -62,11 +62,3 @@ Los plazos de conservación figuran en la [Política de Retención y Eliminació
 El titular de los datos (o su representante legal) puede ejercer derechos de **Acceso, Rectificación, Cancelación y Oposición (ARCO)** escribiendo a **somososme@gmail.com**, acreditando identidad.
 
 La AAIP es la autoridad de control en Argentina: [www.argentina.gob.ar/aaip](https://www.argentina.gob.ar/aaip).
-
-## 9. Texto de consentimiento (UI)
-
-El checkbox en la creación/edición de perfil debe incluir el texto indicado en [textos-ui.md](./textos-ui.md), sección «Consentimiento datos sensibles».
-
-## 10. No constituye asesoramiento legal
-
-Borrador orientativo. Revisar con asesor legal matriculado en Argentina antes de publicar.
