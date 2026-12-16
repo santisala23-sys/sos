@@ -555,7 +555,7 @@ export function ScanMessageThread({
                     dark ? "text-neutral-500" : "text-neutral-400"
                   }`}
                 >
-                  {isTutor ? "Familia" : mode === "public" ? "Vos" : "En el lugar"}
+                  {isTutor ? (msg.author_name ?? "Familia") : mode === "public" ? "Vos" : "En el lugar"}
                 </span>
                 <div
                   className={`max-w-[85%] rounded-2xl px-3 py-2 text-sm ${

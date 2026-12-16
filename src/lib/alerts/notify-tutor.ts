@@ -1,6 +1,7 @@
 import {
   buildAlertMessage,
   buildPushNotification,
+  getDashboardLogUrl,
   type AlertPayload,
 } from "@/lib/alerts/send-alert";
 import {
@@ -53,10 +54,45 @@ export async function notifyTutor(params: NotifyTutorParams): Promise<void> {
     return;
   }
 
-  const uniqueRecipients = [...new Set(recipientIds)];
+  await pushToUsers([...new Set(recipientIds)], {
+    title: push.title,
+    body: push.body,
+    url: dashboardUrl,
+    alertType: params.type,
+    scanLogId: params.scanLogId,
+  });
+}
 
+/** Avisa al resto de la familia que alguien ya contestó, para que no respondan dos. */
+export async function notifyOtherTutors(params: {
+  profileId: string;
+  senderUserId: string;
+  senderName: string | null;
+  beneficiaryName: string;
+  scanLogId: string;
+  preview: string;
+}): Promise<void> {
+  const recipientIds = await listAlertRecipientUserIds(params.profileId);
+  const body = params.preview.length > 90 ? `${params.preview.slice(0, 87)}…` : params.preview;
+
+  await pushToUsers(
+    [...new Set(recipientIds)].filter((id) => id !== params.senderUserId),
+    {
+      title: `${params.senderName ?? "Un co-tutor"} ya respondió — ${params.beneficiaryName}`,
+      body,
+      url: getDashboardLogUrl(params.scanLogId),
+      alertType: "message",
+      scanLogId: params.scanLogId,
+    },
+  );
+}
+
+async function pushToUsers(
+  userIds: string[],
+  payload: Parameters<typeof sendWebPushToUser>[1] & { scanLogId: string },
+): Promise<void> {
   await Promise.all(
-    uniqueRecipients.map(async (userId) => {
+    userIds.map(async (userId) => {
       try {
         const subscriptions = await listPushSubscriptionsByUser(userId);
         if (subscriptions.length === 0) {
@@ -64,22 +100,14 @@ export async function notifyTutor(params: NotifyTutorParams): Promise<void> {
           return;
         }
 
-        const pushResult = await sendWebPushToUser(
-          subscriptions,
-          {
-            title: push.title,
-            body: push.body,
-            url: dashboardUrl,
-            alertType: params.type,
-            scanLogId: params.scanLogId,
-          },
-          (endpoint) => deletePushSubscription(userId, endpoint),
+        const pushResult = await sendWebPushToUser(subscriptions, payload, (endpoint) =>
+          deletePushSubscription(userId, endpoint),
         );
 
         if (pushResult.sent === 0) {
           console.error("[notify-tutor] Push delivery failed", {
             userId,
-            scanLogId: params.scanLogId,
+            scanLogId: payload.scanLogId,
             ...pushResult,
           });
         }

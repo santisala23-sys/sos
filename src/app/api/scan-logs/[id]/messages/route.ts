@@ -1,15 +1,18 @@
 import { NextResponse } from "next/server";
 import { withApi } from "@/lib/api/with-api";
 import { getSession } from "@/lib/auth/session";
-import { notifyTutor } from "@/lib/alerts/notify-tutor";
+import { notifyOtherTutors, notifyTutor } from "@/lib/alerts/notify-tutor";
 import { notifyScanner } from "@/lib/alerts/notify-scanner";
 import {
   addScanMessage,
+  findUserAccountById,
   getScanLogContextForNotify,
+  listScanMessageAuthors,
   listScanMessages,
   type ScanMessageMediaInput,
 } from "@/lib/db/queries";
 import { findScanLogForUser } from "@/lib/db/queries-profile-shares";
+import { firstName } from "@/lib/utils/name";
 import { getScanTokenFromRequest } from "@/lib/security/scan-token";
 import {
   authorizeScannerAccess,
@@ -108,7 +111,19 @@ export const GET = withApi(
     }
 
     const messages = await listScanMessages(id);
-    return NextResponse.json({ messages });
+    // Los nombres son solo para la familia: quien escaneó ve «Familia».
+    if (access !== "tutor") return NextResponse.json({ messages });
+
+    const userId = (await getSession())!.userId;
+    const authors = new Map(
+      (await listScanMessageAuthors(id)).map((a) => [
+        a.id,
+        a.user_id === userId ? "Vos" : (firstName(a.full_name) ?? "Co-tutor"),
+      ]),
+    );
+    return NextResponse.json({
+      messages: messages.map((m) => ({ ...m, author_name: authors.get(m.id) })),
+    });
   },
 );
 
@@ -185,12 +200,13 @@ export const POST = withApi(
         return NextResponse.json({ message: created });
       }
 
-      const log = await findScanLogForUser(id, (await getSession())!.userId);
+      const userId = (await getSession())!.userId;
+      const log = await findScanLogForUser(id, userId);
       if (!log) {
         return NextResponse.json({ error: "No autorizado" }, { status: 403 });
       }
 
-      const created = await addScanMessage(id, "tutor", text, media);
+      const created = await addScanMessage(id, "tutor", text, media, userId);
       if (!created) {
         return NextResponse.json({ error: "Error al enviar" }, { status: 500 });
       }
@@ -203,6 +219,20 @@ export const POST = withApi(
         });
       } catch (notifyError) {
         console.error("[scan-messages POST] notify scanner:", notifyError);
+      }
+
+      try {
+        const user = await findUserAccountById(userId);
+        await notifyOtherTutors({
+          profileId: log.profile_id,
+          senderUserId: userId,
+          senderName: firstName(user?.full_name),
+          beneficiaryName: log.beneficiary_name,
+          scanLogId: id,
+          preview,
+        });
+      } catch (notifyError) {
+        console.error("[scan-messages POST] notify other tutors:", notifyError);
       }
 
       return NextResponse.json({ message: created });

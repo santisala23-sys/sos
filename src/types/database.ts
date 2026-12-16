@@ -204,6 +204,8 @@ export interface ScanMessage {
   sender: MessageSender;
   body: string;
   created_at: string;
+  /** Solo en la vista de la familia: «Vos» o el nombre del co-tutor. */
+  author_name?: string;
   media_type?: ScanMessageMediaType | null;
   media_mime?: string | null;
   media_filename?: string | null;

@@ -230,6 +230,12 @@ async function applyDeferredMigrations(): Promise<void> {
     ALTER TABLE users ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 0
   `;
 
+  // 062: quién de la familia escribió cada mensaje.
+  await sql`
+    ALTER TABLE scan_messages
+      ADD COLUMN IF NOT EXISTS sender_user_id UUID REFERENCES users (id) ON DELETE SET NULL
+  `;
+
   // 052: para quién es el perfil de persona.
   await sql`
     ALTER TABLE qr_profiles

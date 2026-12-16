@@ -1246,6 +1246,21 @@ export async function listScanMessages(scanLogId: string): Promise<ScanMessage[]
   return rows as ScanMessage[];
 }
 
+/** Autores de las respuestas de la familia. Nunca se le manda a quien escaneó. */
+export async function listScanMessageAuthors(
+  scanLogId: string,
+): Promise<{ id: string; user_id: string; full_name: string | null }[]> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    SELECT sm.id, u.id AS user_id, u.full_name
+    FROM scan_messages sm
+    JOIN users u ON u.id = sm.sender_user_id
+    WHERE sm.scan_log_id = ${scanLogId}
+  `;
+  return rows as { id: string; user_id: string; full_name: string | null }[];
+}
+
 export async function findScanLogBySlugAccess(
   scanLogId: string,
   slug: string,
@@ -1326,7 +1341,9 @@ export async function addScanMessage(
   sender: MessageSender,
   body: string,
   media?: ScanMessageMediaInput | null,
+  senderUserId: string | null = null,
 ): Promise<ScanMessage | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const trimmed = body.trim();
   if (!trimmed && !media) {
@@ -1355,11 +1372,12 @@ export async function addScanMessage(
   const rows = mediaB64
     ? await sql`
         INSERT INTO scan_messages (
-          scan_log_id, sender, body,
+          scan_log_id, sender_user_id, sender, body,
           media_type, media_mime, media_filename, media_data
         )
         VALUES (
           ${scanLogId},
+          ${senderUserId},
           ${sender},
           ${trimmed},
           ${mediaType},
@@ -1373,8 +1391,8 @@ export async function addScanMessage(
           encode(media_data, 'base64') AS media_b64
       `
     : await sql`
-        INSERT INTO scan_messages (scan_log_id, sender, body)
-        VALUES (${scanLogId}, ${sender}, ${trimmed})
+        INSERT INTO scan_messages (scan_log_id, sender_user_id, sender, body)
+        VALUES (${scanLogId}, ${senderUserId}, ${sender}, ${trimmed})
         RETURNING
           id, scan_log_id, sender, body, created_at,
           media_type, media_mime, media_filename,

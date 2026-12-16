@@ -1,4 +1,4 @@
-import { bearer, otherTutor, personProfile, scan, tutor, tutorPush } from "../fixtures.mjs";
+import { bearer, coTutor, otherTutor, personProfile, registerPush, scan, tutor, tutorPush } from "../fixtures.mjs";
 
 const PNG_1PX =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
@@ -41,6 +41,24 @@ export default async function chat(ctx) {
     ctx.expectStatus(res, 200);
     ctx.expect(JSON.stringify(res.json).includes("voy para allá"), "no ve la respuesta");
   }, { severity: "high" });
+
+  await ctx.check("Con co-tutor: cada uno ve quién escribió, al otro le llega el aviso y quien escaneó no ve nombres", async () => {
+    const co = await coTutor(ctx);
+    const coPush = (await registerPush(ctx, co)).sub;
+    const share = await t.client.post(`/api/qr-profiles/${p.id}/shares`, { email: co.email, permissions: { can_receive_alerts: true, can_view_profile: true } });
+    ctx.expectStatus(share, 200, "compartir");
+    const before = await ctx.pushCount(push);
+    const beforeCo = await ctx.pushCount(coPush);
+    ctx.expectStatus(await co.client.post(msgs, { message: "Ya salgo yo" }), 200, "respuesta del co-tutor");
+    const payload = await ctx.waitPush(push, (x) => x.title.includes("ya respondió"), { after: before });
+    ctx.expect(payload.title.startsWith("Co ya respondió"), payload.title);
+    ctx.expect((await ctx.noPush(coPush, { after: beforeCo })).length === 0, "quien escribió recibió su propio aviso");
+    const names = async (client) => (await client.get(msgs)).json.messages.find((m) => m.body === "Ya salgo yo").author_name;
+    ctx.expect((await names(co.client)) === "Vos", "el co-tutor no se ve como Vos");
+    ctx.expect((await names(t.client)) === "Co", "el dueño no ve el nombre");
+    const pub = await s.scanner.get(msgs, { headers: bearer(s.scanToken) });
+    ctx.expect(!JSON.stringify(pub.json).includes("author_name"), "quien escaneó ve nombres");
+  }, { severity: "critical" });
 
   await ctx.check("Foto en el chat: se guarda y el push dice «Envió una foto»", async () => {
     const before = await ctx.pushCount(push);
