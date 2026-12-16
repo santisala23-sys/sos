@@ -112,9 +112,9 @@ const LIBRETA = [
 ];
 
 const TELEFONOS = [
-  { image: "libreta-registrar.png", alt: "Libreta: registrar vacuna o control", pos: "translate-x-[12%] -rotate-[5deg] scale-[.92]" },
-  { image: "libreta-qr-veterinario.png", alt: "QR temporal para el veterinario", pos: "relative z-10" },
-  { image: "libreta-visita-guardada.png", alt: "Visita veterinaria guardada en la libreta", pos: "-translate-x-[12%] rotate-[5deg] scale-[.92]" },
+  { image: "libreta-registrar-v2.png", alt: "Libreta: registrar vacuna o control", pos: "translate-x-[12%] -rotate-[5deg] scale-[.92]" },
+  { image: "libreta-qr-veterinario-v2.png", alt: "QR temporal para el veterinario", pos: "relative z-10" },
+  { image: "libreta-visita-guardada-v2.png", alt: "Visita veterinaria guardada en la libreta", pos: "-translate-x-[12%] rotate-[5deg] scale-[.92]" },
 ];
 
 export function HealthBookSection({
