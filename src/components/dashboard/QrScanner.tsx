@@ -7,12 +7,33 @@ type QrScannerProps = {
   onRead: (text: string) => boolean;
 };
 
-/** Cámara trasera leyendo QR. Usa jsQR porque Safari no trae lector propio. */
+type NativeDetector = {
+  detect: (source: HTMLCanvasElement) => Promise<{ rawValue: string }[]>;
+};
+type NativeDetectorClass = new (options: { formats: string[] }) => NativeDetector;
+
+/** El lector del navegador (Android, algunas Mac) lee mejor que jsQR; Safari no lo trae. */
+async function createReader(): Promise<(canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) => Promise<string | null>> {
+  const Native = (window as unknown as { BarcodeDetector?: NativeDetectorClass }).BarcodeDetector;
+  const native = Native ? new Native({ formats: ["qr_code"] }) : null;
+  const { default: jsQR } = await import("jsqr");
+
+  return async (canvas, ctx) => {
+    if (native) {
+      const found = await native.detect(canvas).catch(() => []);
+      if (found[0]?.rawValue) return found[0].rawValue;
+    }
+    const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    return jsQR(image.data, image.width, image.height)?.data || null;
+  };
+}
+
+/** Cámara trasera leyendo QR. */
 export function QrScanner({ onRead }: QrScannerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const onReadRef = useRef(onRead);
   const [error, setError] = useState<string | null>(null);
-  const [rejected, setRejected] = useState(false);
+  const [rejected, setRejected] = useState<string | null>(null);
 
   useEffect(() => {
     onReadRef.current = onRead;
@@ -25,9 +46,10 @@ export function QrScanner({ onRead }: QrScannerProps) {
 
     async function start() {
       try {
-        const { default: jsQR } = await import("jsqr");
+        const read = await createReader();
         stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
+          // Sin pedir resolución llega 640×480 y un QR chico queda con muy pocos píxeles.
+          video: { facingMode: "environment", width: { ideal: 1920 }, height: { ideal: 1080 } },
           audio: false,
         });
         const video = videoRef.current;
@@ -41,23 +63,35 @@ export function QrScanner({ onRead }: QrScannerProps) {
 
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
-        const scan = () => {
+        const scan = async () => {
           if (stopped || !ctx) return;
-          if (video.videoWidth) {
-            const scale = Math.min(1, 800 / Math.max(video.videoWidth, video.videoHeight));
-            canvas.width = Math.round(video.videoWidth * scale);
-            canvas.height = Math.round(video.videoHeight * scale);
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const found = jsQR(image.data, image.width, image.height);
-            if (found?.data) {
-              if (onReadRef.current(found.data)) return;
-              setRejected(true);
+          const side = Math.min(video.videoWidth, video.videoHeight);
+          if (side) {
+            // Se lee el mismo cuadrado central que se ve en pantalla.
+            const size = Math.min(side, 1000);
+            canvas.width = size;
+            canvas.height = size;
+            ctx.drawImage(
+              video,
+              (video.videoWidth - side) / 2,
+              (video.videoHeight - side) / 2,
+              side,
+              side,
+              0,
+              0,
+              size,
+              size,
+            );
+            const text = await read(canvas, ctx);
+            if (stopped) return;
+            if (text) {
+              if (onReadRef.current(text)) return;
+              setRejected(text);
             }
           }
-          timer = window.setTimeout(scan, 200);
+          timer = window.setTimeout(() => void scan(), 200);
         };
-        scan();
+        void scan();
       } catch {
         if (!stopped) {
           setError("No pudimos abrir la cámara. Dale permiso al navegador o escribí el código.");
@@ -87,9 +121,11 @@ export function QrScanner({ onRead }: QrScannerProps) {
         className="aspect-square w-full rounded-2xl bg-neutral-900 object-cover"
       />
       <p role="status" className="mt-2 text-center text-sm text-neutral-600">
-        {rejected
-          ? "Ese QR no es de un producto SOSme para activar. Probá con otro."
-          : "Apuntá al QR del producto nuevo."}
+        {!rejected
+          ? "Apuntá al QR del producto nuevo."
+          : rejected.includes("/p/")
+            ? "Ese QR es de un perfil, no de un producto para activar."
+            : "Ese QR no es de un producto SOSme para activar. Probá con otro."}
       </p>
     </div>
   );
