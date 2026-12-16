@@ -87,9 +87,9 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     ],
     serviceHeroSlides: [
       {
-        src: "/images/viejoconnene.jpeg",
-        alt: "Adulto mayor con credencial ESCANEAME SOSme en el parque junto a un niño y un perro",
-        objectPosition: "50% 42%",
+        src: "/images/landing/nueva/elena-parque.jpg",
+        alt: "Adulta mayor sonriendo en el parque con la credencial ESCANEAME SOSme al cuello",
+        objectPosition: "65% 50%",
       },
     ],
     accentFrom: "from-rose-600",
@@ -171,9 +171,9 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     ],
     serviceHeroSlides: [
       {
-        src: "/images/perrofeliz.jpeg",
-        alt: "Border collie corriendo en el parque con chapita rosa ESCANEAME SOSme en el collar",
-        objectPosition: "42% 45%",
+        src: "/images/landing/nueva/ia-paseo-chapita-celeste.jpg",
+        alt: "Perro atigrado paseando en la plaza con chapita celeste SOSme en el collar",
+        objectPosition: "40% 55%",
       },
     ],
     accentFrom: "from-teal-600",

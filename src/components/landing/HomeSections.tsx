@@ -60,7 +60,7 @@ const LINEAS = [
     eyebrow: "Personas",
     title: "La llevan puesta. Si pasa algo, te enterás vos.",
     items: ["Adultos mayores, chicos, personas con discapacidad", "Datos de salud y medicación a la vista", "Credencial al cuello o sticker en el casco"],
-    image: "/images/landing/viejita.jpeg",
+    image: "/images/landing/nueva/elena-parque.jpg",
     alt: "Adulta mayor sonriendo con la credencial SOSme al cuello",
     color: "bg-violeta text-crema",
   },
