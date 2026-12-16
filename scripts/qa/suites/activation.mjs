@@ -174,4 +174,30 @@ export default async function activation(ctx) {
     ctx.expect(rows.length === 1, `el admin muestra ${rows.length} filas para el perfil`);
     ctx.expect(rows[0].activation_code.includes(first.code) && rows[0].activation_code.includes(second.code), rows[0].activation_code);
   }, { severity: "critical" });
+
+  await ctx.check("Editar perfil: agregar y reemplazar un QR", async () => {
+    const [first, second, third] = await activationCodes(ctx, "person", 3);
+    const created = await t.client.rotateIp().post(`/api/activar/${first.code}`, { ...PERSON_DATA, beneficiary_name: "Recambio QA" });
+    ctx.expectStatus(created, [200, 201], "activar el primero");
+    const profile = created.json.profile;
+    const url = `/api/qr-profiles/${profile.id}/products`;
+    const o = await otherTutor(ctx);
+    ctx.expectStatus(await o.client.rotateIp().get(url), 404, "perfil ajeno");
+    ctx.expectStatus(await o.client.rotateIp().post(url, { code: second.code }), 404, "perfil ajeno");
+    const added = await t.client.rotateIp().post(url, { code: `https://sosme.com.ar/activar/${second.code}` });
+    ctx.expectStatus(added, 200, "agregar pegando el enlace");
+    ctx.expect(added.json.products.length === 2, JSON.stringify(added.json));
+    ctx.expectStatus(await t.client.rotateIp().post(url, { code: third.code, replaces: profile.id }), 404, "reemplazo inválido");
+    const old = added.json.products.find((p) => p.activation_code === first.code);
+    const replaced = await t.client.rotateIp().post(url, { code: third.code, replaces: old.id });
+    ctx.expectStatus(replaced, 200, "reemplazar");
+    const codes = replaced.json.products.map((p) => p.activation_code).sort();
+    ctx.expect(codes.join() === [second.code, third.code].sort().join(), codes.join());
+    const scanOld = await ctx.client().get(`/activar/${first.code}`);
+    ctx.expect(!scanOld.location?.includes(`/p/${profile.slug}`), "el QR reemplazado sigue abriendo el perfil");
+    for (const code of [second.code, third.code]) {
+      const scan = await ctx.client().get(`/activar/${code}`);
+      ctx.expect(scan.location?.endsWith(`/p/${profile.slug}`), `${code} → ${scan.status} ${scan.location}`);
+    }
+  }, { severity: "critical" });
 }

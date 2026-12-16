@@ -7,6 +7,7 @@ import { ArrowLeft, PawPrint, Package, User } from "lucide-react";
 import type { ProfileType, QrProfile } from "@/types/database";
 import { QrProfileForm } from "@/components/dashboard/QrProfileForm";
 import { DeleteProfile, ProfileTools } from "@/components/dashboard/ProfileTools";
+import { ProfileProducts } from "@/components/dashboard/ProfileProducts";
 import { PROFILE_TYPES } from "@/lib/profile-types";
 
 const TYPE_ICON: Record<ProfileType, typeof User> = {
@@ -104,6 +105,8 @@ function EditProfileContent() {
       </header>
 
       <ProfileTools profile={profile} isOwner={isOwner} canHealthBook />
+
+      {isOwner && <ProfileProducts profileId={profile.id} />}
 
       <section className="overflow-hidden rounded-3xl border border-violet-100 bg-white shadow-xl shadow-violet-500/10">
         <h2 className="px-5 pt-5 text-lg font-black text-neutral-900 sm:px-8">Datos del perfil</h2>

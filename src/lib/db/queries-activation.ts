@@ -333,6 +333,52 @@ export async function linkActivationToExistingProfile(
   return { profile, activation: refreshed };
 }
 
+export type ProfileProduct = {
+  id: string;
+  activation_code: string;
+  claimed_at: string | null;
+};
+
+/** Productos con QR que hoy abren este perfil. */
+export async function listProfileProducts(profileId: string): Promise<ProfileProduct[]> {
+  const sql = getSql();
+  const rows = await sql`
+    SELECT id, activation_code, claimed_at
+    FROM qr_activations
+    WHERE profile_id = ${profileId} AND status = 'claimed'
+    ORDER BY claimed_at ASC
+  `;
+  return rows as ProfileProduct[];
+}
+
+/** Vincula un QR nuevo al perfil y, si se pide, da de baja uno de los que ya tenía. */
+export async function addProductToProfile(
+  rawCode: string,
+  userId: string,
+  profileId: string,
+  replacesId?: string | null,
+): Promise<void> {
+  // Se valida antes de vincular: si el QR a reemplazar no es de este perfil, no se toca nada.
+  if (replacesId) {
+    const products = await listProfileProducts(profileId);
+    if (!products.some((product) => product.id === replacesId)) {
+      throw new ActivationError("El QR a reemplazar ya no está en este perfil", "NOT_FOUND");
+    }
+  }
+
+  await linkActivationToExistingProfile(rawCode, userId, profileId);
+
+  // La baja va después: si fallara, quedan los dos activos y nunca ninguno.
+  if (replacesId) {
+    const sql = getSql();
+    await sql`
+      UPDATE qr_activations
+      SET status = 'disabled'
+      WHERE id = ${replacesId} AND profile_id = ${profileId} AND status = 'claimed'
+    `;
+  }
+}
+
 function activationErrorStatus(code: ActivationError["code"]): number {
   if (code === "NOT_FOUND") return 404;
   if (code === "ALREADY_CLAIMED" || code === "RACE") {
