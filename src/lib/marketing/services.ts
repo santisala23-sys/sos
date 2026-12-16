@@ -67,15 +67,15 @@ export const SERVICES: Record<ServiceSlug, ServiceContent> = {
     heroHeadline: "La llevan puesta. Si pasa algo, te enterás vos.",
     heroSupport:
       "Armás el perfil de un niño, un adulto mayor, una persona con discapacidad o alguien que sale a la calle. Quien escanea ve a quién llamar y los datos importantes. Si comparte la ubicación exacta, te llega la notificación.",
-    image: "/images/landing/viejita.jpeg",
+    image: "/images/landing/nueva/elena-parque.jpg",
     imageAlt:
       "Adulta mayor sonriendo con credencial ESCANEAME y código QR SOSme en el cuello",
-    heroImage: "/images/landing/viejita.jpeg",
+    heroImage: "/images/landing/nueva/elena-parque.jpg",
     heroImageAlt:
       "Adulta mayor sonriendo con credencial ESCANEAME y código QR SOSme en el cuello",
     heroSlides: [
       {
-        src: "/images/landing/viejita.jpeg",
+        src: "/images/landing/nueva/elena-parque.jpg",
         alt: "Adulta mayor sonriendo con credencial ESCANEAME y código QR SOSme en el cuello",
         objectPosition: "50% 40%",
       },
@@ -232,7 +232,7 @@ export const SERVICE_LIST = Object.values(SERVICES);
 
 /** Card Personas (home): rotación automática entre estas dos fotos. */
 export const USE_CASE_PERSONAS_CARD_IMAGES = [
-  "/images/landing/viejita.jpeg",
+  "/images/landing/nueva/elena-parque.jpg",
   "/images/landing/personas-moto-qr.jpeg",
 ] as const;
 
