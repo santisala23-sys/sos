@@ -39,6 +39,7 @@ export function readingOf(step: { title: string; instruction?: string }) {
 }
 
 const FOUNDERS = "Son 4 cortes y se graban casi seguidos, como si le contaras la historia a un amigo. Hablá natural, no hace falta memorizar: leé y contalo con tus palabras.";
+const DUO = "Los dos en cuadro, con el celular en vertical y luz de ventana. Hablá natural, con tus palabras. Dejá 3 segundos de silencio al final de cada corte.";
 const KIDS = "Son 5 cortes cortitos, como contar una historia. Leé la frase y decila con tu voz, tranquilo.";
 
 export const VIDEO_SCRIPTS: VideoScript[] = [
@@ -58,6 +59,92 @@ export const VIDEO_SCRIPTS: VideoScript[] = [
       voice("Contá qué hacer si la encuentran"),
       voice("¡Listo, ya está activado!"),
       voice("Y quien la encuentre puede llamarte"),
+    ],
+  },
+
+  // ---- Videos del equipo para redes: frases cortas, se dicen con palabras propias ----
+  {
+    key: "telefonos-de-memoria",
+    label: "¿Cuántos teléfonos te sabés? · equipo",
+    title: "¿Cuántos teléfonos te sabés de memoria?",
+    intro: DUO,
+    steps: [
+      story("1 · Santi, a Tom, con cara de curiosidad", "Tom, ¿cuántos teléfonos te sabés de memoria?"),
+      story("2 · Tom, pensando", "El mío… y el de mi vieja. Creo."),
+      story("3 · Santi", "¿Y si se te apaga el celular?"),
+      story("4 · Tom, mostrá la credencial a cámara", "Por eso hicimos esto."),
+    ],
+  },
+  {
+    key: "que-ve-quien-te-encuentra",
+    label: "Qué ve quien te encuentra · equipo",
+    title: "Qué ve quien te encuentra",
+    intro: `${DUO} Aparte, grabá la pantalla del celular que escanea, con un perfil de ejemplo.`,
+    steps: [
+      story("1 · Tom, con la credencial en la mano", "Si me pasa algo y alguien me ayuda…"),
+      story("2 · Santi escanea la credencial con la cámara del celular", "…escanea esto con la cámara. Sin bajar nada y sin registrarse."),
+      say("3 · Grabá la pantalla de Santi al escanear. Que se vean los contactos y los botones", "Solo pantalla, sin voz. Usá un perfil de ejemplo con solo el nombre, sin apellido."),
+      story("4 · Tom, a cámara", "Con un toque llama a mi familia."),
+    ],
+  },
+  {
+    key: "sin-bateria-actuada",
+    label: "Me quedé sin batería · actuada (equipo)",
+    title: "Me quedé sin batería (actuada)",
+    intro: `${DUO} Santi hace de quien ayuda. Tom tiene el celular apagado.`,
+    steps: [
+      story("1 · Tom, mirá el celular apagado", "Se me murió el celular y no me acuerdo ningún número."),
+      story("2 · Tom, a Santi. Mostrá la credencial", "¿Me ayudás?"),
+      story("3 · Santi escanea con su celular", "Listo, ya llamo a tu familia."),
+      story("4 · Tom, a cámara. Sonreí", "Así de simple."),
+    ],
+  },
+  {
+    key: "activar-en-60-segundos",
+    label: "Activar un QR en 60 segundos · equipo",
+    title: "Activamos un QR en 60 segundos",
+    intro: "Una sola persona. Grabá la pantalla del celular con un cronómetro visible y contá lo que hacés. Probalo antes: si tarda más, el título pasa a «en 2 minutos».",
+    steps: [
+      say("1 · Voz: «Vamos a activar un QR con el reloj en marcha»", "Mostrá el cronómetro y la credencial. Con cámara o solo voz."),
+      say("2 · Grabá la pantalla: escaneá el QR y creá la cuenta", "Solo pantalla. Hablá contando cada paso, con voz tranquila."),
+      say("3 · Grabá la pantalla: cargá el nombre y los contactos", "Solo nombres, sin apellido. Usá datos de ejemplo."),
+      story("4 · A cámara, mostrá el cronómetro final", "Eso fue todo."),
+    ],
+  },
+  {
+    key: "lo-que-no-hace",
+    label: "Lo que SOSme NO hace · equipo",
+    title: "Lo que SOSme NO hace",
+    intro: "Una persona sola a cámara, o los dos alternando una frase cada uno. Dicho con calma, mirando a cámara.",
+    steps: [
+      story("1 · A cámara", "SOSme no es un GPS."),
+      story("2 · A cámara", "No tenés que bajar ninguna app."),
+      story("3 · A cámara", "Y no reemplaza al 911."),
+      story("4 · A cámara. Mostrá la credencial", "Es para que quien te encuentre pueda avisarle a tu familia. Nada más, y nada menos."),
+    ],
+  },
+  {
+    key: "la-chapita",
+    label: "La chapita · equipo",
+    title: "La chapita de la mascota",
+    intro: "No hace falta perro: poné la chapita en un collar sobre una mesa. Se muestra el collar y la pantalla de quien escanea. La voz va encima, sin dar la cara.",
+    steps: [
+      say("1 · Plano cerrado del collar con la chapita sobre una mesa", "Dejá la cámara quieta 5 segundos."),
+      say("2 · Escaneá la chapita con la cámara del celular", "Que se vea la mano y el celular. Cuidá que el QR no se lea en el video."),
+      say("3 · Grabá la pantalla: el perfil de mascota de ejemplo", "Usá solo un nombre, por ejemplo Luna."),
+      voice("Si se escapa y alguien la encuentra, escanea la chapita"),
+      voice("Ve a quién llamar y le avisa a su familia"),
+    ],
+  },
+  {
+    key: "preguntas-rapidas",
+    label: "Preguntas que nos hacen · equipo",
+    title: "Preguntas que nos hacen",
+    intro: `${DUO} Uno pregunta y el otro responde en una frase. Cada pregunta es un video aparte, de unos 15 segundos.`,
+    steps: [
+      story("1 · Santi pregunta, Tom responde", "¿Hay que bajar una app? No. Se escanea con la cámara del celular y listo."),
+      story("2 · Santi pregunta, Tom responde", "¿Qué pasa si no renuevo el Pro? El perfil sigue funcionando, con hasta 2 contactos."),
+      story("3 · Santi pregunta, Tom responde", "¿Se ve mi número? Sí: quien llama o escribe lo ve. Pero no tiene que agendarlo ni tipearlo."),
     ],
   },
 
