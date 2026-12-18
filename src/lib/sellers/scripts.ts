@@ -64,6 +64,19 @@ export const VIDEO_SCRIPTS: VideoScript[] = [
 
   // ---- Videos del equipo para redes: frases cortas, se dicen con palabras propias ----
   {
+    key: "como-se-te-ocurrio",
+    label: "¿Cómo se te ocurrió SOSme? · entrevista (equipo)",
+    title: "¿Cómo se te ocurrió SOSme?",
+    intro: "Tomi pregunta y Santi responde, como una charla. Cada pregunta con su respuesta es un video aparte. Si Tomi no sale en cuadro, su pregunta va como texto en pantalla. Hablá con tus palabras, sin nombres ni casos de pacientes.",
+    steps: [
+      story("1 · Tomi pregunta, Santi responde mirando a Tomi", "Tomi: «Santi, ¿cómo se te ocurrió SOSme?» Santi: «Soy musicoterapeuta. Acompañando a mis pacientes escuché situaciones de todo tipo: alguien que se descompone en la calle, alguien que se pierde, a alguien le roban el celular.»"),
+      story("2 · Tomi pregunta. Santi responde despacio, con una pausa", "Tomi: «¿Y qué pensaste cuando viste eso?» Santi: «Me pregunté qué pasa si esa persona no puede hablar. Aparece alguien que quiere ayudar, pero no sabe cómo se llama ni a quién avisar. Y el celular, que tendría todo eso, está robado, sin batería o lejos.»"),
+      story("3 · Tomi pregunta. Santi muestra la credencial", "Tomi: «¿Y qué es SOSme?» Santi: «Un QR en una credencial, un sticker o una chapita, con los datos que quien ayuda necesita. Se escanea con la cámara del celular, sin bajar ninguna app. Ve los contactos y con un toque llama a la familia.»"),
+      story("4 · Tomi pregunta. Santi muestra la chapita", "Tomi: «¿Y por qué también mascotas?» Santi: «Porque a ellas les pasa lo mismo: tampoco pueden decir dónde viven. Por eso también hicimos la chapita.»"),
+      story("5 · Tomi pregunta. Santi cierra mirando a cámara", "Tomi: «¿Qué querés lograr con esto?» Santi: «Que la gente pueda reencontrarse con sus seres queridos sin tanta fricción. Y que, si alguien te ayuda, tenga los datos en el momento justo.»"),
+    ],
+  },
+  {
     key: "telefonos-de-memoria",
     label: "¿Cuántos teléfonos te sabés? · equipo",
     title: "¿Cuántos teléfonos te sabés de memoria?",
