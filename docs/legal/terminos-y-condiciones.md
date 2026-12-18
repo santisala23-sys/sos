@@ -37,6 +37,7 @@ No necesita cuenta. Al abrir el perfil se avisa al tutor. Si decide compartir su
 - **Entrega:** retiro sin cargo en CABA o Valentín Alsina. Envío en CABA sin cargo desde $25.000 en productos; en otros casos se cotiza antes de que pagues. Plazo: hasta 7 días hábiles en CABA y 21 fuera de CABA, desde que se confirma el pago.
 - **Arrepentimiento:** tenés **10 días corridos** desde que recibís el producto o hacés la compra (lo último), sin dar motivos y sin costo, con el [Botón de arrepentimiento](/arrepentimiento). Te devolvemos todo lo pagado. No aplica a productos personalizados.
 - **Garantía legal:** 6 meses por fallas, con los derechos de la Ley 24.240. No cubre desgaste, golpes ni mordeduras.
+- **Reposición por rotura o desgaste:** además de la garantía legal, si tu QR físico se rompe o se gasta por el uso, lo reponemos contando desde la **activación** del QR en tu cuenta: **hasta 1 mes**, sin costo; **desde 1 mes y hasta 3 meses**, con el **50 %** de descuento sobre el precio pagado; **pasados los 3 meses**, no hay reposición por rotura o desgaste. Para pedirla, escribinos con una foto de la pieza. La reposición sin costo se otorga una vez por QR y no cubre daños hechos a propósito ni pérdida. El envío de la pieza nueva puede tener costo. La pieza nueva mantiene tu perfil y tus datos. Esta reposición es voluntaria y **no reemplaza ni limita la garantía legal por fallas**, que sigue vigente por 6 meses.
 - Podés reclamar ante **Defensa del Consumidor**. Para compras, son competentes los tribunales que indique la Ley 24.240.
 
 ## 7. Ley y contacto
