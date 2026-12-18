@@ -1,11 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { Plus } from "lucide-react";
 import { AdminEmptyState, AdminLoading } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
 import { call, errorText, type Person, type Video } from "@/components/admin/sellers/api";
-import { NewVideoForm } from "@/components/admin/sellers/NewVideoForm";
 import { PeopleTab } from "@/components/admin/sellers/PeopleTab";
 import { VideoCard } from "@/components/admin/sellers/VideoCard";
 import type { AdminContentRequest, SellerRequestStatus } from "@/lib/db/queries-sellers";
@@ -30,7 +28,6 @@ export function AdminSellersPanel() {
   const [tab, setTab] = useState<"videos" | "people">("videos");
   const [data, setData] = useState<{ people: Person[]; videos: Video[] } | null>(null);
   const [column, setColumn] = useState<string | null>(null);
-  const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const apply = useCallback(([s, r]: Awaited<ReturnType<typeof fetchPanel>>) => {
@@ -71,23 +68,6 @@ export function AdminSellersPanel() {
         <PeopleTab people={data.people} reload={load} />
       ) : (
         <div className="space-y-4">
-          {creating ? (
-            <NewVideoForm
-              people={data.people}
-              onCancel={() => setCreating(false)}
-              onCreated={async () => {
-                await load();
-                setCreating(false);
-                setColumn("record");
-              }}
-            />
-          ) : (
-            <button type="button" className={adminUi.primaryBtn} onClick={() => setCreating(true)}>
-              <Plus className="h-4 w-4" />
-              Nuevo video
-            </button>
-          )}
-
           <div className="flex flex-wrap gap-2" role="group" aria-label="Estado">
             {COLUMNS.map((c) => (
               <button

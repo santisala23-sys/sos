@@ -30,6 +30,7 @@ const fail = (error: string, status: number) => NextResponse.json({ error }, { s
 /**
  * La Mac carga en el panel una toma que ya existe (por ejemplo, un video mandado por otro lado):
  * «iniciar» crea el video para esa persona si hace falta y devuelve a dónde subir; «terminar» lo guarda.
+ * «crear» solo deja el video armado en «Por grabar», sin subir nada, si todavía no estaba.
  */
 export const POST = withApi({ rateLimit: "admin", rateLimitSuffix: "cm-vendedores" }, async (request) => {
   if (!(await isValidSyncToken(request.headers.get("authorization")))) {
@@ -59,17 +60,20 @@ export const POST = withApi({ rateLimit: "admin", rateLimitSuffix: "cm-vendedore
 
   const script = VIDEO_SCRIPTS.find((s) => s.key === body.guion);
   const corte = Number(body.corte);
+  const crear = body.accion === "crear";
   const mime = typeof body.mime === "string" ? body.mime.toLowerCase().slice(0, 80) : "";
   const size = Number(body.size);
-  if (!script || !script.steps[corte - 1] || !Number.isFinite(size) || size <= 0) {
+  if (!script || (!crear && (!script.steps[corte - 1] || !Number.isFinite(size) || size <= 0))) {
     return fail("Faltan el guion, el corte o el tamaño", 400);
   }
   const people = (await listSellers()).filter((p) => p.active);
   const name = typeof body.persona === "string" ? body.persona.trim().toLowerCase() : "";
   const person = people.find((p) => p.name.trim().toLowerCase() === name);
   if (!person) return fail(`No encontramos a esa persona. Hay: ${people.map((p) => p.name).join(", ")}`, 404);
-  const problem = uploadProblem("video", mime, size, script.steps[corte - 1]!.title);
-  if (problem) return fail(problem.error, problem.status);
+  if (!crear) {
+    const problem = uploadProblem("video", mime, size, script.steps[corte - 1]!.title);
+    if (problem) return fail(problem.error, problem.status);
+  }
 
   let open = await findOpenSellerRequest(person.id, script.title, script.steps.length);
   if (!open) {
@@ -84,6 +88,7 @@ export const POST = withApi({ rateLimit: "admin", rateLimitSuffix: "cm-vendedore
     open = await findOpenSellerRequest(person.id, script.title, script.steps.length);
   }
   if (!open) return fail("No se pudo crear el video", 500);
+  if (crear) return NextResponse.json({ ok: true, sellerRequestId: open.id });
 
   const stepId = open.stepIds[corte - 1]!;
   const uploadUrl = await startResumableUpload({
