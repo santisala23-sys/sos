@@ -24,6 +24,7 @@ import { PROFILE_TYPES, type ProfileType } from "@/lib/profile-types";
 import { formatDateTime } from "@/lib/utils/format";
 import { AdminStatCard } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
+import { AdminQrRelocate } from "@/components/admin/AdminQrRelocate";
 
 function ActivationProgress({
   claimed,
@@ -410,6 +411,15 @@ export function AdminProductBatchesPanel() {
           {creating ? "Generando..." : "Crear lote"}
         </button>
       </form>
+
+      <AdminQrRelocate
+        batches={batches}
+        onMoved={() => {
+          setBatchActivations({});
+          setExpandedBatchId(null);
+          void load();
+        }}
+      />
 
       <div>
         <div className="mb-4 flex items-center justify-between gap-3">

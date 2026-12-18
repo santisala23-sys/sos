@@ -84,6 +84,30 @@ export default async function adminSuite(ctx) {
     ctx.expect(big.json.activations.length <= 500, `creó ${big.json.activations.length}`);
   }, { severity: "medium" });
 
+  await ctx.check("Admin: reubicar QRs en otro lote (existente o nuevo) y validar categorías", async () => {
+    const src = await a.client.post("/api/admin/product-batches", { partner_name: "Origen QA", quantity: 3, profile_type: "pet" });
+    const dst = await a.client.post("/api/admin/product-batches", { partner_name: "Destino QA", quantity: 1, profile_type: "pet" });
+    const other = await a.client.post("/api/admin/product-batches", { partner_name: "Objeto QA", quantity: 1, profile_type: "object" });
+    const [c1, c2, c3] = src.json.activations.map((x) => x.activation_code);
+    const lookup = await a.client.get(`/api/admin/product-batches/lookup?code=${encodeURIComponent("https://x.test/activar/" + c1.toLowerCase())}`);
+    ctx.expectStatus(lookup, 200, "lookup por enlace");
+    ctx.expect(lookup.json.qr.activation_code === c1, "no encontró el código");
+    ctx.expectStatus(await a.client.get("/api/admin/product-batches/lookup?code=ZZZZZZZZ"), 404, "código inexistente");
+    ctx.expectStatus(await a.client.post("/api/admin/product-batches/move", { codes: [c1], target_batch_id: other.json.batch.id }), 400, "categoría distinta");
+    ctx.expectStatus(await a.client.post("/api/admin/product-batches/move", { codes: [c1] }), 400, "sin destino");
+    const mv = await a.client.post("/api/admin/product-batches/move", { codes: [c1, c2], target_batch_id: dst.json.batch.id });
+    ctx.expectStatus(mv, 200, "mover a existente");
+    ctx.expect(mv.json.moved === 2, `movió ${mv.json.moved}`);
+    const nuevo = await a.client.post("/api/admin/product-batches/move", { codes: [c3], new_batch: { partner_name: "Vet QA" } });
+    ctx.expectStatus(nuevo, 200, "mover a lote nuevo");
+    const list = (await a.client.get("/api/admin/product-batches")).json.batches;
+    const byId = (id) => list.find((b) => b.id === id);
+    ctx.expect(byId(dst.json.batch.id).quantity === 3, "el destino no suma los QR");
+    ctx.expect(byId(src.json.batch.id).quantity === 0, "el origen no descuenta los QR");
+    const created = byId(nuevo.json.target_batch_id);
+    ctx.expect(created?.quantity === 1 && created.profile_type === "pet", "el lote nuevo no hereda categoría/cantidad");
+  }, { severity: "medium" });
+
   await ctx.check("Admin: exportar QR de un perfil en PNG y SVG", async () => {
     const png = await a.client.get(`/api/admin/profiles/${p.id}/export?template=minimal&output=png`);
     ctx.expectStatus(png, 200, "PNG");

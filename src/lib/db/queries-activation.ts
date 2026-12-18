@@ -615,3 +615,92 @@ export async function updateProductBatchProfileType(
   `;
   return rows.length > 0;
 }
+
+/** QR buscado por código para reubicarlo: incluye el lote donde está hoy. */
+export type RelocatableQr = {
+  id: string;
+  activation_code: string;
+  status: QrActivationRow["status"];
+  batch_id: string | null;
+  partner_name: string | null;
+  product_label: string | null;
+  profile_type: ProfileType;
+};
+
+export async function findRelocatableQrs(
+  codes: string[],
+): Promise<RelocatableQr[]> {
+  if (codes.length === 0) return [];
+  const sql = getSql();
+  const rows = await sql`
+    SELECT
+      a.id, a.activation_code, a.status, a.batch_id,
+      b.partner_name, b.product_label, b.profile_type
+    FROM qr_activations a
+    LEFT JOIN qr_product_batches b ON b.id = a.batch_id
+    WHERE a.activation_code = ANY(${codes})
+  `;
+  return (rows as RelocatableQr[]).map((row) => ({
+    ...row,
+    profile_type: resolveProfileType(row.profile_type),
+  }));
+}
+
+/**
+ * Pasa QRs a otro lote. Deja la cantidad de cada lote tocado igual a los
+ * códigos que realmente tiene, para que los contadores del panel cierren.
+ */
+export async function moveActivationsToBatch(
+  activationIds: string[],
+  targetBatchId: string,
+): Promise<{ moved: number; affectedBatchIds: string[] }> {
+  if (activationIds.length === 0) return { moved: 0, affectedBatchIds: [] };
+  const sql = getSql();
+
+  const before = await sql`
+    SELECT DISTINCT batch_id FROM qr_activations
+    WHERE id = ANY(${activationIds}) AND batch_id IS NOT NULL
+  `;
+  const sourceIds = (before as { batch_id: string }[]).map((r) => r.batch_id);
+
+  const moved = await sql`
+    UPDATE qr_activations
+    SET batch_id = ${targetBatchId}
+    WHERE id = ANY(${activationIds})
+    RETURNING id
+  `;
+
+  const affectedBatchIds = Array.from(new Set([...sourceIds, targetBatchId]));
+  await sql`
+    UPDATE qr_product_batches b
+    SET quantity = (
+      SELECT COUNT(*)::int FROM qr_activations a WHERE a.batch_id = b.id
+    )
+    WHERE b.id = ANY(${affectedBatchIds})
+  `;
+
+  return { moved: moved.length, affectedBatchIds };
+}
+
+/** Crea un lote vacío (sin generar códigos) para recibir QRs ya existentes. */
+export async function createEmptyProductBatch(input: {
+  partner_name: string;
+  product_label?: string | null;
+  notes?: string | null;
+  profile_type: ProfileType;
+}): Promise<{ id: string }> {
+  await ensureBatchProfileTypeColumn();
+  const sql = getSql();
+  const rows = await sql`
+    INSERT INTO qr_product_batches (partner_name, product_label, notes, quantity, profile_type)
+    VALUES (
+      ${input.partner_name.trim()},
+      ${input.product_label?.trim() || null},
+      ${input.notes?.trim() || null},
+      0,
+      ${input.profile_type}
+    )
+    RETURNING id
+  `;
+  return rows[0] as { id: string };
+}
