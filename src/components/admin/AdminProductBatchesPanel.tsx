@@ -95,6 +95,7 @@ function StatusBadge({ status }: { status: QrActivationRow["status"] }) {
 export function AdminProductBatchesPanel() {
   const [batches, setBatches] = useState<QrProductBatchRow[]>([]);
   const [stats, setStats] = useState<ActivationStats | null>(null);
+  const [vets, setVets] = useState<{ id: string; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -151,6 +152,13 @@ export function AdminProductBatchesPanel() {
     load();
   }, [load]);
 
+  useEffect(() => {
+    fetch("/api/admin/veterinaries")
+      .then((res) => (res.ok ? res.json() : { veterinaries: [] }))
+      .then((data) => setVets(data.veterinaries ?? []))
+      .catch(() => {});
+  }, []);
+
   async function toggleBatchDetail(batchId: string) {
     if (expandedBatchId === batchId) {
       setExpandedBatchId(null);
@@ -173,6 +181,32 @@ export function AdminProductBatchesPanel() {
       }
     } finally {
       setLoadingBatchId(null);
+    }
+  }
+
+  async function handleUpdateVeterinary(batchId: string, veterinaryId: string) {
+    setError(null);
+    try {
+      const res = await fetch(`/api/admin/product-batches/${batchId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ veterinary_id: veterinaryId || null }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error ?? "No se pudo asignar la veterinaria");
+        return;
+      }
+      const name = vets.find((v) => v.id === veterinaryId)?.name ?? null;
+      setBatches((prev) =>
+        prev.map((batch) =>
+          batch.id === batchId
+            ? { ...batch, veterinary_id: veterinaryId || null, veterinary_name: name }
+            : batch,
+        ),
+      );
+    } catch {
+      setError("Error de conexión al asignar la veterinaria");
     }
   }
 
@@ -478,7 +512,14 @@ export function AdminProductBatchesPanel() {
                             <ChevronRight className="h-4 w-4" aria-hidden />
                           )}
                         </td>
-                        <td className="px-4 py-3 font-medium">{batch.partner_name}</td>
+                        <td className="px-4 py-3 font-medium">
+                          {batch.partner_name}
+                          {batch.veterinary_name && (
+                            <span className="mt-0.5 block text-xs font-normal text-neutral-500">
+                              En: {batch.veterinary_name}
+                            </span>
+                          )}
+                        </td>
                         <td className="px-4 py-3 text-neutral-500">
                           {batch.product_label ?? "—"}
                         </td>
@@ -566,6 +607,21 @@ export function AdminProductBatchesPanel() {
                                           value={option.value}
                                         >
                                           {option.label}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </label>
+                                  <label className="inline-flex items-center gap-2 text-xs text-neutral-600">
+                                    Veterinaria
+                                    <select
+                                      value={batch.veterinary_id ?? ""}
+                                      onChange={(e) => handleUpdateVeterinary(batch.id, e.target.value)}
+                                      className="rounded-lg border border-neutral-200 bg-white px-2 py-1.5 text-xs font-medium text-neutral-800"
+                                    >
+                                      <option value="">Sin asignar</option>
+                                      {vets.map((v) => (
+                                        <option key={v.id} value={v.id}>
+                                          {v.name}
                                         </option>
                                       ))}
                                     </select>

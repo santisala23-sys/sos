@@ -696,4 +696,10 @@ async function applySellers(): Promise<void> {
     ALTER TABLE qr_profiles
       ADD COLUMN IF NOT EXISTS veterinary_id UUID REFERENCES veterinarians (id) ON DELETE SET NULL
   `;
+
+  // 063: lotes que se le dejaron a una veterinaria.
+  await sql`
+    ALTER TABLE qr_product_batches
+      ADD COLUMN IF NOT EXISTS veterinary_id UUID REFERENCES veterinarians (id) ON DELETE SET NULL
+  `;
 }

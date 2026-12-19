@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Plus, Stethoscope, Trash2 } from "lucide-react";
-import type { VeterinaryRow } from "@/lib/db/queries-veterinaries";
+import type { VeterinaryAdminRow as VeterinaryRow } from "@/lib/db/queries-veterinaries";
+import { AdminVeterinaryDetail } from "@/components/admin/AdminVeterinaryDetail";
 import { AdminConfirmDialog } from "@/components/admin/AdminConfirmDialog";
 import { AdminEmptyState, AdminLoading, AdminSectionCard } from "@/components/admin/AdminUiParts";
 import { adminUi } from "@/components/admin/adminUi";
@@ -43,6 +44,7 @@ export function AdminVeterinariesPanel() {
   const [error, setError] = useState<string | null>(null);
   const [toDelete, setToDelete] = useState<VeterinaryRow | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -121,13 +123,14 @@ export function AdminVeterinariesPanel() {
   }
 
   if (loading) return <AdminLoading />;
+  if (openId) return <AdminVeterinaryDetail id={openId} onBack={() => setOpenId(null)} />;
 
   return (
     <div className="space-y-6">
       <AdminSectionCard
         icon={<Stethoscope className="h-5 w-5" />}
         title={editId ? "Editar veterinaria" : "Nueva veterinaria"}
-        subtitle="Las activas aparecen en el selector al activar un QR de mascota."
+        subtitle="Las activas aparecen en el selector al activar un QR de mascota. Tocá una fila para ver sus QRs y su movimiento."
       >
         <form onSubmit={handleSubmit} className="grid gap-4 sm:grid-cols-2">
           <label className="block sm:col-span-2">
@@ -205,6 +208,7 @@ export function AdminVeterinariesPanel() {
                 <tr>
                   <th className="px-4 py-3 font-medium">Nombre</th>
                   <th className="px-4 py-3 font-medium">Contacto</th>
+                  <th className="px-4 py-3 font-medium">QRs activos</th>
                   <th className="px-4 py-3 font-medium">Orden</th>
                   <th className="px-4 py-3 font-medium">Estado</th>
                   <th className="w-24 px-4 py-3" />
@@ -212,10 +216,18 @@ export function AdminVeterinariesPanel() {
               </thead>
               <tbody className="divide-y divide-neutral-100">
                 {rows.map((row) => (
-                  <tr key={row.id} className={adminUi.tableRow}>
+                  <tr key={row.id} className={cn(adminUi.tableRow, "cursor-pointer")} onClick={() => setOpenId(row.id)}>
                     <td className="px-4 py-3 font-medium">{row.name}</td>
                     <td className="px-4 py-3 text-sm text-neutral-600">
                       {[row.address, row.phone].filter(Boolean).join(" · ") || "—"}
+                    </td>
+                    <td className="px-4 py-3 tabular-nums">
+                      {row.active_qrs}
+                      {row.batch_count > 0 && (
+                        <span className="ml-1 text-xs text-neutral-500">
+                          ({row.batch_count} lote{row.batch_count === 1 ? "" : "s"})
+                        </span>
+                      )}
                     </td>
                     <td className="px-4 py-3">{row.sort_order}</td>
                     <td className="px-4 py-3">
@@ -228,7 +240,7 @@ export function AdminVeterinariesPanel() {
                         {row.is_active ? "Activa" : "Oculta"}
                       </span>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-4 py-3" onClick={(e) => e.stopPropagation()}>
                       <div className="flex justify-end gap-1">
                         <button
                           type="button"

@@ -1,4 +1,5 @@
 import { getSql } from "@/lib/db/index";
+import { ensureDeferredMigrations } from "@/lib/db/ensure-schema";
 import {
   generateActivationCode,
   generateProductSlug,
@@ -24,6 +25,8 @@ export type QrProductBatchRow = {
   template_id: string | null;
   template_name: string | null;
   profile_type: ProfileType;
+  veterinary_id: string | null;
+  veterinary_name: string | null;
   created_at: string;
   unclaimed_count: number;
   claimed_count: number;
@@ -455,13 +458,16 @@ export async function getProductBatchById(
   QrProductBatchRow,
   "unclaimed_count" | "claimed_count" | "disabled_count"
 > | null> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     SELECT
       b.id, b.partner_name, b.product_label, b.notes, b.quantity, b.created_at,
-      b.template_id, b.profile_type, t.name AS template_name
+      b.template_id, b.profile_type, t.name AS template_name,
+      b.veterinary_id, v.name AS veterinary_name
     FROM qr_product_batches b
     LEFT JOIN print_templates t ON t.id = b.template_id
+    LEFT JOIN veterinarians v ON v.id = b.veterinary_id
     WHERE b.id = ${batchId}
     LIMIT 1
   `;
@@ -474,18 +480,21 @@ export async function getProductBatchById(
 }
 
 export async function listProductBatches(): Promise<QrProductBatchRow[]> {
+  await ensureDeferredMigrations();
   const sql = getSql();
   const rows = await sql`
     SELECT
       b.id, b.partner_name, b.product_label, b.notes, b.quantity, b.created_at,
       b.template_id, b.profile_type, t.name AS template_name,
+      b.veterinary_id, v.name AS veterinary_name,
       COUNT(*) FILTER (WHERE a.status = 'unclaimed')::int AS unclaimed_count,
       COUNT(*) FILTER (WHERE a.status = 'claimed')::int AS claimed_count,
       COUNT(*) FILTER (WHERE a.status = 'disabled')::int AS disabled_count
     FROM qr_product_batches b
     LEFT JOIN qr_activations a ON a.batch_id = b.id
     LEFT JOIN print_templates t ON t.id = b.template_id
-    GROUP BY b.id, t.name
+    LEFT JOIN veterinarians v ON v.id = b.veterinary_id
+    GROUP BY b.id, t.name, v.name
     ORDER BY b.created_at DESC
   `;
   return (rows as QrProductBatchRow[]).map((row) => ({
@@ -594,6 +603,8 @@ export async function createProductBatch(input: {
     ...batch,
     profile_type: profileType,
     template_name: templateName,
+    veterinary_id: null,
+    veterinary_name: null,
     unclaimed_count: quantity,
     claimed_count: 0,
     disabled_count: 0,
@@ -610,6 +621,21 @@ export async function updateProductBatchProfileType(
   const rows = await sql`
     UPDATE qr_product_batches
     SET profile_type = ${profileType}
+    WHERE id = ${batchId}
+    RETURNING id
+  `;
+  return rows.length > 0;
+}
+
+export async function updateProductBatchVeterinary(
+  batchId: string,
+  veterinaryId: string | null,
+): Promise<boolean> {
+  await ensureDeferredMigrations();
+  const sql = getSql();
+  const rows = await sql`
+    UPDATE qr_product_batches
+    SET veterinary_id = ${veterinaryId}
     WHERE id = ${batchId}
     RETURNING id
   `;

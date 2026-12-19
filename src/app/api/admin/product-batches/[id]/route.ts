@@ -12,7 +12,9 @@ import {
   getProductBatchById,
   listActivationsByBatch,
   updateProductBatchProfileType,
+  updateProductBatchVeterinary,
 } from "@/lib/db/queries-activation";
+import { isUuid } from "@/lib/utils/uuid";
 import { isProfileType } from "@/lib/profile-types";
 import {
   getDefaultPrintTemplate,
@@ -169,24 +171,42 @@ export const PATCH = withApi(
       return NextResponse.json({ error: "ID requerido" }, { status: 400 });
     }
 
-    let body: { profile_type?: string };
+    let body: { profile_type?: string; veterinary_id?: string | null };
     try {
       body = await request.json();
     } catch {
       return NextResponse.json({ error: "JSON inválido" }, { status: 400 });
     }
 
-    const profileType = body.profile_type?.trim();
-    if (!profileType || !isProfileType(profileType)) {
-      return NextResponse.json(
-        { error: "Categoría inválida. Usá person, pet u object." },
-        { status: 400 },
-      );
+    if (body.profile_type === undefined && body.veterinary_id === undefined) {
+      return NextResponse.json({ error: "Nada para cambiar" }, { status: 400 });
     }
 
-    const updated = await updateProductBatchProfileType(batchId, profileType);
-    if (!updated) {
-      return NextResponse.json({ error: "Lote no encontrado" }, { status: 404 });
+    if (body.profile_type !== undefined) {
+      const profileType = body.profile_type?.trim();
+      if (!profileType || !isProfileType(profileType)) {
+        return NextResponse.json(
+          { error: "Categoría inválida. Usá person, pet u object." },
+          { status: 400 },
+        );
+      }
+      if (!(await updateProductBatchProfileType(batchId, profileType))) {
+        return NextResponse.json({ error: "Lote no encontrado" }, { status: 404 });
+      }
+    }
+
+    if (body.veterinary_id !== undefined) {
+      const vetId = body.veterinary_id;
+      if (vetId !== null && (typeof vetId !== "string" || !isUuid(vetId))) {
+        return NextResponse.json({ error: "Veterinaria inválida" }, { status: 400 });
+      }
+      try {
+        if (!(await updateProductBatchVeterinary(batchId, vetId))) {
+          return NextResponse.json({ error: "Lote no encontrado" }, { status: 404 });
+        }
+      } catch {
+        return NextResponse.json({ error: "No se pudo asignar la veterinaria" }, { status: 400 });
+      }
     }
 
     const batch = await getProductBatchById(batchId);
