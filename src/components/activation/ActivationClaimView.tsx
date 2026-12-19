@@ -12,6 +12,7 @@ import type {
 import type { QrProfile } from "@/types/database";
 import { Button } from "@/components/ui/Button";
 import { botonContorno, botonPrimario } from "@/components/landing/ui";
+import { ProPlanIncludedNote } from "@/components/activation/ProPlanIncludedNote";
 import { QrProfileForm } from "@/components/dashboard/QrProfileForm";
 import {
   ADD_QR,
@@ -222,7 +223,8 @@ export function ActivationClaimView({
             <p className="mt-2 font-light leading-relaxed">{copy.loginBody}</p>
           </div>
         </div>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <ProPlanIncludedNote className="mt-5" />
+        <div className="mt-5 flex flex-col gap-3 sm:flex-row">
           <Link href={loginHref} className={botonPrimario}>
             Ya tengo cuenta
           </Link>
@@ -304,6 +306,8 @@ export function ActivationClaimView({
             ? "Solo si este producto es de otra mascota, persona u objeto."
             : copy.formHint}
         </p>
+
+        <ProPlanIncludedNote className="mt-4" />
 
         <div className="mt-6">
           <QrProfileForm
